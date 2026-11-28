@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIR//GAP — передача данных звуком</title>
+<meta name="description" content="Акустический модем в браузере: текст, JSON и криптоключи передаются звуком от динамика к микрофону — без Wi-Fi, Bluetooth и интернета.">
+<meta name="theme-color" content="#060D0B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23060D0B'/%3E%3Cpath d='M5 16h3l2-7 3 14 3-10 2 6 2-3h7' fill='none' stroke='%237CFFB2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060D0B;--bg2:#0A1512;--panel:#0C1915;--panel2:#10211C;
+  --ink:#DDF5E8;--muted:#7F9C8F;--dim:#4C6459;
+  --line:rgba(124,255,178,.13);--line2:rgba(124,255,178,.28);
+  --ok:#7CFFB2;--ok2:#3BD68A;--amb:#FFC46B;--bad:#FF6B5E;--cy:#6FE3FF;
+  --r:14px;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--disp:"Unbounded","JetBrains Mono",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--mono);overflow-x:hidden;
+  background-image:radial-gradient(1200px 600px at 80% -10%,rgba(124,255,178,.08),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(111,227,255,.05),transparent 60%);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.5;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+a{color:var(--ok)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3.5vw,40px)}
+
+/* шапка */
+.top{position:sticky;top:0;z-index:20;background:rgba(6,13,11,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:56px}
+.logo{font:700 16px/1 var(--mono);letter-spacing:.08em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo b{color:var(--ok)}
+.logo i{width:9px;height:9px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px rgba(124,255,178,.08);font-style:normal}
+.logo i.on{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.sp{flex:1}
+.top a.tl{color:var(--muted);text-decoration:none;font-size:13px}
+.top a.tl:hover{color:var(--ok)}
+.lang{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.lang button{background:none;border:0;padding:6px 9px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+.lang button[aria-pressed="true"]{background:var(--ok);color:#04110B;font-weight:700}
+
+/* первый экран */
+.hero{padding:clamp(36px,6vw,80px) 0 clamp(24px,4vw,40px)}
+.kicker{color:var(--ok);font-size:12px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 18px}
+.kicker::before{content:"> ";color:var(--dim)}
+h1{font:700 clamp(34px,6.4vw,78px)/1.02 var(--disp);letter-spacing:-.02em;margin:0 0 20px;max-width:15ch}
+h1 em{font-style:normal;color:var(--ok);text-shadow:0 0 28px rgba(124,255,178,.35)}
+.lead{color:var(--muted);max-width:60ch;margin:0 0 22px;font-size:clamp(15px,1.5vw,17px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{border:1px solid var(--line2);border-radius:99px;padding:5px 12px;font-size:12px;color:var(--ink)}
+.chips li::before{content:"✕ ";color:var(--bad)}
+
+/* консоль */
+.console{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start;padding-bottom:40px}
+.panel{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:var(--r);padding:16px;position:relative;min-width:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.ph b{color:var(--ink);font-weight:500}
+.scope{position:sticky;top:72px}
+.cv{display:block;width:100%;border-radius:10px;background:#030806;border:1px solid var(--line)}
+#spec{height:150px}
+#fall{height:220px;margin-top:8px}
+.vbtn{background:none;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:none}
+.vbtn:hover{color:var(--ok);border-color:var(--ok)}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;margin-top:14px}
+.m{font-size:11px;color:var(--muted);letter-spacing:.08em}
+.m .row{display:flex;justify-content:space-between;margin-bottom:5px}
+.m .row b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:rgba(124,255,178,.08);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--ok2),var(--ok));border-radius:99px;transition:width .12s linear}
+.bar.lvl i{background:linear-gradient(90deg,var(--ok2) 0 60%,var(--amb) 80%,var(--bad))}
+.bar.tx i{background:linear-gradient(90deg,#3aa8c7,var(--cy))}
+.status{margin-top:14px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:13px;min-height:44px;display:flex;align-items:center;gap:10px}
+.status::before{content:"$";color:var(--ok)}
+.status.warn{border-color:rgba(255,196,107,.4);color:var(--amb)}
+.status.err{border-color:rgba(255,107,94,.45);color:var(--bad)}
+.status.good{border-color:rgba(124,255,178,.5);color:var(--ok)}
+
+.ctl{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.ctl>*{min-width:0}
+.lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 7px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px}
+.seg button{background:none;border:0;border-radius:9px;padding:9px 6px;text-align:center;color:var(--muted);line-height:1.25;font-size:13px;min-width:0}
+.seg button small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px;letter-spacing:.04em}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.seg button[aria-pressed="true"] small{color:var(--ok)}
+.listen{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:16px;border-radius:12px;border:1px solid var(--ok);background:rgba(124,255,178,.08);color:var(--ok);font-weight:700;font-size:15px;letter-spacing:.06em;text-transform:uppercase;transition:background .2s}
+.listen:hover{background:rgba(124,255,178,.16)}
+.listen svg{width:20px;height:20px}
+.listen.on{background:var(--ok);color:#04110B}
+.row2{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vol{flex:1;min-width:140px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+input[type=range]{flex:1;accent-color:var(--ok);min-width:0}
+.tgl{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+.tgl input{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:99px;background:rgba(255,255,255,.1);position:relative;flex:none;cursor:pointer;margin:0;border:1px solid var(--line2)}
+.tgl input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.tgl input:checked{background:rgba(124,255,178,.25)}
+.tgl input:checked::after{transform:translateX(16px);background:var(--ok)}
+.hint{font-size:12px;color:var(--muted);margin:0;padding:10px 12px;border-left:2px solid var(--amb);background:rgba(255,196,107,.05);border-radius:0 8px 8px 0}
+.hint[hidden]{display:none}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 -16px 14px;padding:0 12px}
+.tabs button{background:none;border:0;padding:10px 12px;color:var(--muted);font-size:13px;letter-spacing:.06em;border-bottom:2px solid transparent;margin-bottom:-1px;position:relative}
+.tabs button[aria-selected="true"]{color:var(--ok);border-color:var(--ok)}
+.tabs button .dot{position:absolute;top:8px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--amb);display:none}
+.tabs button.new .dot{display:block}
+.pane[hidden]{display:none}
+.log{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+.log .empty{margin:auto;color:var(--dim);font-size:13px;text-align:center;max-width:32ch}
+.msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg .meta{display:block;font-size:10.5px;color:var(--muted);margin-top:4px;letter-spacing:.03em;white-space:normal}
+.msg.out{align-self:flex-end;background:rgba(111,227,255,.1);border:1px solid rgba(111,227,255,.25)}
+.msg.in{align-self:flex-start;background:rgba(124,255,178,.09);border:1px solid rgba(124,255,178,.25)}
+.msg.sys{align-self:center;background:none;border:1px dashed var(--line2);color:var(--muted);font-size:12px;max-width:100%;text-align:center}
+.msg.sys.warn{color:var(--amb);border-color:rgba(255,196,107,.4)}
+.msg.sys.ok{color:var(--ok)}
+.msg pre{margin:0;font:inherit;font-size:12.5px;white-space:pre-wrap}
+.compose{display:flex;gap:8px;margin-top:10px}
+.compose input{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:10px;padding:12px;font-size:16px}
+.compose input::placeholder,textarea::placeholder{color:var(--dim)}
+.btn{background:var(--ok);color:#04110B;border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--ok);border:1px solid var(--line2)}
+.btn.ghost:hover{border-color:var(--ok)}
+.est{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.est .over{color:var(--bad)}
+textarea{width:100%;min-height:150px;resize:vertical;background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:10px;padding:12px;font-size:14px;line-height:1.5}
+textarea.bad{border-color:var(--bad)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.out{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.out h4{margin:0 0 8px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.out pre{margin:0;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;color:var(--ok)}
+.out .none{color:var(--dim);font-size:13px}
+.key{background:rgba(0,0,0,.4);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;font-size:14px;letter-spacing:.06em;word-break:break-all;color:var(--ok);min-height:68px}
+.key.empty{color:var(--dim);letter-spacing:0}
+.fp{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.fp b{color:var(--amb);font-weight:500;letter-spacing:.1em}
+
+/* как устроено */
+section.sec{padding:clamp(40px,6vw,72px) 0;border-top:1px solid var(--line)}
+h2{font:700 clamp(24px,3.4vw,40px)/1.1 var(--disp);margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 28px;max-width:70ch}
+.frame{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line2);margin:0 0 28px;font-size:11.5px;line-height:1.3}
+.frame div{padding:12px 10px;border-right:1px solid var(--line2);min-width:0}
+.frame div:last-child{border-right:0}
+.frame b{display:block;font-size:12px;letter-spacing:.1em;margin-bottom:4px}
+.frame span{color:var(--muted)}
+.f-ch{flex:1.1;background:repeating-linear-gradient(115deg,rgba(111,227,255,.14) 0 6px,transparent 6px 12px)}
+.f-ch b{color:var(--cy)}
+.f-hd{flex:1.6;background:rgba(255,196,107,.08)}.f-hd b{color:var(--amb)}
+.f-dt{flex:3;background:rgba(124,255,178,.08)}.f-dt b{color:var(--ok)}
+.f-crc{flex:.9;background:rgba(124,255,178,.14)}.f-crc b{color:var(--ok)}
+.f-rs{flex:1.4;background:rgba(255,107,94,.09)}.f-rs b{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:18px;background:var(--bg2)}
+.card .n{font-size:11px;color:var(--ok);letter-spacing:.2em}
+.card h3{font:500 16px/1.3 var(--mono);margin:8px 0 8px}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:28px}
+.specs div{background:var(--bg);padding:16px}
+.specs b{display:block;font:700 22px/1.1 var(--disp);color:var(--ink);margin-bottom:4px}
+.specs span{font-size:12px;color:var(--muted)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ol.steps li{counter-increment:s;border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 16px 56px;position:relative;background:var(--bg2);color:var(--muted);font-size:14px}
+ol.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:16px;top:15px;color:var(--ok);font-weight:700}
+ol.steps li b{color:var(--ink);font-weight:500}
+.lims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:0}
+.lims div{border-left:2px solid var(--amb);padding:4px 0 4px 14px}
+.lims h3{font:500 15px/1.3 var(--mono);margin:0 0 6px;color:var(--amb)}
+.lims p{margin:0;color:var(--muted);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area-inset-bottom));color:var(--dim);font-size:12px}
+footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+footer a{color:var(--muted)}
+
+@media (max-width:1020px){
+  .console{grid-template-columns:1fr}
+  .scope{position:relative;top:0}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .top a.tl{display:none}
+  #spec{height:120px}#fall{height:150px}
+  .cards,ol.steps,.lims{grid-template-columns:1fr}
+  .specs{grid-template-columns:1fr 1fr}
+  .frame{flex-wrap:wrap}
+  .frame div{flex:1 1 33%;border-bottom:1px solid var(--line2)}
+  .log{height:260px}
+  .msg{max-width:94%}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top"><i id="dot"></i>AIR<b>//</b>GAP</a>
+    <span class="sp"></span>
+    <a class="tl" href="tests.html" data-i="nav.tests">Самопроверка</a>
+    <a class="tl" href="#how" data-i="nav.how">Как устроено</a>
+    <div class="lang" role="group" aria-label="Язык">
+      <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <p class="kicker" data-i="hero.k">acoustic data modem</p>
+      <h1 data-i-html="hero.h">Данные <em>по воздуху</em> — звуком</h1>
+      <p class="lead" data-i="hero.lead">Одно устройство передаёт текст, JSON или криптоключ через динамик, второе ловит микрофоном и декодирует в реальном времени. Работает прямо в браузере.</p>
+      <ul class="chips"><li>Wi-Fi</li><li>Bluetooth</li><li data-i="hero.net">интернет</li><li data-i="hero.pair">сопряжение</li></ul>
+    </section>
+
+    <div class="console">
+      <!-- Эфир -->
+      <div class="panel scope" aria-label="Эфир">
+        <div class="ph"><span data-i="scope.t">Эфир · спектр и водопад</span><button class="vbtn" id="zoom" data-i="scope.zoomBand">полоса</button></div>
+        <canvas id="spec" class="cv" aria-label="Спектр"></canvas>
+        <canvas id="fall" class="cv" aria-label="Водопад"></canvas>
+        <div class="meters">
+          <div class="m"><div class="row"><span data-i="m.level">Уровень в полосе</span><b id="lvlv">—</b></div><div class="bar lvl"><i id="lvl"></i></div></div>
+          <div class="m"><div class="row"><span data-i="m.sync">Синхронизация</span><b id="syncv">—</b></div><div class="bar"><i id="sync"></i></div></div>
+          <div class="m"><div class="row"><span data-i="m.rx">Приём</span><b id="rxv">—</b></div><div class="bar"><i id="rx"></i></div></div>
+          <div class="m"><div class="row"><span data-i="m.tx">Передача</span><b id="txv">—</b></div><div class="bar tx"><i id="tx"></i></div></div>
+        </div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </div>
+
+      <!-- Управление -->
+      <div class="panel ctl">
+        <div>
+          <p class="lbl" data-i="c.band">Диапазон</p>
+          <div class="seg" id="band">
+            <button data-v="ultra"><span data-i="c.ultra">Почти неслышный</span><small>17–19 kHz</small></button>
+            <button data-v="audible"><span data-i="c.audible">Слышимый</span><small>1–5 kHz</small></button>
+          </div>
+        </div>
+        <div>
+          <p class="lbl" data-i="c.speed">Скорость</p>
+          <div class="seg" id="speed">
+            <button data-v="0"><span data-i="c.slow">Надёжно</span><small></small></button>
+            <button data-v="1"><span data-i="c.normal">Нормально</span><small></small></button>
+            <button data-v="2"><span data-i="c.fast">Быстро</span><small></small></button>
+          </div>
+        </div>
+        <div class="row2">
+          <label class="vol"><span data-i="c.vol">Громкость</span><input type="range" id="vol" min="0.1" max="1" step="0.05" value="0.9"></label>
+          <label class="tgl"><input type="checkbox" id="auto" checked><span data-i="c.auto">Авто «принято» / «повторите»</span></label>
+        </div>
+        <button class="listen" id="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="listenT" data-i="c.listen">Слушать эфир</span></button>
+        <p class="hint" id="hint"></p>
+
+        <div>
+          <div class="tabs" role="tablist">
+            <button role="tab" data-tab="chat" aria-selected="true"><span data-i="t.chat">Чат</span><i class="dot"></i></button>
+            <button role="tab" data-tab="json" aria-selected="false">JSON<i class="dot"></i></button>
+            <button role="tab" data-tab="key" aria-selected="false"><span data-i="t.key">Криптоключ</span><i class="dot"></i></button>
+          </div>
+
+          <div class="pane" id="p-chat">
+            <div class="log" id="log"><p class="empty" data-i="chat.empty">Здесь появятся сообщения. Откройте эту страницу на втором устройстве и нажмите там «Слушать эфир».</p></div>
+            <form class="compose" id="chatF" autocomplete="off">
+              <input id="chatIn" maxlength="300" data-i-ph="chat.ph" placeholder="Сообщение…" enterkeyhint="send">
+              <button class="btn" id="chatB" data-i="send">Отправить</button>
+            </form>
+            <div class="est"><span id="chatEst"></span><button class="vbtn" id="askRep" type="button" data-i="chat.ask">Попросить повторить</button></div>
+          </div>
+
+          <div class="pane" id="p-json" hidden>
+            <textarea id="jsonIn" spellcheck="false" aria-label="JSON"></textarea>
+            <div class="est"><span id="jsonEst"></span><span id="jsonErr" class="over"></span></div>
+            <div class="acts"><button class="btn" id="jsonB" data-i="send">Отправить</button><button class="btn ghost" id="jsonFmt" data-i="json.fmt">Форматировать</button></div>
+            <div class="out"><h4 data-i="json.got">Принятый JSON</h4><div id="jsonOut"><p class="none" data-i="none">Пока ничего не принято.</p></div></div>
+          </div>
+
+          <div class="pane" id="p-key" hidden>
+            <p class="lbl" data-i="key.mine">Ключ для отправки · AES-256</p>
+            <div class="key empty" id="keyMine" data-i="key.gen0">Нажмите «Сгенерировать» — ключ создаётся в этом браузере (crypto.getRandomValues).</div>
+            <div class="fp"><span data-i="key.fp">Отпечаток</span><b id="fpMine">—</b></div>
+            <div class="acts"><button class="btn ghost" id="keyGen" data-i="key.gen">Сгенерировать</button><button class="btn" id="keyB" disabled data-i="send">Отправить</button><button class="btn ghost" id="keyCopy" disabled data-i="copy">Копировать</button></div>
+            <div class="est"><span id="keyEst"></span></div>
+            <div class="out"><h4 data-i="key.got">Принятый ключ</h4>
+              <div class="key empty" id="keyGot" data-i="none">Пока ничего не принято.</div>
+              <div class="fp"><span data-i="key.fp">Отпечаток</span><b id="fpGot">—</b><button class="vbtn" id="keyGotCopy" hidden data-i="copy">Копировать</button></div>
+              <p class="hint" style="margin-top:10px;border-left-color:var(--ok)" data-i="key.cmp">Сравните отпечатки на обоих экранах: совпали — ключ дошёл бит в бит.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <h2 data-i="how.t">Как устроено</h2>
+      <p class="sub" data-i="how.sub">Каждое сообщение — это короткий «кадр» звука. Приёмник постоянно слушает оба диапазона, ловит начало кадра и разбирает его по символам по мере поступления.</p>
+      <div class="frame" aria-label="Структура кадра">
+        <div class="f-ch"><b data-i="f.ch">ЧИРП</b><span data-i="f.chS">свип по полосе, 0,12 с — синхронизация</span></div>
+        <div class="f-hd"><b data-i="f.hd">ЗАГОЛОВОК</b><span data-i="f.hdS">тип · номер · длина + RS(6)</span></div>
+        <div class="f-dt"><b data-i="f.dt">ДАННЫЕ</b><span data-i="f.dtS">текст, JSON или ключ, до 512 байт</span></div>
+        <div class="f-crc"><b>CRC-32</b><span data-i="f.crcS">контроль</span></div>
+        <div class="f-rs"><b>REED–SOLOMON</b><span data-i="f.rsS">+16 байт на блок, перемежение</span></div>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="n">01 · MFSK</span><h3 data-i="k1.t">Один тон за раз — 4 бита</h3><p data-i="k1.p">16 частот = 16 значений. Выбрали MFSK, а не OFDM: у телефона крошечный динамик и сильное эхо в комнате. Один чистый тон выжимает из динамика максимум громкости, а приёмнику достаточно найти самую громкую частоту — без точной подстройки фазы и выравнивания канала, которых требует OFDM.</p></div>
+        <div class="card"><span class="n">02 · ANTI-ECHO</span><h3 data-i="k2.t">Два банка частот</h3><p data-i="k2.p">Чётные символы звучат на «чётных» частотах, нечётные — на «нечётных». Эхо предыдущего символа ещё висит в комнате, но попадает в чужой банк и не путает приёмник. Плюс защитный интервал перед каждым окном анализа.</p></div>
+        <div class="card"><span class="n">03 · SYNC</span><h3 data-i="k3.t">Чирп и согласованный фильтр</h3><p data-i="k3.p">Кадр начинается со свипа по всей полосе. Приёмник сравнивает с ним звук через БПФ-корреляцию и находит начало с точностью до отсчёта, даже когда шум громче сигнала.</p></div>
+        <div class="card"><span class="n">04 · FEC</span><h3 data-i="k4.t">Исправление и «повторите»</h3><p data-i="k4.p">Рид–Соломон исправляет до 8 испорченных байт на блок, неуверенно услышанные байты помечаются «стёртыми» — так исправляется до 16. CRC-32 ловит остальное: если пакет не спасти, приёмник звуком просит «повторите», и передатчик сам отправляет ещё раз.</p></div>
+      </div>
+      <div class="specs">
+        <div><b>16-MFSK</b><span data-i="s.mod">модуляция, 2 банка × 16 тонов</span></div>
+        <div><b>53–200</b><span data-i="s.rate">бит/с «в эфире» по скоростям</span></div>
+        <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
+        <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
+        <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
+        <div><b>39</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="try">
+    <div class="wrap">
+      <h2 data-i="try.t">Проверка на двух устройствах</h2>
+      <p class="sub" data-i="try.sub">Например, ноутбук и iPhone. Понадобится около двух минут.</p>
+      <ol class="steps">
+        <li data-i-html="st.1">Откройте эту страницу <b>на обоих устройствах</b>. На iPhone — в Safari; переключатель «Без звука» сбоку выключите, громкость — на максимум.</li>
+        <li data-i-html="st.2">На обоих нажмите <b>«Слушать эфир»</b> и разрешите микрофон. Индикатор в шапке загорится зелёным.</li>
+        <li data-i-html="st.3">Для начала выберите <b>«Слышимый»</b> и <b>«Нормально»</b>. Положите устройства рядом, в 20–50 см, динамиком к микрофону.</li>
+        <li data-i-html="st.4">На ноутбуке напишите в чат «Привет» и нажмите <b>«Отправить»</b>. На водопаде побегут полоски, а на iPhone появится сообщение. Ноутбук получит звуковое «принято» и отметит ✓✓.</li>
+        <li data-i-html="st.5">Теперь попробуйте <b>«Почти неслышный»</b>: лучше всего работает между двумя ноутбуками или с ноутбука на iPhone. Если не доходит — поднесите ближе или вернитесь к «Слышимому».</li>
+        <li data-i-html="st.6">Вкладка <b>«Криптоключ»</b>: «Сгенерировать» → «Отправить». Сравните отпечатки на обоих экранах — должны совпасть. Вкладка <b>JSON</b> работает так же.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="limits">
+    <div class="wrap">
+      <h2 data-i="lim.t">Ограничения — честно</h2>
+      <div class="lims">
+        <div><h3 data-i="l1.t">Скорость</h3><p data-i="l1.p">Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 7 на «надёжной». Короткое сообщение или ключ — 1–3 секунды; максимум 512 байт за раз.</p></div>
+        <div><h3 data-i="l2.t">Дальность</h3><p data-i="l2.p">Обычно 0,2–2 метра; в тихой комнате слышимый диапазон добивает дальше. Шум, ткань, ладонь на микрофоне и громкое эхо сокращают дальность — тогда помогает «Надёжно».</p></div>
+        <div><h3 data-i="l3.t">iPhone</h3><p data-i="l3.p">Динамик и микрофон iPhone почти не работают выше 17 кГц — для iPhone надёжнее «Слышимый». Микрофон включается только по нажатию кнопки, экран не должен гаснуть, страница должна быть открыта (не в фоне).</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i="foot">Концепт для портфолио. Это демонстрация технологии: звук слышит любой микрофон рядом, поэтому настоящие секреты так не передавайте.</span>
+    <span><a href="../" data-i="foot.back">← Все работы</a> · <a href="tests.html" data-i="nav.tests">Самопроверка</a></span>
+  </div>
+</footer>
+
+<script src="modem.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

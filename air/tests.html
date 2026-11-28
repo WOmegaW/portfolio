@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIR//GAP — самопроверка модема</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07100D;--ink:#D8F3E4;--muted:#7C978A;--line:rgba(124,255,178,.14);--ok:#7CFFB2;--bad:#FF6B5E;--amb:#FFC46B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 "JetBrains Mono",ui-monospace,monospace}
+main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:22px;margin:0 0 6px}
+p{color:var(--muted);margin:0 0 18px;max-width:80ch}
+a{color:var(--ok)}
+#sum{font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin:0 0 18px}
+#sum.pass{color:var(--ok);border-color:rgba(124,255,178,.5)}#sum.fail{color:var(--bad);border-color:var(--bad)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);white-space:nowrap}
+td:last-child,td:nth-child(4){color:var(--muted);font-size:12px}
+.st{font-weight:600;text-align:center}
+tr.pass .st{color:var(--ok)}tr.fail .st,tr.fail td:nth-child(2){color:var(--bad)}tr.info .st{color:var(--amb)}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>AIR//GAP — самопроверка модема</h1>
+  <p>Прямо в этом браузере: сообщение превращается в звук, к нему добавляются эхо комнаты и шум, затем приёмник ищет сигнал и декодирует. Микрофон и динамик не нужны. SNR — отношение сигнал/шум по всей полосе 0–24 кГц (0 дБ — шум такой же громкий, как сигнал). <a href="./">← к модему</a></p>
+  <div id="sum">Запуск…</div>
+  <div class="tbl"><table><tbody id="rows"></tbody></table></div>
+</main>
+<script src="modem.js?v=1"></script>
+<script src="tests.js?v=1"></script>
+</body>
+</html>
