@@ -3,6 +3,11 @@
 (() => {
 'use strict';
 const { SITE, TECH, LENGTHS, FINISHES, DESIGNS, EXTRAS, MASTERS, WORKS, ADVICE, SLIDES, CERTS } = window;
+const html = document.documentElement;
+html.classList.add('ready');   /* скрытые до прокрутки состояния — только когда скрипт работает */
+const SDA = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline', 'view()'));   /* scroll-driven animations; иначе параллакс считает JS */
+if (SDA) html.classList.add('sda');
+const FINE = matchMedia('(hover: hover) and (pointer: fine)');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
@@ -94,7 +99,8 @@ ru: {
   'e.work': 'Выберите дизайн или «Пусть решит мастер».',
   'r.depAdv': d => `Сейчас — предоплата ${d} €, остальное — в салоне, когда мастер назовёт цену. Демо: оплата не списывается.`,
   'faq.q6': 'Можно прийти со своим фото?',
-  'faq.a6': 'Да. Пришлите его в WhatsApp заранее — мастер скажет цену и время, и мы подберём окно.'
+  'faq.a6': 'Да. Пришлите его в WhatsApp заранее — мастер скажет цену и время, и мы подберём окно.',
+  'cur.view': 'Смотреть'
 },
 es: {
   'nav.studio': 'Configurador', 'nav.looks': 'Diseños', 'nav.prices': 'Precios', 'nav.hyg': 'Higiene', 'nav.book': 'Reservar', 'mine': 'Mis citas', 'cta.book': 'Reservar',
@@ -178,7 +184,8 @@ es: {
   'e.work': 'Elige un diseño o «Que decida la manicurista».',
   'r.depAdv': d => `Ahora, señal de ${d} €; el resto en el salón cuando sepas el precio. Demo: no se cobra nada.`,
   'faq.q6': '¿Puedo venir con mi propia foto?',
-  'faq.a6': 'Sí. Envíala antes por WhatsApp: te diremos precio y tiempo y buscamos el hueco.'
+  'faq.a6': 'Sí. Envíala antes por WhatsApp: te diremos precio y tiempo y buscamos el hueco.',
+  'cur.view': 'Ver'
 },
 en: {
   'nav.studio': 'Configurator', 'nav.looks': 'Designs', 'nav.prices': 'Prices', 'nav.hyg': 'Hygiene', 'nav.book': 'Book', 'mine': 'My bookings', 'cta.book': 'Book now',
@@ -262,7 +269,8 @@ en: {
   'e.work': 'Pick a design or “Let the artist decide”.',
   'r.depAdv': d => `€${d} deposit now, the rest at the salon once you know the price. Demo: nothing is charged.`,
   'faq.q6': 'Can I bring my own photo?',
-  'faq.a6': 'Yes. Send it on WhatsApp beforehand — we will tell you the price and time and find a slot.'
+  'faq.a6': 'Yes. Send it on WhatsApp beforehand — we will tell you the price and time and find a slot.',
+  'cur.view': 'View'
 }};
 function plural(n, one, few, many) { const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 const nav = (navigator.language || '').slice(0, 2);
@@ -304,19 +312,56 @@ function choose(id, go = true) {
 }
 
 /* ===================== Галерея работ с ценами ===================== */
-let filter = 'all';
-function renderWorks() {
-  const techs = ['all', ...new Set(WORKS.map(w => w.tech))];
-  $('#workFilter').innerHTML = techs.map(k => `<button type="button" class="pill" data-f="${k}" aria-pressed="${filter === k}">${k === 'all' ? t('f.all') : L(TECH[k])}</button>`).join('');
+let filter = 'all', filterLang = '';
+/* шоколадная капсула под выбранной кнопкой фильтра: слой во всю ширину, обрезанный clip-path до кнопки */
+function moveInd(instant) {
+  const fl = $('#workFilter'), ind = fl.querySelector('.ind'), b = fl.querySelector('[aria-pressed="true"]');
+  if (!ind || !b) return;
+  const v = `inset(${b.offsetTop}px ${fl.clientWidth - b.offsetLeft - b.offsetWidth}px ${fl.clientHeight - b.offsetTop - b.offsetHeight}px ${b.offsetLeft}px round 999px)`;
+  if (instant) { ind.style.transition = 'none'; ind.style.clipPath = v; void ind.offsetWidth; ind.style.transition = ''; } else ind.style.clipPath = v;
+}
+function renderWorks(animate) {
+  const techs = ['all', ...new Set(WORKS.map(w => w.tech))], fl = $('#workFilter'), grid = $('#worksGrid');
+  if (filterLang !== lang) {
+    fl.innerHTML = '<span class="ind" aria-hidden="true"></span>' + techs.map(k => `<button type="button" class="pill" data-f="${k}" aria-pressed="${filter === k}">${k === 'all' ? t('f.all') : L(TECH[k])}</button>`).join('');
+    fl.classList.add('has-ind'); filterLang = lang;
+  } else $$('#workFilter [data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === filter)));
+  moveInd(!animate);
   const list = WORKS.filter(w => filter === 'all' || w.tech === filter);
-  $('#worksGrid').innerHTML = list.map((w, i) => `<button type="button" class="work reveal" data-work="${w.id}" style="transition-delay:${(i % 3) * .08}s">
+  const flip = animate && !calm(), before = new Map($$('#worksGrid .work').map(el => [el.dataset.work, flip ? el.getBoundingClientRect() : el.classList.contains('in')]));
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 3;
+  grid.innerHTML = list.map((w, i) => `<button type="button" class="work reveal${animate || before.get(w.id) ? ' in' : ''}" data-work="${w.id}" style="--d:${(i % cols) * .09}s">
       <span class="ph"><img src="${photo(w)}" srcset="${srcset(w)}" sizes="(max-width:900px) 50vw, 33vw" alt="${esc(L(w))}" loading="lazy"${w.pos ? ` style="object-position:${w.pos}"` : ''}></span>
       <span class="cap"><b>${esc(L(w))}</b><small>${L(TECH[w.tech])} · ${dur(w.min)}</small></span>
       <span class="price">${eur(w.price)}</span>
     </button>`).join('');
-  reveal($$('#worksGrid .work'));
+  if (flip) flipWorks(before); else reveal($$('#worksGrid .work:not(.in)'));
 }
-$('#workFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderWorks(); } });
+/* перестройка сетки при фильтре: оставшиеся карточки переезжают на новые места, новые проявляются лесенкой */
+function flipWorks(before) {
+  const now = $$('#worksGrid .work').map(el => [el, el.getBoundingClientRect()]);
+  let k = 0;
+  now.forEach(([el, r]) => {
+    const o = before.get(el.dataset.work);
+    if (o) el.animate([{ transform: `translate(${o.left - r.left}px,${o.top - r.top}px)` }, { transform: 'none' }], { duration: 820, easing: WK_EASE });
+    else el.animate([{ opacity: 0, transform: 'translateY(28px) scale(.96)', clipPath: 'inset(30% 0 0 0 round 18px)' }, { opacity: 1, transform: 'none', clipPath: 'inset(0 0 0 0 round 18px)' }], { duration: 760, delay: 90 + k++ * 70, easing: WK_EASE, fill: 'backwards' });
+  });
+}
+$('#workFilter').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && b.dataset.f !== filter) { filter = b.dataset.f; renderWorks(true); } });
+addEventListener('resize', () => moveInd(true));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveInd(true));
+/* наклон карточки за курсором и блик (только мышь) */
+const untilt = w => { w.classList.remove('tilt'); const ph = w.querySelector('.ph'); ['--rx', '--ry', '--tx', '--ty', '--gx', '--gy'].forEach(k => ph.style.removeProperty(k)); };
+$('#worksGrid').addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !FINE.matches || calm()) return;
+  const w = e.target.closest('.work'); if (!w || !w.classList.contains('in')) return;
+  const ph = w.querySelector('.ph'), r = w.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = Math.min(.5, (e.clientY - r.top) / (r.width * 1.25) - .5);
+  w.classList.add('tilt');
+  ph.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg'); ph.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+  ph.style.setProperty('--tx', (-x * 10).toFixed(1) + 'px'); ph.style.setProperty('--ty', (-y * 10).toFixed(1) + 'px');
+  ph.style.setProperty('--gx', ((x + .5) * 100).toFixed(0) + '%'); ph.style.setProperty('--gy', ((y + .5) * 100).toFixed(0) + '%');
+});
+$('#worksGrid').addEventListener('pointerout', e => { const w = e.target.closest('.work'); if (w && !w.contains(e.relatedTarget)) untilt(w); });
 $('#worksGrid').addEventListener('click', e => { const b = e.target.closest('[data-work]'); if (b) openWork(b.dataset.work); });
 
 /* окно работы: крупное фото, цена, время, мастер → записаться или спросить в WhatsApp */
@@ -369,6 +414,9 @@ function openWork(id, fromHash) {
   $('#wkBook').addEventListener('click', () => { closeWork(true); choose(w.id); toast(t('w.chosen')); });
   if (!fromHash) { try { history.replaceState(null, '', '#work/' + w.id); } catch (e) { /* file:// */ } }
   d.dataset.work = w.id;
+  /* наклон снимаем мгновенно — полёт стартует из ровной карточки */
+  const cardEl = $(`#worksGrid [data-work="${w.id}"]`);
+  if (cardEl) { untilt(cardEl); const ph = cardEl.querySelector('.ph'); ph.style.transition = 'none'; void ph.offsetWidth; requestAnimationFrame(() => { ph.style.transition = ''; }); }
   const card = wkCard(w.id), cardR = card && card.getBoundingClientRect(), thumb = card && card.querySelector('img');
   if (calm()) { /* без движения: короткое проявление */
     d.showModal();
@@ -416,6 +464,7 @@ function closeWork(quick) {
     wkAnim(d, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: calm() ? 'none' : 'translateY(8px) scale(.99)' }], { duration: quick ? 180 : 150, easing: 'ease-in' }).finished.then(finish, finish);
     return;
   }
+  const cardEl = $(`#worksGrid [data-work="${d.dataset.work}"]`); if (cardEl) untilt(cardEl);
   const card = wkCard(d.dataset.work), cardR = card && card.getBoundingClientRect();
   d.classList.add('fx', 'out');
   wkParts().reverse().forEach((el, i) => wkAnim(el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px)' }], { duration: 220, delay: i * 25, easing: 'ease-in' }));
@@ -487,6 +536,8 @@ function slotsFor(d, need, tech) {                    // { 600: 'lucia' | null }
 const days14 = () => Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
 
 /* ===================== Запись ===================== */
+let totShown = false;
+const popEl = sel => { if (calm()) return; const el = $(sel); if (el) el.classList.add('pop'); };   /* отклик выбранной кнопки после перерисовки */
 function renderBooking() {
   const q = quote(), w = B.work && B.work !== 'advice' ? workById(B.work) : null;
   // 1. услуга
@@ -514,9 +565,15 @@ function renderBooking() {
     grp.map(([h, f]) => { const xs = starts.filter(f); return xs.length ? `<h4>${h}</h4><div class="row">${xs.map(x => `${map[x] ? `<button type="button" class="slot" data-start="${x}" aria-pressed="${B.start === x}">${hm(x)}</button>` : `<span class="slot taken" title="${t('taken')}">${hm(x)}</span>`}`).join('')}</div>` : ''; }).join('');
   $('#fit').textContent = `${t('fit', dur(need))} ${t('legend')}`;
   // билет
-  $('#rMini').innerHTML = w ? `<img src="${photo(w)}" alt="">` : `<div class="mini-empty">${B.work === 'advice' ? '✦' : 'Nácar'}</div>`;
+  const mini = $('#rMini'), mk = String(w ? w.id : B.work);   /* картинку билета меняем, только когда сменился дизайн — без мигания */
+  if (mini.dataset.k !== mk) { mini.innerHTML = w ? `<img src="${photo(w)}" alt="">` : `<div class="mini-empty">${B.work === 'advice' ? '✦' : 'Nácar'}</div>`; mini.dataset.k = mk; }
   $('#rList').innerHTML = q.items.length ? q.items.map(([k, p]) => `<div><dt>${esc(k)}</dt><dd>${q.from && p === ADVICE.price && k === t('adv.name') ? t('from', eur(p)) : eur(p)}</dd></div>`).join('') : `<div><dt>${t('b.pick')}</dt></div>`;
-  $('#rTotal').textContent = q.items.length ? priceText(q) : '—';
+  const tot = $('#rTotal'), nt = q.items.length ? priceText(q) : '—';
+  if (tot.textContent !== nt) {   /* новая сумма «выезжает» снизу */
+    tot.textContent = nt;
+    if (totShown && !calm()) tot.animate([{ opacity: 0, transform: 'translateY(45%)', filter: 'blur(5px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 650, easing: WK_EASE });
+  }
+  totShown = true;
   const who = B.who && MASTERS.find(m => m.id === B.who);
   $('#rWhen').textContent = d && B.start !== null ? `${d.toLocaleDateString(LOCALE[lang], { weekday: 'long', day: 'numeric', month: 'long' })}, ${hm(B.start)}–${hm(B.start + need)} · ${t('r.with')} ${who ? who.name : ''}` : t('r.when0');
   $('#rDep').textContent = q.from ? t('r.depAdv', SITE.deposit) : t('r.dep', SITE.deposit, Math.max(0, q.price - SITE.deposit));
@@ -524,10 +581,10 @@ function renderBooking() {
 }
 $('#book').addEventListener('click', e => {
   if (e.target.closest('#advPick')) { choose('advice', false); return; }
-  const m = e.target.closest('[data-m]'); if (m) { B.master = m.dataset.m; B.start = null; B.day = null; renderBooking(); return; }   // день — ближайший, где у мастера есть время
-  const dd = e.target.closest('[data-day]'); if (dd) { B.day = dd.dataset.day; B.start = null; renderBooking(); return; }
+  const m = e.target.closest('[data-m]'); if (m) { B.master = m.dataset.m; B.start = null; B.day = null; renderBooking(); popEl(`[data-m="${B.master}"]`); return; }   // день — ближайший, где у мастера есть время
+  const dd = e.target.closest('[data-day]'); if (dd) { B.day = dd.dataset.day; B.start = null; renderBooking(); popEl(`[data-day="${B.day}"]`); return; }
   const s = e.target.closest('[data-start]');
-  if (s) { const q = quote(), d = days14().find(x => dayKey(x) === B.day), map = slotsFor(d, q.min || ADVICE.min, q.tech); B.start = +s.dataset.start; B.who = map[B.start]; setErr('ePolicy', ''); renderBooking(); }
+  if (s) { const q = quote(), d = days14().find(x => dayKey(x) === B.day), map = slotsFor(d, q.min || ADVICE.min, q.tech); B.start = +s.dataset.start; B.who = map[B.start]; setErr('ePolicy', ''); renderBooking(); popEl(`[data-start="${B.start}"]`); }
 });
 $('#book').addEventListener('change', e => { const x = e.target.closest('[data-ex]'); if (x) { extras[x.dataset.ex] = x.checked; renderBooking(); renderMbar(); } });
 
@@ -570,7 +627,7 @@ const fmtDay = key => { const [y, m, d] = key.split('-').map(Number); return new
 const bkPrice = b => b.from ? t('from', eur(b.price)) : eur(b.price);
 function showOk(bk) {
   const box = $('#okBox');
-  box.innerHTML = `<h3>${t('ok.t')}</h3><span class="code">${bk.code}</span><p>${t('ok.p', `${fmtDay(bk.date)}, ${hm(bk.start)}`, masterName(bk.master))}</p><p class="muted">${esc(bk.summary)} · ${bkPrice(bk)}</p>
+  box.innerHTML = `<svg class="okmark" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M21 33l8 8 15-16"/></svg><h3>${t('ok.t')}</h3><span class="code">${bk.code}</span><p>${t('ok.p', `${fmtDay(bk.date)}, ${hm(bk.start)}`, masterName(bk.master))}</p><p class="muted">${esc(bk.summary)} · ${bkPrice(bk)}</p>
     <div class="acts"><button class="btn" type="button" id="okIcs">${t('ok.ics')}</button><button class="btn ghost" type="button" id="okRem">${t('ok.remind')}</button>
     <a class="btn wa" href="${waLink(t('wa.code', bk.code))}" target="_blank" rel="noopener">${t('ok.wa')}</a><button class="pill" type="button" id="okMine">${t('ok.mine')}</button></div>`;
   $('#okIcs').addEventListener('click', () => ics(t('ics.title'), bk.date, bk.start, bk.min, `${bk.code} · ${bk.summary}`));
@@ -644,13 +701,19 @@ function certHTML() {
 }
 function renderSlides() {
   $('#slides').innerHTML = SLIDES.map((s, i) => `<div class="slide${i === slideI ? ' on' : ''}">${s.type === 'cert' ? certHTML() :
-    `<img src="img/hero/${s.img}-s.webp" srcset="img/hero/${s.img}-s.webp 1200w, img/hero/${s.img}.webp 2400w" sizes="100vw" alt="" style="object-position:${s.pos || '50% 50%'}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`}</div>`).join('');
+    `<img src="img/hero/${s.img}-s.webp" srcset="img/hero/${s.img}-s.webp 1200w, img/hero/${s.img}.webp 2400w" sizes="100vw" alt="" style="object-position:${s.pos || '50% 50%'}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`}<i class="edge"></i></div>`).join('');
   $('#progress').innerHTML = SLIDES.map(() => '<i><b></b></i>').join('');
   showSlide(slideI, true);
 }
+let prevT = 0;
 function showSlide(i, first) {
+  const was = slideI;
   slideI = (i + SLIDES.length) % SLIDES.length;
-  document.querySelectorAll('#slides .slide').forEach((el, k) => el.classList.toggle('on', k === slideI));
+  /* смена сцены: новая открывается шторкой поверх прежней, прежняя уходит в тень и чуть сдвигается */
+  const els = document.querySelectorAll('#slides .slide'), wipe = !first && was !== slideI && !calm();
+  els.forEach((el, k) => { el.classList.remove('wipe'); el.classList.toggle('prev', wipe && k === was); el.classList.toggle('on', k === slideI); });
+  clearTimeout(prevT);
+  if (wipe) { const on = els[slideI]; void on.offsetWidth; on.classList.add('wipe'); prevT = setTimeout(() => els[was] && els[was].classList.remove('prev'), 1800); }
   document.querySelectorAll('#progress i').forEach((el, k) => { el.className = k < slideI ? 'done' : ''; });
   const bar = document.querySelectorAll('#progress i')[slideI]; void bar.offsetWidth; bar.className = 'run'; bar.style.setProperty('--dur', SLIDE_MS + 'ms');
   $('#sceneNo').textContent = String(slideI + 1).padStart(2, '0');
@@ -695,6 +758,17 @@ function applyLang() {
   $('#heroTitle').innerHTML = t('hero.title').split('|').map(x => `<span class="ln"><span>${x}</span></span>`).join('');
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   renderSlides(); renderWorks(); renderPrices(); renderMasters(); renderBooking(); renderContact(); renderMine(); heroFree(); renderMbar();
+  splitHeads(); renderTicker(); $('#cur span').textContent = t('cur.view');
+}
+/* заголовки глав — по словам под маской, каждое слово выезжает следом за предыдущим */
+function splitHeads() {
+  $$('.chap h2').forEach(h => { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="wd"><span style="--i:${i}">${esc(w)}</span></span>`).join(' '); });
+}
+/* бегущая строка: услуги и покрытия на текущем языке; две одинаковые половины — бесшовный круг */
+function renderTicker() {
+  const items = [...Object.keys(TECH).map(k => L(TECH[k])), t('des.french'), t('fin.chrome'), t('fin.cateye'), t('des.ombre'), ...Object.keys(EXTRAS).map(k => L(EXTRAS[k]))];
+  const half = `<div>${[...items, ...items].map(x => `<span>${esc(x)}</span><b>✦</b>`).join('')}</div>`;
+  $('#tickerTr').innerHTML = half + half;
 }
 $$('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('nc-lang', lang); applyLang(); }));
 
@@ -703,18 +777,75 @@ reveal($$('.reveal'));
 reveal([$('#interlude')]);
 const fromHash = () => { const m = location.hash.match(/^#work\/([\w-]+)/); if (m && workById(m[1]) && !$('#workDlg').open) openWork(m[1], true); };
 fromHash(); addEventListener('hashchange', fromHash);
-requestAnimationFrame(() => requestAnimationFrame(() => $('#hero').classList.add('open')));
-// шапка темнеет после первого экрана; заголовок героя уезжает, кадр-интерлюдия двигается при прокрутке
-const topBar = $('#top'), heroCopy = $('.hero-copy'), inter = $('#interImg');
+const qa = s => [...document.querySelectorAll(s)];
+reveal(qa('.step.draw')); reveal([$('footer .fin')]);
+/* первый экран открывается, когда поднимается занавес заставки */
+const introOn = html.classList.contains('intro');
+if (introOn) { setTimeout(() => $('#hero').classList.add('open'), 1000); setTimeout(() => html.classList.remove('intro'), 2600); }
+else requestAnimationFrame(() => requestAnimationFrame(() => $('#hero').classList.add('open')));
+/* бегущая строка и тёплый свет в тёмных блоках работают, только пока их видно */
+if ('IntersectionObserver' in window) {
+  const liveIO = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('live', e.isIntersecting)));
+  [$('#ticker'), $('#hygiene'), $('footer')].forEach(el => liveIO.observe(el));
+} else [$('#ticker'), $('#hygiene'), $('footer')].forEach(el => el.classList.add('live'));
+// шапка темнеет после первого экрана; заголовок героя уезжает, кадры двигаются при прокрутке
+const topBar = $('#top'), heroCopy = $('.hero-copy'), inter = $('#interImg'), slidesEl = $('#slides'), sprog = $('#sprog');
+/* запасной параллакс для браузеров без animation-timeline (старые iOS Safari): [элемент, по чему мерить, размах %] */
+const pars = SDA ? [] : [...qa('.chap .no').map(el => [el, el.parentElement, -22]), ...qa('.hyg-photo img, .mcard img').map(el => [el, el.parentElement, 4.5])];
 let ticking = false;
-addEventListener('scroll', () => {
-  if (ticking) return; ticking = true;
-  requestAnimationFrame(() => {
-    ticking = false;
-    topBar.classList.toggle('solid', scrollY > innerHeight * .6);
-    const r = inter.parentElement.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < innerHeight) inter.style.transform = `translate3d(0,${((r.top + r.height / 2) - innerHeight / 2) * -.1}px,0)`;
-    if (scrollY < innerHeight * 1.2) { const k = Math.min(1, scrollY / innerHeight); heroCopy.style.transform = `translateY(${-k * 90}px)`; heroCopy.style.opacity = String(1 - k * 1.1); }
+function onScroll() {
+  ticking = false;
+  const still = calm(), vh = innerHeight;
+  topBar.classList.toggle('solid', scrollY > vh * .6);
+  if (!SDA) sprog.style.transform = `scaleX(${Math.min(1, scrollY / Math.max(1, html.scrollHeight - vh)).toFixed(4)})`;
+  if (still) return;
+  const r = inter.parentElement.getBoundingClientRect();
+  if (r.bottom > 0 && r.top < vh) inter.style.transform = `translate3d(0,${((r.top + r.height / 2) - vh / 2) * -.1}px,0)`;
+  if (scrollY < vh * 1.2) {
+    const k = Math.min(1, scrollY / vh);
+    heroCopy.style.transform = `translateY(${-k * 90}px)`; heroCopy.style.opacity = String(1 - k * 1.1);
+    slidesEl.style.transform = `translate3d(0,${(scrollY * .3).toFixed(1)}px,0)`;
+  }
+  /* сначала все замеры, потом все записи — без лишних пересчётов раскладки */
+  const vals = pars.map(([, box]) => { const b = box.getBoundingClientRect(); return b.bottom < 0 || b.top > vh ? null : Math.max(0, Math.min(1, (vh - b.top) / (vh + b.height))); });
+  pars.forEach(([el, , amt], i) => { if (vals[i] !== null) el.style.translate = `0 ${((vals[i] * 2 - 1) * amt).toFixed(2)}%`; });
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
+
+/* ===================== Курсор, «магнитные» кнопки, заливка от точки входа (только мышь) ===================== */
+const cur = $('#cur');
+if (FINE.matches) {
+  let x = -100, y = -100, cx = x, cy = y, raf = 0, seen = false;
+  const loop = () => {
+    cx += (x - cx) * .22; cy += (y - cy) * .22;
+    cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+    raf = Math.abs(x - cx) + Math.abs(y - cy) > .2 ? requestAnimationFrame(loop) : 0;
+  };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || calm() || (!seen && !e.clientX && !e.clientY)) return;
+    x = e.clientX; y = e.clientY; if (!seen) { cx = x; cy = y; seen = true; }
+    cur.classList.toggle('on', !document.querySelector('dialog[open]'));   /* окна живут в верхнем слое — кольцо там прячем */
+    if (!raf) raf = requestAnimationFrame(loop);
+    const b = e.target.closest && e.target.closest('.btn');
+    if (b && !b.disabled) {   /* кнопка слегка тянется к курсору */
+      const r = b.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      b.style.translate = `${Math.max(-8, Math.min(8, dx * .18)).toFixed(1)}px ${Math.max(-5, Math.min(5, dy * .3)).toFixed(1)}px`;
+    }
+  }, { passive: true });
+  const at = (b, e) => { const r = b.getBoundingClientRect(); b.style.setProperty('--fx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); b.style.setProperty('--fy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); };
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const tg = e.target, view = !!tg.closest('#worksGrid .work'), b = tg.closest('.btn');
+    cur.classList.toggle('view', view);
+    cur.classList.toggle('hot', !view && !!tg.closest('a,button,label,summary,select,.slot'));
+    cur.classList.toggle('dark', !!tg.closest('.dk,.receipt,.mcard') && !tg.closest('.top.solid'));
+    if (b && !b.contains(e.relatedTarget)) at(b, e);
   });
-}, { passive: true });
+  document.addEventListener('pointerout', e => { const b = e.target.closest && e.target.closest('.btn'); if (b && !b.contains(e.relatedTarget)) { at(b, e); b.style.translate = ''; } });
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) cur.classList.remove('on'); });
+  addEventListener('blur', () => cur.classList.remove('on'));
+  addEventListener('pointerdown', () => cur.classList.add('down'));
+  addEventListener('pointerup', () => cur.classList.remove('down'));
+}
 })();
