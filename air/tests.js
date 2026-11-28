@@ -156,6 +156,53 @@
     return r.got.length === 2 && t.join('|') === [a, b].sort().join('|');
   });
 
+
+  // 5. Файл для отправки через интернет (MP3)
+  const F = window.AirFile;
+  async function viaMp3(samples, kbps) {
+    const blob = F.encodeMp3(samples, F.SR, kbps);
+    const ctx = new OfflineAudioContext(1, 1, F.SR);
+    const r = await F.readFile(blob, ctx);
+    return { x: r.x, sr: r.sr, size: blob.size };
+  }
+  add('Файл', 'Текст → MP3 128 кбит/с → открыть файл → тот же текст', async () => {
+    const txt = textOf(60), s = F.fileSamples({ type: 0, id: 21, payload: M.utf8(txt) });
+    const m = await viaMp3(s, 128), r = await F.decodeSamples(m.x, m.sr);
+    return { ok: r.frames.length === 1 && M.fromUtf8(r.frames[0].payload) === txt, note: `файл ${Math.round(m.size / 1024)} КБ, ${(s.length / F.SR).toFixed(1)} с` };
+  });
+  add('Файл', 'Ключ → MP3 64 кбит/с (пережатый файл) → бит в бит', async () => {
+    const key = crypto.getRandomValues(new Uint8Array(32)), s = F.fileSamples({ type: 2, id: 22, payload: key });
+    const m = await viaMp3(s, 64), r = await F.decodeSamples(m.x, m.sr);
+    return { ok: r.frames.length === 1 && r.frames[0].type === 2 && r.frames[0].payload.join() === key.join(), note: `файл ${Math.round(m.size / 1024)} КБ` };
+  });
+  add('Файл', 'Как голосовое сообщение: 16 кГц, полоса до 7 кГц, шум', async () => {
+    const txt = textOf(40), s = F.fileSamples({ type: 0, id: 23, payload: M.utf8(txt) });
+    let lo = new Float32Array(s.length), a = 0;
+    const k = 1 - Math.exp(-2 * Math.PI * 7000 / F.SR);
+    for (let i = 0; i < s.length; i++) { a += k * (s[i] - a); lo[i] = a; }
+    let x = resample(resample(lo, 16000 / F.SR), F.SR / 16000);
+    x = x.map(v => 0.5 * v + 0.03 * gauss());
+    const r = await F.decodeSamples(x, F.SR);
+    return r.frames.length === 1 && M.fromUtf8(r.frames[0].payload) === txt;
+  });
+  add('Файл', 'Одна копия в файле испорчена — берётся вторая', async () => {
+    const txt = textOf(40), s = F.fileSamples({ type: 0, id: 24, payload: M.utf8(txt) });
+    for (let i = Math.round(F.SR * 1.6); i < F.SR * 2.6; i++) s[i] += 20 * gauss();
+    const r = await F.decodeSamples(s, F.SR);
+    return { ok: r.frames.length === 1 && M.fromUtf8(r.frames[0].payload) === txt && r.bad.length === 0, note: `кадров ${r.frames.length}` };
+  });
+  add('Файл', 'Обе копии испорчены → «файл повреждён», а не мусор', async () => {
+    const s = F.fileSamples({ type: 0, id: 25, payload: M.utf8(textOf(40)) }), half = s.length / 2;
+    for (const c of [half * 0.3, half * 1.3]) for (let i = Math.round(c); i < c + 3 * F.SR; i++) s[i] += 20 * gauss();
+    const r = await F.decodeSamples(s, F.SR);
+    return { ok: r.frames.length === 0 && r.bad.length > 0, note: `кадров ${r.frames.length}, битых ${r.bad.length}` };
+  });
+  add('Файл', 'Обычная музыка/тишина → «в файле нет сообщения»', async () => {
+    const x = new Float32Array(F.SR * 5); for (let i = 0; i < x.length; i++) x[i] = 0.2 * Math.sin(i * 2 * Math.PI * 440 / F.SR) + 0.01 * gauss();
+    const r = await F.decodeSamples(x, F.SR);
+    return r.frames.length === 0 && r.bad.length === 0;
+  });
+
   async function runAll() {
     const tbody = document.getElementById('rows'), sum = document.getElementById('sum');
     let pass = 0, fail = 0, info = 0;
@@ -163,7 +210,7 @@
       await new Promise(r => setTimeout(r, 0));
       const t0 = performance.now();
       let res;
-      try { res = c.fn(); } catch (e) { res = { ok: false, note: 'ошибка: ' + e.message }; }
+      try { res = await c.fn(); } catch (e) { res = { ok: false, note: 'ошибка: ' + e.message }; }
       if (typeof res === 'boolean') res = { ok: res, note: '' };
       const ms = Math.round(performance.now() - t0);
       const status = res.ok ? 'pass' : c.info ? 'info' : 'fail';

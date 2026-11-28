@@ -111,7 +111,17 @@ input[type=range]{flex:1;accent-color:var(--ok);min-width:0}
 .tabs button[aria-selected="true"]{color:var(--ok);border-color:var(--ok)}
 .tabs button .dot{position:absolute;top:8px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--amb);display:none}
 .tabs button.new .dot{display:block}
+.file{border-top:1px solid var(--line);margin:4px -16px 0;padding:16px 16px 0}
+.fhint{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.fres{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.35);font-size:13px}
+.fres.ok{border-color:rgba(124,255,178,.5)}.fres.warn{border-color:rgba(255,196,107,.5);color:var(--amb)}.fres.err{border-color:rgba(255,107,94,.5);color:var(--bad)}
+.fres p{margin:0 0 10px}.fres p:last-child{margin:0}
+.fres audio{width:100%;margin:0 0 10px;height:36px}
+.fres .acts{margin-top:0}
+.fres a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pane[hidden]{display:none}
+.fres[hidden]{display:none}
 .log{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
 .log .empty{margin:auto;color:var(--dim);font-size:13px;text-align:center;max-width:32ch}
 .msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -294,6 +304,17 @@ footer a{color:var(--muted)}
             </div>
           </div>
         </div>
+
+        <div class="file" id="fileBox">
+          <p class="lbl" data-i="file.t">Через интернет — MP3-файлом</p>
+          <p class="fhint" data-i="file.hint">Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.</p>
+          <div class="acts">
+            <button class="btn ghost" id="mkMp3" type="button"><span data-i="file.make">⤓ Сделать MP3</span></button>
+            <label class="btn ghost" for="openF" tabindex="0" id="openL"><span data-i="file.open">⤒ Открыть аудиофайл</span></label>
+            <input type="file" id="openF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac" hidden>
+          </div>
+          <div class="fres" id="fileRes" aria-live="polite" hidden></div>
+        </div>
       </div>
     </div>
   </div>
@@ -321,7 +342,7 @@ footer a{color:var(--muted)}
         <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
         <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
         <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
-        <div><b>39</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
+        <div><b>45</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
       </div>
     </div>
   </section>
@@ -337,6 +358,7 @@ footer a{color:var(--muted)}
         <li data-i-html="st.4">На ноутбуке напишите в чат «Привет» и нажмите <b>«Отправить»</b>. На водопаде побегут полоски, а на iPhone появится сообщение. Ноутбук получит звуковое «принято» и отметит ✓✓.</li>
         <li data-i-html="st.5">Теперь попробуйте <b>«Почти неслышный»</b>: лучше всего работает между двумя ноутбуками или с ноутбука на iPhone. Если не доходит — поднесите ближе или вернитесь к «Слышимому».</li>
         <li data-i-html="st.6">Вкладка <b>«Криптоключ»</b>: «Сгенерировать» → «Отправить». Сравните отпечатки на обоих экранах — должны совпасть. Вкладка <b>JSON</b> работает так же.</li>
+        <li data-i-html="st.7">Через интернет: на ноутбуке напишите сообщение и нажмите <b>«Сделать MP3»</b> → «Скачать» и отправьте файл в Telegram <b>как файл</b>. На iPhone сохраните его в «Файлы», откройте эту страницу и нажмите <b>«Открыть аудиофайл»</b>.</li>
       </ol>
     </div>
   </section>
@@ -360,7 +382,9 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="modem.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="modem.js?v=2"></script>
+<script src="vendor/lame.min.js?v=1.2.1" defer></script>
+<script src="airfile.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

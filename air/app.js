@@ -61,12 +61,24 @@
       'st.4': 'На ноутбуке напишите в чат «Привет» и нажмите <b>«Отправить»</b>. На водопаде побегут полоски, а на iPhone появится сообщение. Ноутбук получит звуковое «принято» и отметит ✓✓.',
       'st.5': 'Теперь попробуйте <b>«Почти неслышный»</b>: лучше всего работает между двумя ноутбуками или с ноутбука на iPhone. Если не доходит — поднесите ближе или вернитесь к «Слышимому».',
       'st.6': 'Вкладка <b>«Криптоключ»</b>: «Сгенерировать» → «Отправить». Сравните отпечатки на обоих экранах — должны совпасть. Вкладка <b>JSON</b> работает так же.',
+      'st.7': 'Через интернет: на ноутбуке напишите сообщение и нажмите <b>«Сделать MP3»</b> → «Скачать» и отправьте файл в Telegram <b>как файл</b>. На iPhone сохраните его в «Файлы», откройте эту страницу и нажмите <b>«Открыть аудиофайл»</b>.',
       'lim.t': 'Ограничения — честно',
       'l1.t': 'Скорость', 'l1.p': 'Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 7 на «надёжной». Короткое сообщение или ключ — 1–3 секунды; максимум 512 байт за раз.',
       'l2.t': 'Дальность', 'l2.p': 'Обычно 0,2–2 метра; в тихой комнате слышимый диапазон добивает дальше. Шум, ткань, ладонь на микрофоне и громкое эхо сокращают дальность — тогда помогает «Надёжно».',
       'l3.t': 'iPhone', 'l3.p': 'Динамик и микрофон iPhone почти не работают выше 17 кГц — для iPhone надёжнее «Слышимый». Микрофон включается только по нажатию кнопки, экран не должен гаснуть, страница должна быть открыта (не в фоне).',
       'foot': 'Концепт для портфолио. Это демонстрация технологии: звук слышит любой микрофон рядом, поэтому настоящие секреты так не передавайте.',
-      'foot.back': '← Все работы'
+      'foot.back': '← Все работы',
+      'band.file': 'из файла', 'm.file': 'сохранено в MP3',
+      'file.t': 'Через интернет — MP3-файлом', 'file.make': '⤓ Сделать MP3', 'file.open': '⤒ Открыть аудиофайл',
+      'file.hint': 'Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.',
+      'file.empty': { chat: 'Сначала напишите сообщение в поле чата.', json: 'В поле JSON ошибка — исправьте её.', key: '' },
+      'file.making': 'Готовлю MP3…', 'file.ready': (n, kb, s) => `Готово: ${n} · ${kb} КБ · ${s} с. Отправьте его как файл — не голосовым сообщением и не записью экрана: так звук портится.`,
+      'file.share': 'Поделиться…', 'file.save': 'Скачать', 'file.reading': 'Читаю файл…', 'file.decoding': p => `Ищу сообщение в звуке… ${p}%`,
+      'file.found': n => `✓ Принято из файла: ${n}. Смотрите в чате` + (n > 1 ? ' и вкладках.' : '.'),
+      'file.bad': 'Файл повреждён: звук пережат или записан через микрофон. Попросите отправителя прислать MP3 ещё раз — именно файлом.',
+      'file.none': 'Сообщение в файле не найдено: файл повреждён или это не MP3 из AIR//GAP. Попросите прислать его ещё раз — файлом.',
+      'file.cant': 'Не получилось открыть файл: ', 'file.ask': 'Попросить прислать заново', 'file.askText': 'Файл AIR//GAP не открылся. Пришли, пожалуйста, MP3 ещё раз — файлом, не голосовым сообщением.',
+      'file.copied': 'Текст просьбы скопирован — вставьте его в чат отправителю.', 'file.noLame': 'Модуль MP3 ещё загружается — нажмите через секунду.'
     },
     es: {
       'nav.tests': 'Autotest', 'nav.how': 'Cómo funciona',
@@ -118,12 +130,24 @@
       'st.4': 'En el portátil escribe «Hola» en el chat y pulsa <b>«Enviar»</b>. En la cascada aparecerán rayas y en el iPhone, el mensaje. El portátil recibirá el «recibido» y marcará ✓✓.',
       'st.5': 'Ahora prueba <b>«Casi inaudible»</b>: va mejor entre dos portátiles o de portátil a iPhone. Si no llega, acércalos o vuelve a «Audible».',
       'st.6': 'Pestaña <b>«Clave»</b>: «Generar» → «Enviar». Compara las huellas en ambas pantallas: deben coincidir. La pestaña <b>JSON</b> funciona igual.',
+      'st.7': 'Por internet: en el portátil escribe un mensaje, pulsa <b>«Crear MP3»</b> → «Descargar» y envíalo por Telegram <b>como archivo</b>. En el iPhone guárdalo en «Archivos», abre esta página y pulsa <b>«Abrir archivo de audio»</b>.',
       'lim.t': 'Limitaciones, con honestidad',
       'l1.t': 'Velocidad', 'l1.p': 'Es un módem, no wifi: 25 bytes por segundo en «rápida» y unos 7 en «fiable». Un mensaje corto o una clave: 1–3 segundos; máximo 512 bytes por envío.',
       'l2.t': 'Alcance', 'l2.p': 'Normalmente 0,2–2 metros; en una sala silenciosa la banda audible llega más lejos. El ruido, la tela, la mano sobre el micrófono y el eco lo reducen: entonces ayuda «Fiable».',
       'l3.t': 'iPhone', 'l3.p': 'El altavoz y el micrófono del iPhone apenas funcionan por encima de 17 kHz: con iPhone, mejor «Audible». El micrófono solo se activa al pulsar el botón; la pantalla no debe apagarse y la página debe estar abierta.',
       'foot': 'Concepto para portfolio. Demostración tecnológica: cualquier micrófono cercano oye el sonido, así que no envíes secretos reales de este modo.',
-      'foot.back': '← Todos los trabajos'
+      'foot.back': '← Todos los trabajos',
+      'band.file': 'desde archivo', 'm.file': 'guardado en MP3',
+      'file.t': 'Por internet — como archivo MP3', 'file.make': '⤓ Crear MP3', 'file.open': '⤒ Abrir archivo de audio',
+      'file.hint': 'Si los dispositivos están lejos: guarda el mensaje de la pestaña abierta como MP3 y envíalo como archivo (Telegram, WhatsApp, correo). Quien lo recibe lo abre aquí, sin micrófono.',
+      'file.empty': { chat: 'Primero escribe un mensaje en el chat.', json: 'El JSON tiene un error: corrígelo.', key: '' },
+      'file.making': 'Preparando MP3…', 'file.ready': (n, kb, s) => `Listo: ${n} · ${kb} KB · ${s} s. Envíalo como archivo, no como nota de voz ni grabación de pantalla: así el sonido se estropea.`,
+      'file.share': 'Compartir…', 'file.save': 'Descargar', 'file.reading': 'Leyendo archivo…', 'file.decoding': p => `Buscando el mensaje en el sonido… ${p}%`,
+      'file.found': n => `✓ Recibido del archivo: ${n}. Míralo en el chat` + (n > 1 ? ' y las pestañas.' : '.'),
+      'file.bad': 'Archivo dañado: el sonido se recomprimió o se grabó con micrófono. Pide que te reenvíen el MP3, como archivo.',
+      'file.none': 'No se encontró el mensaje: el archivo está dañado o no es un MP3 de AIR//GAP. Pide que te lo reenvíen, como archivo.',
+      'file.cant': 'No se pudo abrir el archivo: ', 'file.ask': 'Pedir que lo reenvíen', 'file.askText': 'El archivo AIR//GAP no se abrió. Envíame el MP3 otra vez, como archivo y no como nota de voz, por favor.',
+      'file.copied': 'Texto copiado: pégalo en el chat con quien lo envió.', 'file.noLame': 'El módulo MP3 aún se está cargando: pulsa de nuevo en un segundo.'
     },
     en: {
       'nav.tests': 'Self-test', 'nav.how': 'How it works',
@@ -175,12 +199,24 @@
       'st.4': 'On the laptop type “Hello” in the chat and tap <b>“Send”</b>. Stripes run down the waterfall and the message appears on the iPhone. The laptop gets an audible “got it” and shows ✓✓.',
       'st.5': 'Now try <b>“Near-inaudible”</b>: best between two laptops or from a laptop to an iPhone. If it doesn’t arrive, move closer or go back to “Audible”.',
       'st.6': '<b>“Crypto key”</b> tab: “Generate” → “Send”. Compare the fingerprints on both screens — they must match. The <b>JSON</b> tab works the same way.',
+      'st.7': 'Over the internet: on the laptop type a message, tap <b>“Make MP3”</b> → “Download” and send it via Telegram <b>as a file</b>. On the iPhone save it to Files, open this page and tap <b>“Open audio file”</b>.',
       'lim.t': 'Limitations, honestly',
       'l1.t': 'Speed', 'l1.p': 'It’s a modem, not Wi-Fi: 25 bytes per second on “Fast” and about 7 on “Robust”. A short message or a key takes 1–3 seconds; 512 bytes max per send.',
       'l2.t': 'Range', 'l2.p': 'Usually 0.2–2 metres; in a quiet room the audible band reaches further. Noise, fabric, a hand over the mic and strong echo reduce range — “Robust” helps then.',
       'l3.t': 'iPhone', 'l3.p': 'The iPhone speaker and mic barely work above 17 kHz — with an iPhone, “Audible” is more reliable. The mic only starts on a button tap; the screen must stay on and the page must stay open.',
       'foot': 'Portfolio concept. A technology demo: any microphone nearby hears the sound, so don’t send real secrets this way.',
-      'foot.back': '← All work'
+      'foot.back': '← All work',
+      'band.file': 'from file', 'm.file': 'saved as MP3',
+      'file.t': 'Over the internet — as an MP3 file', 'file.make': '⤓ Make MP3', 'file.open': '⤒ Open audio file',
+      'file.hint': 'When the devices are far apart: save the message from the open tab as an MP3 and send it as a file (Telegram, WhatsApp, email). The recipient opens that file here — no microphone needed.',
+      'file.empty': { chat: 'Type a message in the chat field first.', json: 'The JSON has an error — fix it first.', key: '' },
+      'file.making': 'Preparing MP3…', 'file.ready': (n, kb, s) => `Ready: ${n} · ${kb} KB · ${s} s. Send it as a file — not as a voice message or screen recording, which damage the sound.`,
+      'file.share': 'Share…', 'file.save': 'Download', 'file.reading': 'Reading file…', 'file.decoding': p => `Looking for the message in the sound… ${p}%`,
+      'file.found': n => `✓ Received from file: ${n}. See the chat` + (n > 1 ? ' and tabs.' : '.'),
+      'file.bad': 'The file is damaged: the sound was re-compressed or recorded through a microphone. Ask the sender to send the MP3 again — as a file.',
+      'file.none': 'No message found: the file is damaged or is not an AIR//GAP MP3. Ask for it to be sent again — as a file.',
+      'file.cant': 'Could not open the file: ', 'file.ask': 'Ask to send again', 'file.askText': 'The AIR//GAP file did not open. Please send the MP3 again — as a file, not a voice message.',
+      'file.copied': 'Request text copied — paste it into your chat with the sender.', 'file.noLame': 'The MP3 module is still loading — tap again in a second.'
     }
   };
   let lang = store.get('lang', null);
@@ -324,9 +360,10 @@
   function onProgress(e) { S.rxProg = e.done / e.total; }
   function finishRx() { S.rxProg = 1; S.rxHold = performance.now() + 1200; }
 
-  function onFrame(f) {
-    finishRx();
+  function onFrame(f, viaFile) {
+    if (!viaFile) finishRx();
     const T_ = M.TYPES;
+    if (viaFile && (f.type === T_.ack || f.type === T_.nack)) return;
     if (f.type === T_.ack) {
       if (S.last && S.last.id === f.id) { S.last.state = 'ok'; renderMsg(S.last.el); setStatus('st.got', 'good'); }
       return;
@@ -342,11 +379,11 @@
       return;
     }
     setStatus('st.got', 'good');
-    const meta = { band: f.band, fixed: f.fixed };
+    const meta = { band: viaFile ? 'file' : f.band, fixed: f.fixed };
     if (f.type === T_.text) addMsg('in', M.fromUtf8(f.payload), meta);
     else if (f.type === T_.json) { showJson(M.fromUtf8(f.payload)); addMsg('in', '{ JSON }', meta, 'sys.json'); flag('json'); }
     else if (f.type === T_.key) { showKey(f.payload); addMsg('in', '🔑 ' + hex(f.payload).slice(0, 23) + '…', meta, 'sys.key'); flag('key'); }
-    if (S.auto) setTimeout(() => transmit({ type: T_.ack, id: f.id, band: f.band, speed: 2 }), 350);
+    if (S.auto && !viaFile) setTimeout(() => transmit({ type: T_.ack, id: f.id, band: f.band, speed: 2 }), 350);
   }
   function onBad(b) {
     finishRx();
@@ -378,11 +415,11 @@
     const d = el._d; if (!d) return;
     if (d.dir === 'sys') { el.textContent = t(d.sysKey); return; }
     const time = new Date(d.meta.at || (d.meta.at = Date.now())).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
-    let meta = `${time} · ${t('band.' + d.meta.band)}`;
+    let meta = d.dir === 'out' && d.meta.band === 'file' ? time : `${time} · ${t('band.' + d.meta.band)}`;
     if (d.dir === 'in') meta += ' · ' + t('m.fixed', d.meta.fixed);
     if (d.dir === 'out') {
       const L = d.meta.ref;
-      meta += ' · ' + (L.state === 'ok' ? t('m.ok') : L.state === 'retry' ? t('m.retry', L.tries) : L.state === 'lost' ? t('m.lost') : L.state === 'sending' ? t('m.sending') : t('m.sent'));
+      meta += ' · ' + (L.state === 'file' ? t('m.file') : L.state === 'ok' ? t('m.ok') : L.state === 'retry' ? t('m.retry', L.tries) : L.state === 'lost' ? t('m.lost') : L.state === 'sending' ? t('m.sending') : t('m.sent'));
     }
     const body = d.sysKey ? `${esc(d.text)}\n<span class="meta" style="color:var(--amb)">${esc(t(d.sysKey))}</span>` : esc(d.text);
     el.innerHTML = body + `<span class="meta">${esc(meta)}</span>`;
@@ -593,9 +630,78 @@
     requestAnimationFrame(frame);
   }
 
+  // ───────────────────────── MP3-файл (через интернет) ─────────────────────────
+  function initFile() {
+    const box = $('#fileRes'), F = window.AirFile;
+    let lastUrl = null;
+    const show = (cls, html) => { box.hidden = false; box.className = 'fres' + (cls ? ' ' + cls : ''); box.innerHTML = html; };
+    const short = s => s.length > 80 ? s.slice(0, 77) + '…' : s;
+    function current() {
+      if (S.tab === 'chat') { const v = $('#chatIn').value.trim(); return v ? { type: M.TYPES.text, payload: M.utf8(v), label: v, kind: 'text' } : null; }
+      if (S.tab === 'json') { const m = minJson(); return m ? { type: M.TYPES.json, payload: M.utf8(m), label: short(m), kind: 'json' } : null; }
+      if (!myKey) $('#keyGen').click(); // ключ создаётся сразу, отпечаток — чуть позже
+      return { type: M.TYPES.key, payload: myKey, label: '🔑 ' + hex(myKey).slice(0, 23) + '…', kind: 'key' };
+    }
+    function make() {
+      const c = current();
+      if (!c) { show('warn', esc(t('file.empty')[S.tab])); return; }
+      if (c.payload.length > M.MAXLEN) { show('warn', esc(t('tooLong'))); return; }
+      if (!window.lamejs) { show('warn', esc(t('file.noLame'))); return; }
+      show('', esc(t('file.making')));
+      setTimeout(() => {
+        const id = newId();
+        const samples = F.fileSamples({ type: c.type, id, payload: c.payload, speed: S.speed });
+        const blob = F.encodeMp3(samples);
+        const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
+        const name = `airgap-${c.kind}-${hm}.mp3`, file = new File([blob], name, { type: 'audio/mpeg' });
+        if (lastUrl) URL.revokeObjectURL(lastUrl);
+        lastUrl = URL.createObjectURL(blob);
+        const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        show('ok', `<p>${esc(t('file.ready', name, Math.max(1, Math.round(blob.size / 1024)), (samples.length / F.SR).toFixed(1)))}</p>` +
+          `<audio controls preload="metadata" src="${lastUrl}"></audio><div class="acts">` +
+          (canShare ? `<button class="btn" id="fShare" type="button">${esc(t('file.share'))}</button>` : '') +
+          `<a class="btn${canShare ? ' ghost' : ''}" id="fSave" href="${lastUrl}" download="${name}">${esc(t('file.save'))}</a></div>`);
+        if (canShare) $('#fShare').addEventListener('click', () => navigator.share({ files: [file], title: 'AIR//GAP' }).catch(() => {}));
+        const L = { id, type: c.type, payload: c.payload, band: 'file', speed: S.speed, tries: 0, state: 'file' };
+        L.el = addMsg('out', c.label, { band: 'file', ref: L });
+        if (S.tab === 'chat') { $('#chatIn').value = ''; estimates(); }
+      }, 30);
+    }
+    function askAgain(key) {
+      show(key === 'file.bad' ? 'err' : 'warn', `<p>${esc(t(key))}</p><div class="acts"><button class="btn" id="fAsk" type="button">${esc(t('file.ask'))}</button></div>`);
+      $('#fAsk').addEventListener('click', () => {
+        const text = t('file.askText') + ' ' + location.href.split('#')[0];
+        const copied = () => { const p = document.createElement('p'); p.textContent = t('file.copied'); box.appendChild(p); };
+        if (navigator.share) navigator.share({ text }).catch(() => {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(copied, () => {});
+      });
+    }
+    async function open(file) {
+      show('', esc(t('file.reading')));
+      try {
+        const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const a = await F.readFile(file, new OAC(1, 1, F.SR));
+        const r = await F.decodeSamples(a.x, a.sr, p => {
+          box.textContent = t('file.decoding', Math.round(p * 100));
+          S.rxProg = p; S.rxHold = 0;
+        });
+        finishRx();
+        if (r.frames.length) { r.frames.forEach(f => onFrame(f, true)); show('ok', esc(t('file.found', r.frames.length))); }
+        else askAgain(r.bad.length ? 'file.bad' : 'file.none');
+      } catch (err) {
+        finishRx();
+        show('err', esc(t('file.cant') + ((err && (err.message || err.name)) || '?')));
+      }
+    }
+    $('#mkMp3').addEventListener('click', make);
+    $('#openF').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) open(f); });
+    $('#openL').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#openF').click(); } });
+  }
+
   applyLang();
   setStatus('st.idle');
   requestAnimationFrame(frame);
   // для автотестов страницы
   window.__air = { S, transmit, onFrame, onBad };
+  initFile();
 })();

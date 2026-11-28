@@ -50,6 +50,23 @@ function wav(file) {
     check((await p.textContent('#jsonOut')).includes('"unlock"'), `${name}: принят JSON`);
     await p.fill('#chatIn', 'тест'); await p.click('#chatB'); await p.waitForTimeout(800);
     check(/%/.test(await p.textContent('#txv')), `${name}: передача идёт`);
+    // MP3: сделать файл на одной странице → открыть его на другой
+    await p.fill('#chatIn', 'Через интернет, файлом ✓');
+    await p.click('#mkMp3');
+    await p.waitForSelector('#fSave', { timeout: 20000 });
+    const mp3 = await p.evaluate(async () => { const r = await fetch(document.querySelector('#fSave').href); return Array.from(new Uint8Array(await r.arrayBuffer())); });
+    const fname = await p.getAttribute('#fSave', 'download');
+    check(mp3.length > 10000 && /^airgap-text-\d{4}\.mp3$/.test(fname), `${name}: MP3 создан ${fname} (${Math.round(mp3.length / 1024)} КБ)`);
+    const q = await c.newPage();
+    q.on('pageerror', e => errs.push(e.message));
+    await q.goto(BASE);
+    await q.setInputFiles('#openF', { name: fname, mimeType: 'audio/mpeg', buffer: Buffer.from(mp3) });
+    await q.waitForSelector('#fileRes.ok', { timeout: 30000 }).catch(() => {});
+    check((await q.textContent('#log')).includes('Через интернет, файлом ✓'), `${name}: файл открыт, сообщение прочитано`);
+    await q.setInputFiles('#openF', { name: 'bad.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from(mp3.map((v, i) => i > 3000 && i % 7 === 0 ? v ^ 0x55 : v)) });
+    await q.waitForSelector('#fileRes.err, #fileRes.warn, #fileRes.ok', { timeout: 30000 }).catch(() => {});
+    check(await q.isVisible('#fAsk'), `${name}: испорченный файл → кнопка «Попросить прислать заново» (${await q.textContent('#fileRes')})`);
+    await q.close();
     for (const l of ['es', 'en', 'ru']) await p.click(`.lang button[data-lang="${l}"]`);
     check(errs.length === 0, `${name}: нет ошибок в консоли ${errs.join(' ')}`);
     await c.close();
