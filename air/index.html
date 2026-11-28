@@ -189,6 +189,29 @@ footer{border-top:1px solid var(--line);padding:28px 0 calc(28px + env(safe-area
 footer .wrap{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
 footer a{color:var(--muted)}
 
+
+/* пособие для новичка */
+.help{width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--ok);font:700 14px/1 var(--mono);display:grid;place-items:center;flex:none}
+.help:hover{border-color:var(--ok);background:rgba(124,255,178,.08)}
+.tour{position:fixed;inset:0;z-index:60}
+.touring .top{z-index:61}
+.tour[hidden]{display:none}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 200vmax rgba(2,6,5,.8),0 0 0 2px var(--ok),0 0 30px rgba(124,255,178,.35);transition:left .35s,top .35s,width .35s,height .35s;pointer-events:none}
+.tour-card{position:fixed;width:min(380px,calc(100vw - 24px));background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line2);border-radius:16px;padding:18px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.6);transition:left .35s,top .35s;animation:tourIn .35s ease-out}
+.tour-card.mid{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px))}
+.tour-card.sheet{left:12px!important;right:12px;width:auto;max-height:46vh;overflow:auto}
+@keyframes tourIn{from{opacity:0;translate:0 8px}}
+.tour-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.tour-n{font-size:11px;letter-spacing:.18em;color:var(--ok)}
+.tour-x{background:none;border:0;color:var(--muted);font-size:12px;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.tour-x:hover{color:var(--ink)}
+.tour-card h3{font:700 18px/1.25 var(--disp);margin:0 0 8px}
+.tour-p{margin:0;color:var(--ink);font-size:14px;line-height:1.55;opacity:.92}
+.tour-p b{color:var(--ok);font-weight:500}
+.tour-dots{display:flex;gap:6px;margin:14px 0 12px}
+.tour-dots i{width:6px;height:6px;border-radius:50%;background:var(--dim);transition:width .2s,background .2s}
+.tour-dots i.on{width:18px;border-radius:3px;background:var(--ok)}
+.tour-btns{display:flex;justify-content:space-between;align-items:center;gap:10px}
 @media (max-width:1020px){
   .console{grid-template-columns:1fr}
   .scope{position:relative;top:0}
@@ -214,6 +237,7 @@ footer a{color:var(--muted)}
     <span class="sp"></span>
     <a class="tl" href="tests.html" data-i="nav.tests">Самопроверка</a>
     <a class="tl" href="#how" data-i="nav.how">Как устроено</a>
+    <button class="help" id="helpB" type="button" aria-label="Как пользоваться" title="Как пользоваться">?</button>
     <div class="lang" role="group" aria-label="Язык">
       <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
     </div>
@@ -386,5 +410,6 @@ footer a{color:var(--muted)}
 <script src="vendor/lame.min.js?v=1.2.1" defer></script>
 <script src="airfile.js?v=3"></script>
 <script src="app.js?v=3"></script>
+<script src="tour.js?v=1"></script>
 </body>
 </html>

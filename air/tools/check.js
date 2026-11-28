@@ -36,6 +36,30 @@ function wav(file) {
 
   for (const [name, opt] of [['десктоп 1440×900', { viewport: { width: 1440, height: 900 } }], ['iPhone 13', devices['iPhone 13']]]) {
     const c = await br.newContext({ ...opt, permissions: ['microphone'], locale: 'ru-RU' });
+    // пособие для новичка: открывается само, листается до конца, больше не появляется, «?» открывает снова
+    {
+      const tc = await br.newContext({ ...opt, locale: 'ru-RU' }), t = await tc.newPage(), terr = [];
+      t.on('pageerror', e => terr.push(e.message));
+      await t.goto(BASE);
+      const shown = await t.waitForSelector('.tour-card', { timeout: 5000 }).then(() => true, () => false);
+      let steps = 0, offscreen = [];
+      while (shown && await t.isVisible('.tour') && steps < 15) {
+        await t.waitForTimeout(700);
+        const box = await t.evaluate(() => { const r = document.querySelector('.tour-card').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, innerWidth, innerHeight, document.querySelector('.tour-n').textContent]; });
+        if (box[0] < 0 || box[1] < 0 || box[2] > box[4] + 1 || box[3] > box[5] + 1) offscreen.push(box[6]);
+        if (steps === 3) await t.screenshot({ path: path.join(os.tmpdir(), `air-tour-${name.startsWith('iPhone') ? 'iphone' : 'desk'}.png`) });
+        await t.click('.tour [data-a="next"]'); steps++;
+      }
+      check(shown && steps === 9 && !offscreen.length, `${name}: пособие открылось само, 9 шагов, карточка в пределах экрана ${offscreen.join(',')}`);
+      await t.reload(); await t.waitForTimeout(1200);
+      check(!(await t.isVisible('.tour')), `${name}: при повторном заходе пособие не мешает`);
+      await t.click('#helpB'); await t.click('.lang button[data-lang="en"]'); await t.waitForTimeout(300);
+      check(await t.isVisible('.tour-card') && (await t.textContent('#tourT')).startsWith('Hi!'), `${name}: кнопка «?» открывает пособие, язык переключается`);
+      await t.keyboard.press('Escape');
+      check(!(await t.isVisible('.tour')) && !terr.length, `${name}: Esc закрывает, ошибок нет ${terr.join(' ')}`);
+      await tc.close();
+    }
+    await c.addInitScript(() => { try { localStorage.setItem('air.tour', '1'); } catch (e) { /* */ } });
     const p = await c.newPage(), errs = [];
     p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     p.on('pageerror', e => errs.push(e.message));
