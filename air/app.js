@@ -70,9 +70,9 @@
       'foot.back': '← Все работы',
       'band.file': 'из файла', 'm.file': 'сохранено в MP3',
       'file.t': 'Через интернет — MP3-файлом', 'file.make': '⤓ Сделать MP3', 'file.open': '⤒ Открыть аудиофайл',
-      'file.hint': 'Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.',
+      'file.hint': 'Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 — в выбранном выше диапазоне, слышимом или почти неслышном — и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.',
       'file.empty': { chat: 'Сначала напишите сообщение в поле чата.', json: 'В поле JSON ошибка — исправьте её.', key: '' },
-      'file.making': 'Готовлю MP3…', 'file.ready': (n, kb, s) => `Готово: ${n} · ${kb} КБ · ${s} с. Отправьте его как файл — не голосовым сообщением и не записью экрана: так звук портится.`,
+      'file.making': 'Готовлю MP3…', 'file.ultra': 'Почти неслышный файл почти тихий для уха — это нормально. Он хрупче: пересылайте только как файл. Если у получателя не откроется — сделайте MP3 в «Слышимом».', 'file.ready': (n, kb, s, b) => `Готово: ${n} · ${b} · ${kb} КБ · ${s} с. Отправьте его как файл — не голосовым сообщением и не записью экрана: так звук портится.`,
       'file.share': 'Поделиться…', 'file.save': 'Скачать', 'file.reading': 'Читаю файл…', 'file.decoding': p => `Ищу сообщение в звуке… ${p}%`,
       'file.found': n => `✓ Принято из файла: ${n}. Смотрите в чате` + (n > 1 ? ' и вкладках.' : '.'),
       'file.bad': 'Файл повреждён: звук пережат или записан через микрофон. Попросите отправителя прислать MP3 ещё раз — именно файлом.',
@@ -139,9 +139,9 @@
       'foot.back': '← Todos los trabajos',
       'band.file': 'desde archivo', 'm.file': 'guardado en MP3',
       'file.t': 'Por internet — como archivo MP3', 'file.make': '⤓ Crear MP3', 'file.open': '⤒ Abrir archivo de audio',
-      'file.hint': 'Si los dispositivos están lejos: guarda el mensaje de la pestaña abierta como MP3 y envíalo como archivo (Telegram, WhatsApp, correo). Quien lo recibe lo abre aquí, sin micrófono.',
+      'file.hint': 'Si los dispositivos están lejos: guarda el mensaje de la pestaña abierta como MP3, en la banda elegida arriba (audible o casi inaudible), y envíalo como archivo (Telegram, WhatsApp, correo). Quien lo recibe lo abre aquí, sin micrófono.',
       'file.empty': { chat: 'Primero escribe un mensaje en el chat.', json: 'El JSON tiene un error: corrígelo.', key: '' },
-      'file.making': 'Preparando MP3…', 'file.ready': (n, kb, s) => `Listo: ${n} · ${kb} KB · ${s} s. Envíalo como archivo, no como nota de voz ni grabación de pantalla: así el sonido se estropea.`,
+      'file.making': 'Preparando MP3…', 'file.ultra': 'El archivo casi inaudible apenas se oye: es normal. Es más frágil: envíalo solo como archivo. Si no se abre, crea el MP3 en «Audible».', 'file.ready': (n, kb, s, b) => `Listo: ${n} · ${b} · ${kb} KB · ${s} s. Envíalo como archivo, no como nota de voz ni grabación de pantalla: así el sonido se estropea.`,
       'file.share': 'Compartir…', 'file.save': 'Descargar', 'file.reading': 'Leyendo archivo…', 'file.decoding': p => `Buscando el mensaje en el sonido… ${p}%`,
       'file.found': n => `✓ Recibido del archivo: ${n}. Míralo en el chat` + (n > 1 ? ' y las pestañas.' : '.'),
       'file.bad': 'Archivo dañado: el sonido se recomprimió o se grabó con micrófono. Pide que te reenvíen el MP3, como archivo.',
@@ -208,9 +208,9 @@
       'foot.back': '← All work',
       'band.file': 'from file', 'm.file': 'saved as MP3',
       'file.t': 'Over the internet — as an MP3 file', 'file.make': '⤓ Make MP3', 'file.open': '⤒ Open audio file',
-      'file.hint': 'When the devices are far apart: save the message from the open tab as an MP3 and send it as a file (Telegram, WhatsApp, email). The recipient opens that file here — no microphone needed.',
+      'file.hint': 'When the devices are far apart: save the message from the open tab as an MP3 — in the band chosen above, audible or near-inaudible — and send it as a file (Telegram, WhatsApp, email). The recipient opens that file here — no microphone needed.',
       'file.empty': { chat: 'Type a message in the chat field first.', json: 'The JSON has an error — fix it first.', key: '' },
-      'file.making': 'Preparing MP3…', 'file.ready': (n, kb, s) => `Ready: ${n} · ${kb} KB · ${s} s. Send it as a file — not as a voice message or screen recording, which damage the sound.`,
+      'file.making': 'Preparing MP3…', 'file.ultra': 'A near-inaudible file sounds almost silent — that’s normal. It’s more fragile: send it only as a file. If it doesn’t open, make the MP3 in “Audible”.', 'file.ready': (n, kb, s, b) => `Ready: ${n} · ${b} · ${kb} KB · ${s} s. Send it as a file — not as a voice message or screen recording, which damage the sound.`,
       'file.share': 'Share…', 'file.save': 'Download', 'file.reading': 'Reading file…', 'file.decoding': p => `Looking for the message in the sound… ${p}%`,
       'file.found': n => `✓ Received from file: ${n}. See the chat` + (n > 1 ? ' and tabs.' : '.'),
       'file.bad': 'The file is damaged: the sound was re-compressed or recorded through a microphone. Ask the sender to send the MP3 again — as a file.',
@@ -379,7 +379,7 @@
       return;
     }
     setStatus('st.got', 'good');
-    const meta = { band: viaFile ? 'file' : f.band, fixed: f.fixed };
+    const meta = { band: f.band, fixed: f.fixed, file: !!viaFile };
     if (f.type === T_.text) addMsg('in', M.fromUtf8(f.payload), meta);
     else if (f.type === T_.json) { showJson(M.fromUtf8(f.payload)); addMsg('in', '{ JSON }', meta, 'sys.json'); flag('json'); }
     else if (f.type === T_.key) { showKey(f.payload); addMsg('in', '🔑 ' + hex(f.payload).slice(0, 23) + '…', meta, 'sys.key'); flag('key'); }
@@ -415,7 +415,8 @@
     const d = el._d; if (!d) return;
     if (d.dir === 'sys') { el.textContent = t(d.sysKey); return; }
     const time = new Date(d.meta.at || (d.meta.at = Date.now())).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
-    let meta = d.dir === 'out' && d.meta.band === 'file' ? time : `${time} · ${t('band.' + d.meta.band)}`;
+    let meta = `${time} · ${t('band.' + d.meta.band)}`;
+    if (d.dir === 'in' && d.meta.file) meta += ' · ' + t('band.file');
     if (d.dir === 'in') meta += ' · ' + t('m.fixed', d.meta.fixed);
     if (d.dir === 'out') {
       const L = d.meta.ref;
@@ -650,20 +651,21 @@
       show('', esc(t('file.making')));
       setTimeout(() => {
         const id = newId();
-        const samples = F.fileSamples({ type: c.type, id, payload: c.payload, speed: S.speed });
-        const blob = F.encodeMp3(samples);
+        const samples = F.fileSamples({ type: c.type, id, payload: c.payload, speed: S.speed, band: S.band });
+        const blob = F.encodeMp3(samples, F.SR, F.KBPS[S.band]);
         const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
-        const name = `airgap-${c.kind}-${hm}.mp3`, file = new File([blob], name, { type: 'audio/mpeg' });
+        const name = `airgap-${c.kind}-${S.band === 'ultra' ? 'ultra-' : ''}${hm}.mp3`, file = new File([blob], name, { type: 'audio/mpeg' });
         if (lastUrl) URL.revokeObjectURL(lastUrl);
         lastUrl = URL.createObjectURL(blob);
         const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-        show('ok', `<p>${esc(t('file.ready', name, Math.max(1, Math.round(blob.size / 1024)), (samples.length / F.SR).toFixed(1)))}</p>` +
+        show('ok', `<p>${esc(t('file.ready', name, Math.max(1, Math.round(blob.size / 1024)), (samples.length / F.SR).toFixed(1), t('band.' + S.band)))}</p>` +
+          (S.band === 'ultra' ? `<p class="warn">${esc(t('file.ultra'))}</p>` : '') +
           `<audio controls preload="metadata" src="${lastUrl}"></audio><div class="acts">` +
           (canShare ? `<button class="btn" id="fShare" type="button">${esc(t('file.share'))}</button>` : '') +
           `<a class="btn${canShare ? ' ghost' : ''}" id="fSave" href="${lastUrl}" download="${name}">${esc(t('file.save'))}</a></div>`);
         if (canShare) $('#fShare').addEventListener('click', () => navigator.share({ files: [file], title: 'AIR//GAP' }).catch(() => {}));
-        const L = { id, type: c.type, payload: c.payload, band: 'file', speed: S.speed, tries: 0, state: 'file' };
-        L.el = addMsg('out', c.label, { band: 'file', ref: L });
+        const L = { id, type: c.type, payload: c.payload, band: S.band, speed: S.speed, tries: 0, state: 'file' };
+        L.el = addMsg('out', c.label, { band: S.band, file: true, ref: L });
         if (S.tab === 'chat') { $('#chatIn').value = ''; estimates(); }
       }, 30);
     }

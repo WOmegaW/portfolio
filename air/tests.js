@@ -185,6 +185,16 @@
     const r = await F.decodeSamples(x, F.SR);
     return r.frames.length === 1 && M.fromUtf8(r.frames[0].payload) === txt;
   });
+  add('Файл', 'Почти неслышный 17–19 кГц → MP3 192 кбит/с → тот же текст', async () => {
+    const txt = textOf(50), s = F.fileSamples({ type: 0, id: 26, band: 'ultra', speed: 2, payload: M.utf8(txt) });
+    const m = await viaMp3(s, F.KBPS.ultra), r = await F.decodeSamples(m.x, m.sr);
+    return { ok: r.frames.length === 1 && r.frames[0].band === 'ultra' && M.fromUtf8(r.frames[0].payload) === txt, note: `файл ${Math.round(m.size / 1024)} КБ` };
+  });
+  add('Файл', 'Почти неслышный ключ, пережатый в MP3 128 кбит/с → бит в бит', async () => {
+    const key = crypto.getRandomValues(new Uint8Array(32)), s = F.fileSamples({ type: 2, id: 27, band: 'ultra', speed: 1, payload: key });
+    const m = await viaMp3(s, 128), r = await F.decodeSamples(m.x, m.sr);
+    return r.frames.length === 1 && r.frames[0].payload.join() === key.join();
+  });
   add('Файл', 'Одна копия в файле испорчена — берётся вторая', async () => {
     const txt = textOf(40), s = F.fileSamples({ type: 0, id: 24, payload: M.utf8(txt) });
     for (let i = Math.round(F.SR * 1.6); i < F.SR * 2.6; i++) s[i] += 20 * gauss();

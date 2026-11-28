@@ -116,7 +116,7 @@ input[type=range]{flex:1;accent-color:var(--ok);min-width:0}
 label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .fres{margin-top:12px;padding:12px;border-radius:10px;border:1px solid var(--line2);background:rgba(0,0,0,.35);font-size:13px}
 .fres.ok{border-color:rgba(124,255,178,.5)}.fres.warn{border-color:rgba(255,196,107,.5);color:var(--amb)}.fres.err{border-color:rgba(255,107,94,.5);color:var(--bad)}
-.fres p{margin:0 0 10px}.fres p:last-child{margin:0}
+.fres p{margin:0 0 10px}.fres p.warn{color:var(--amb)}.fres p:last-child{margin:0}
 .fres audio{width:100%;margin:0 0 10px;height:36px}
 .fres .acts{margin-top:0}
 .fres a.btn{text-decoration:none;display:inline-flex;align-items:center}
@@ -307,7 +307,7 @@ footer a{color:var(--muted)}
 
         <div class="file" id="fileBox">
           <p class="lbl" data-i="file.t">Через интернет — MP3-файлом</p>
-          <p class="fhint" data-i="file.hint">Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.</p>
+          <p class="fhint" data-i="file.hint">Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 — в выбранном выше диапазоне, слышимом или почти неслышном — и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.</p>
           <div class="acts">
             <button class="btn ghost" id="mkMp3" type="button"><span data-i="file.make">⤓ Сделать MP3</span></button>
             <label class="btn ghost" for="openF" tabindex="0" id="openL"><span data-i="file.open">⤒ Открыть аудиофайл</span></label>
@@ -342,7 +342,7 @@ footer a{color:var(--muted)}
         <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
         <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
         <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
-        <div><b>45</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
+        <div><b>47</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
       </div>
     </div>
   </section>
@@ -384,7 +384,7 @@ footer a{color:var(--muted)}
 
 <script src="modem.js?v=2"></script>
 <script src="vendor/lame.min.js?v=1.2.1" defer></script>
-<script src="airfile.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="airfile.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

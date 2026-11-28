@@ -1,15 +1,16 @@
 /* AIR//GAP — сообщение в аудиофайле (MP3) для пересылки через интернет и обратное чтение файла.
- * Файл всегда в слышимом диапазоне 1–5 кГц: MP3 и мессенджеры срезают частоты выше ~16 кГц.
+ * Диапазон — как выбран: слышимый 1–5 кГц (переживает любое пережатие) или почти неслышный 17–19 кГц
+ * (MP3 192 кбит/с сохраняет его; ниже 96 кбит/с кодер срезает эти частоты — сообщение пропадает).
  * В файле две копии кадра: если одну испортит пережатие, приёмник возьмёт другую. */
 (function (root) {
   'use strict';
   const M = root.AirModem;
-  const SR = 48000, KBPS = 128, COPIES = 2, LEAD = 0.4, PAUSE = 0.6, TAIL = 0.5;
+  const SR = 48000, KBPS = { audible: 128, ultra: 192 }, COPIES = 2, LEAD = 0.4, PAUSE = 0.6, TAIL = 0.5;
 
   /** Звук файла: [тишина][кадр][пауза][кадр][тишина]. */
   function fileSamples(f, sr) {
     sr = sr || SR;
-    const frame = M.synth({ band: 'audible', speed: f.speed != null ? f.speed : 1, type: f.type, id: f.id, payload: f.payload }, sr);
+    const frame = M.synth({ band: f.band === 'ultra' ? 'ultra' : 'audible', speed: f.speed != null ? f.speed : 1, type: f.type, id: f.id, payload: f.payload }, sr);
     const step = frame.length + Math.round(PAUSE * sr), lead = Math.round(LEAD * sr);
     const out = new Float32Array(lead + step * COPIES + Math.round(TAIL * sr));
     for (let c = 0; c < COPIES; c++) out.set(frame, lead + c * step);
@@ -19,7 +20,7 @@
   /** Float32 → MP3 (lamejs, моно). Возвращает Blob audio/mpeg. */
   function encodeMp3(samples, sr, kbps) {
     if (!root.lamejs) throw new Error('lamejs not loaded');
-    const enc = new root.lamejs.Mp3Encoder(1, sr || SR, kbps || KBPS);
+    const enc = new root.lamejs.Mp3Encoder(1, sr || SR, kbps || KBPS.audible);
     const pcm = new Int16Array(samples.length);
     for (let i = 0; i < samples.length; i++) pcm[i] = Math.max(-32767, Math.min(32767, Math.round(samples[i] * 32767)));
     const parts = [], BLOCK = 1152 * 8;

@@ -66,6 +66,17 @@ function wav(file) {
     await q.setInputFiles('#openF', { name: 'bad.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from(mp3.map((v, i) => i > 3000 && i % 7 === 0 ? v ^ 0x55 : v)) });
     await q.waitForSelector('#fileRes.err, #fileRes.warn, #fileRes.ok', { timeout: 30000 }).catch(() => {});
     check(await q.isVisible('#fAsk'), `${name}: испорченный файл → кнопка «Попросить прислать заново» (${await q.textContent('#fileRes')})`);
+    // почти неслышный MP3
+    await p.click('#band button[data-v="ultra"]');
+    await p.fill('#chatIn', 'Неслышно, файлом');
+    await p.click('#mkMp3');
+    await p.waitForFunction(() => /ultra/.test((document.querySelector('#fSave') || {}).download || ''), null, { timeout: 20000 });
+    const ultra = await p.evaluate(async () => { const r = await fetch(document.querySelector('#fSave').href); return Array.from(new Uint8Array(await r.arrayBuffer())); });
+    await q.setInputFiles('#openF', { name: 'airgap-ultra.mp3', mimeType: 'audio/mpeg', buffer: Buffer.from(ultra) });
+    await q.waitForSelector('#fileRes.ok', { timeout: 30000 }).catch(() => {});
+    const ulog = await q.textContent('#log');
+    check(ulog.includes('Неслышно, файлом') && /17–19/.test(ulog), `${name}: почти неслышный MP3 (${Math.round(ultra.length / 1024)} КБ) открыт и прочитан`);
+    await p.click('#band button[data-v="audible"]');
     await q.close();
     for (const l of ['es', 'en', 'ru']) await p.click(`.lang button[data-lang="${l}"]`);
     check(errs.length === 0, `${name}: нет ошибок в консоли ${errs.join(' ')}`);
