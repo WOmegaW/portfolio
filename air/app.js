@@ -63,14 +63,14 @@
       'st.6': 'Вкладка <b>«Криптоключ»</b>: «Сгенерировать» → «Отправить». Сравните отпечатки на обоих экранах — должны совпасть. Вкладка <b>JSON</b> работает так же.',
       'st.7': 'Через интернет: на ноутбуке напишите сообщение и нажмите <b>«Сделать MP3»</b> → «Скачать» и отправьте файл в Telegram <b>как файл</b>. На iPhone сохраните его в «Файлы», откройте эту страницу и нажмите <b>«Открыть аудиофайл»</b>.',
       'lim.t': 'Ограничения — честно',
-      'l1.t': 'Скорость', 'l1.p': 'Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 7 на «надёжной». Короткое сообщение или ключ — 1–3 секунды; максимум 512 байт за раз.',
-      'l2.t': 'Дальность', 'l2.p': 'Обычно 0,2–2 метра; в тихой комнате слышимый диапазон добивает дальше. Шум, ткань, ладонь на микрофоне и громкое эхо сокращают дальность — тогда помогает «Надёжно».',
+      'l1.t': 'Скорость', 'l1.p': 'Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 5 на «надёжной». Короткое сообщение или ключ — от 2 до 12 секунд; максимум 512 байт за раз.',
+      'l2.t': 'Дальность', 'l2.p': 'Дальше всего — «Надёжно» в «Слышимом»: несколько метров в комнате (в симуляции с эхом — до 6–8 м). «Нормально» — 1–2 м, «Быстро» — почти вплотную. Помогают громкость на максимум и динамик, направленный на микрофон; мешают шум, ткань и ладонь на микрофоне.',
       'l3.t': 'iPhone', 'l3.p': 'Динамик и микрофон iPhone почти не работают выше 17 кГц — для iPhone надёжнее «Слышимый». Микрофон включается только по нажатию кнопки, экран не должен гаснуть, страница должна быть открыта (не в фоне).',
       'foot': 'Концепт для портфолио. Это демонстрация технологии: звук слышит любой микрофон рядом, поэтому настоящие секреты так не передавайте.',
       'foot.back': '← Все работы',
       'band.file': 'из файла', 'm.file': 'сохранено в MP3',
       'file.t': 'Через интернет — MP3-файлом', 'file.make': '⤓ Сделать MP3', 'file.open': '⤒ Открыть аудиофайл',
-      'file.hint': 'Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 — в выбранном выше диапазоне, слышимом или почти неслышном — и отправьте его как файл (Telegram, WhatsApp, почта). Получатель открывает этот файл здесь — без микрофона.',
+      'file.hint': 'Когда устройства далеко: сохраните сообщение из открытой вкладки как MP3 — в выбранном выше диапазоне, слышимом или почти неслышном — и отправьте его как файл (Telegram, WhatsApp, почта). Файл всегда «надёжный»: его можно открыть здесь или проиграть вслух рядом с телефоном, который слушает эфир.',
       'file.empty': { chat: 'Сначала напишите сообщение в поле чата.', json: 'В поле JSON ошибка — исправьте её.', key: '' },
       'file.making': 'Готовлю MP3…', 'file.ultra': 'Почти неслышный файл почти тихий для уха — это нормально. Он хрупче: пересылайте только как файл. Если у получателя не откроется — сделайте MP3 в «Слышимом».', 'file.ready': (n, kb, s, b) => `Готово: ${n} · ${b} · ${kb} КБ · ${s} с. Отправьте его как файл — не голосовым сообщением и не записью экрана: так звук портится.`,
       'file.share': 'Поделиться…', 'file.save': 'Скачать', 'file.reading': 'Читаю файл…', 'file.decoding': p => `Ищу сообщение в звуке… ${p}%`,
@@ -132,14 +132,14 @@
       'st.6': 'Pestaña <b>«Clave»</b>: «Generar» → «Enviar». Compara las huellas en ambas pantallas: deben coincidir. La pestaña <b>JSON</b> funciona igual.',
       'st.7': 'Por internet: en el portátil escribe un mensaje, pulsa <b>«Crear MP3»</b> → «Descargar» y envíalo por Telegram <b>como archivo</b>. En el iPhone guárdalo en «Archivos», abre esta página y pulsa <b>«Abrir archivo de audio»</b>.',
       'lim.t': 'Limitaciones, con honestidad',
-      'l1.t': 'Velocidad', 'l1.p': 'Es un módem, no wifi: 25 bytes por segundo en «rápida» y unos 7 en «fiable». Un mensaje corto o una clave: 1–3 segundos; máximo 512 bytes por envío.',
-      'l2.t': 'Alcance', 'l2.p': 'Normalmente 0,2–2 metros; en una sala silenciosa la banda audible llega más lejos. El ruido, la tela, la mano sobre el micrófono y el eco lo reducen: entonces ayuda «Fiable».',
+      'l1.t': 'Velocidad', 'l1.p': 'Es un módem, no wifi: 25 bytes por segundo en «rápida» y unos 5 en «fiable». Un mensaje corto o una clave: de 2 a 12 segundos; máximo 512 bytes por envío.',
+      'l2.t': 'Alcance', 'l2.p': 'El mayor alcance: «Fiable» en «Audible», varios metros en una sala (en la simulación con eco, hasta 6–8 m). «Normal», 1–2 m; «Rápida», casi pegados. Ayudan el volumen al máximo y el altavoz hacia el micrófono; empeoran el ruido, la tela y la mano sobre el micrófono.',
       'l3.t': 'iPhone', 'l3.p': 'El altavoz y el micrófono del iPhone apenas funcionan por encima de 17 kHz: con iPhone, mejor «Audible». El micrófono solo se activa al pulsar el botón; la pantalla no debe apagarse y la página debe estar abierta.',
       'foot': 'Concepto para portfolio. Demostración tecnológica: cualquier micrófono cercano oye el sonido, así que no envíes secretos reales de este modo.',
       'foot.back': '← Todos los trabajos',
       'band.file': 'desde archivo', 'm.file': 'guardado en MP3',
       'file.t': 'Por internet — como archivo MP3', 'file.make': '⤓ Crear MP3', 'file.open': '⤒ Abrir archivo de audio',
-      'file.hint': 'Si los dispositivos están lejos: guarda el mensaje de la pestaña abierta como MP3, en la banda elegida arriba (audible o casi inaudible), y envíalo como archivo (Telegram, WhatsApp, correo). Quien lo recibe lo abre aquí, sin micrófono.',
+      'file.hint': 'Si los dispositivos están lejos: guarda el mensaje de la pestaña abierta como MP3, en la banda elegida arriba (audible o casi inaudible), y envíalo como archivo (Telegram, WhatsApp, correo). El archivo siempre va en «fiable»: se puede abrir aquí o reproducir en voz alta junto al móvil que escucha.',
       'file.empty': { chat: 'Primero escribe un mensaje en el chat.', json: 'El JSON tiene un error: corrígelo.', key: '' },
       'file.making': 'Preparando MP3…', 'file.ultra': 'El archivo casi inaudible apenas se oye: es normal. Es más frágil: envíalo solo como archivo. Si no se abre, crea el MP3 en «Audible».', 'file.ready': (n, kb, s, b) => `Listo: ${n} · ${b} · ${kb} KB · ${s} s. Envíalo como archivo, no como nota de voz ni grabación de pantalla: así el sonido se estropea.`,
       'file.share': 'Compartir…', 'file.save': 'Descargar', 'file.reading': 'Leyendo archivo…', 'file.decoding': p => `Buscando el mensaje en el sonido… ${p}%`,
@@ -201,14 +201,14 @@
       'st.6': '<b>“Crypto key”</b> tab: “Generate” → “Send”. Compare the fingerprints on both screens — they must match. The <b>JSON</b> tab works the same way.',
       'st.7': 'Over the internet: on the laptop type a message, tap <b>“Make MP3”</b> → “Download” and send it via Telegram <b>as a file</b>. On the iPhone save it to Files, open this page and tap <b>“Open audio file”</b>.',
       'lim.t': 'Limitations, honestly',
-      'l1.t': 'Speed', 'l1.p': 'It’s a modem, not Wi-Fi: 25 bytes per second on “Fast” and about 7 on “Robust”. A short message or a key takes 1–3 seconds; 512 bytes max per send.',
-      'l2.t': 'Range', 'l2.p': 'Usually 0.2–2 metres; in a quiet room the audible band reaches further. Noise, fabric, a hand over the mic and strong echo reduce range — “Robust” helps then.',
+      'l1.t': 'Speed', 'l1.p': 'It’s a modem, not Wi-Fi: 25 bytes per second on “Fast” and about 5 on “Robust”. A short message or a key takes 2–12 seconds; 512 bytes max per send.',
+      'l2.t': 'Range', 'l2.p': 'Longest range: “Robust” on “Audible” — several metres in a room (up to 6–8 m in our echo simulation). “Normal” 1–2 m, “Fast” almost touching. Max volume and a speaker pointed at the mic help; noise, fabric and a hand over the mic hurt.',
       'l3.t': 'iPhone', 'l3.p': 'The iPhone speaker and mic barely work above 17 kHz — with an iPhone, “Audible” is more reliable. The mic only starts on a button tap; the screen must stay on and the page must stay open.',
       'foot': 'Portfolio concept. A technology demo: any microphone nearby hears the sound, so don’t send real secrets this way.',
       'foot.back': '← All work',
       'band.file': 'from file', 'm.file': 'saved as MP3',
       'file.t': 'Over the internet — as an MP3 file', 'file.make': '⤓ Make MP3', 'file.open': '⤒ Open audio file',
-      'file.hint': 'When the devices are far apart: save the message from the open tab as an MP3 — in the band chosen above, audible or near-inaudible — and send it as a file (Telegram, WhatsApp, email). The recipient opens that file here — no microphone needed.',
+      'file.hint': 'When the devices are far apart: save the message from the open tab as an MP3 — in the band chosen above, audible or near-inaudible — and send it as a file (Telegram, WhatsApp, email). The file is always “Robust”: open it here, or play it aloud next to a phone that is listening.',
       'file.empty': { chat: 'Type a message in the chat field first.', json: 'The JSON has an error — fix it first.', key: '' },
       'file.making': 'Preparing MP3…', 'file.ultra': 'A near-inaudible file sounds almost silent — that’s normal. It’s more fragile: send it only as a file. If it doesn’t open, make the MP3 in “Audible”.', 'file.ready': (n, kb, s, b) => `Ready: ${n} · ${b} · ${kb} KB · ${s} s. Send it as a file — not as a voice message or screen recording, which damage the sound.`,
       'file.share': 'Share…', 'file.save': 'Download', 'file.reading': 'Reading file…', 'file.decoding': p => `Looking for the message in the sound… ${p}%`,
@@ -225,7 +225,7 @@
 
   // ───────────────────────── Состояние ─────────────────────────
   const S = {
-    band: store.get('band', 'audible'), speed: store.get('speed', 1), vol: store.get('vol', 0.9), auto: store.get('auto', true),
+    band: store.get('band', 'audible'), speed: store.get('speed', 0), vol: store.get('vol', 0.9), auto: store.get('auto', true),
     zoom: true, listening: false, ctx: null, an: null, txGain: null, mic: null, src: null, tap: null, rx: null,
     txUntil: 0, txStart: 0, txDur: 0, queue: Promise.resolve(), last: null, rxProg: 0, rxHold: 0, wake: null
   };
@@ -383,14 +383,14 @@
     if (f.type === T_.text) addMsg('in', M.fromUtf8(f.payload), meta);
     else if (f.type === T_.json) { showJson(M.fromUtf8(f.payload)); addMsg('in', '{ JSON }', meta, 'sys.json'); flag('json'); }
     else if (f.type === T_.key) { showKey(f.payload); addMsg('in', '🔑 ' + hex(f.payload).slice(0, 23) + '…', meta, 'sys.key'); flag('key'); }
-    if (S.auto && !viaFile) setTimeout(() => transmit({ type: T_.ack, id: f.id, band: f.band, speed: 2 }), 350);
+    if (S.auto && !viaFile) setTimeout(() => transmit({ type: T_.ack, id: f.id, band: f.band, speed: f.speed }), 350); // ответ той же скоростью: на расстоянии быстрый ответ не дойдёт
   }
   function onBad(b) {
     finishRx();
     if (b.type === M.TYPES.ack || b.type === M.TYPES.nack) return;
     if (S.auto) {
       setStatus('st.bad', 'warn'); sys('sys.bad', 'warn');
-      setTimeout(() => transmit({ type: M.TYPES.nack, id: b.id || 0, band: b.band, speed: 2 }), 350);
+      setTimeout(() => transmit({ type: M.TYPES.nack, id: b.id || 0, band: b.band, speed: b.speed != null ? b.speed : 0 }), 350);
     } else { setStatus('st.badNo', 'warn'); sys('sys.badNo', 'warn'); }
   }
 
@@ -459,7 +459,7 @@
     $('#chatIn').value = ''; estimates();
   });
   $('#chatIn').addEventListener('input', estimates);
-  $('#askRep').addEventListener('click', () => { transmit({ type: M.TYPES.nack, id: 0, speed: 2 }); sys('sys.ask'); });
+  $('#askRep').addEventListener('click', () => { transmit({ type: M.TYPES.nack, id: 0, speed: S.speed }); sys('sys.ask'); });
 
   // JSON
   const jsonIn = $('#jsonIn');
@@ -651,7 +651,7 @@
       show('', esc(t('file.making')));
       setTimeout(() => {
         const id = newId();
-        const samples = F.fileSamples({ type: c.type, id, payload: c.payload, speed: S.speed, band: S.band });
+        const samples = F.fileSamples({ type: c.type, id, payload: c.payload, speed: 0, band: S.band }); // «Надёжно»: файл часто проигрывают вслух
         const blob = F.encodeMp3(samples, F.SR, F.KBPS[S.band]);
         const d = new Date(), hm = String(d.getHours()).padStart(2, '0') + String(d.getMinutes()).padStart(2, '0');
         const name = `airgap-${c.kind}-${S.band === 'ultra' ? 'ultra-' : ''}${hm}.mp3`, file = new File([blob], name, { type: 'audio/mpeg' });

@@ -51,6 +51,7 @@
   }
 
   const rows = [];
+  window.__airT = { scene, decode, textOf };
   const cases = [];
   const add = (group, name, fn, info) => cases.push({ group, name, fn, info });
   const BN = { ultra: '17–19 кГц', audible: '1–5 кГц' }, SN = ['надёжно', 'нормально', 'быстро'];
@@ -125,6 +126,32 @@
     const txt = textOf(50), r = decode(scene({ snr: 0, rt: 0.2, frames: [{ band: 'audible', speed: 2, type: 0, id: 6, payload: M.utf8(txt) }] }), () => 1 + (rnd() * 3000 | 0));
     return r.got.length === 1 && M.fromUtf8(r.got[0].payload) === txt;
   });
+
+  // 3б. Дальность: густое эхо комнаты (RT60), прямой звук слабее эха — как телефон в 3–4 м
+  function farRoom(sig, sr, rt, drrDb) {
+    const taps = [[0, 1]];
+    let et = 0; const raw = [];
+    for (let i = 0; i < 700; i++) { const d = 0.003 + rnd() * rt * 1.2, a = gauss() * Math.exp(-6.9 * d / rt); raw.push([Math.round(d * sr), a]); et += a * a; }
+    const k = Math.pow(10, drrDb / 20) / Math.sqrt(et); // энергия эха = прямой звук × 10^(drr/10)
+    for (const [d, a] of raw) taps.push([d, a * k]);
+    const o = new Float32Array(sig.length + Math.round(rt * 1.3 * sr));
+    for (const [d, a] of taps) for (let i = 0; i < sig.length; i++) o[i + d] += a * sig[i];
+    return o;
+  }
+  function farCase(speed, rt, drr, snr) {
+    const txt = textOf(30), sr = 48000;
+    const sig = farRoom(M.synth({ band: 'audible', speed, type: 0, id: 31, payload: M.utf8(txt) }, sr), sr, rt, drr);
+    let pw = 0; for (const v of sig) pw += v * v; pw /= sig.length;
+    const lead = Math.round(sr * 0.5), x = new Float32Array(lead + sig.length + sr / 2), ns = Math.sqrt(pw / Math.pow(10, snr / 10));
+    for (let i = 0; i < sig.length; i++) x[lead + i] = 0.2 * sig[i];
+    for (let i = 0; i < x.length; i++) x[i] += 0.2 * ns * gauss();
+    const r = decode({ x, sr });
+    return { ok: r.got.length === 1 && M.fromUtf8(r.got[0].payload) === txt, note: r.got[0] ? `исправлено байт: ${r.got[0].fixed}, синхр. ${r.got[0].peak.toFixed(2)}` : `кадров 0, битых ${r.bad.length}` };
+  }
+  add('Дальность', '«Надёжно»: эхо 0,5 с, эхо на 6 дБ громче прямого звука, шум', () => farCase(0, 0.5, 6, 5));
+  add('Дальность', '«Надёжно»: эхо 0,8 с (гулкая комната), эхо на 10 дБ громче', () => farCase(0, 0.8, 10, 10));
+  add('Дальность', '«Нормально»: эхо 0,5 с, эхо вровень с прямым звуком', () => farCase(1, 0.5, 0, 10));
+  add('Дальность', '«Быстро» в гулкой комнате — только вблизи', () => farCase(2, 0.8, 10, 10), true);
 
   // 4. Протокол
   add('Протокол', 'Подряд: текст → «принято» (ACK) → «повторите» (NACK)', () => {

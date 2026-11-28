@@ -177,11 +177,13 @@
   };
   // W — окно анализа (тоны ортогональны: df кратно 1/W), G — защитный интервал от эха.
   const SPEEDS = [
-    { id: 'slow',   W: 0.064, G: 0.012 },
-    { id: 'normal', W: 0.032, G: 0.008 },
+    { id: 'slow',   W: 0.032, G: 0.064 }, // длинная пауза: эхо комнаты успевает стихнуть — для дальности
+    { id: 'normal', W: 0.016, G: 0.024 }, // та же скорость, но пауза от эха длиннее
     { id: 'fast',   W: 0.016, G: 0.004 }
   ];
-  const HDR_SPEED = 1, RAMP = 0.0015, CHIRP = 0.12, GAP = 0.02;
+  // Заголовок «надёжного» кадра тоже надёжный; приёмник узнаёт это по свипу сверху вниз.
+  const hdrSpeed = sp => sp === 0 ? 0 : 1;
+  const RAMP = 0.0015, CHIRP = 0.12, GAP = 0.02;
   const HDR_NSYM = 6, NSYM = 16, MAXLEN = 512, AMP = 0.85;
   const HDR_SYMS = (4 + HDR_NSYM) * 2;
   const TYPES = { text: 0, json: 1, key: 2, nack: 3, ack: 4 };
@@ -208,11 +210,11 @@
 
   /** Длительность кадра в секундах. */
   function frameDuration(len, speed) {
-    return CHIRP + GAP + HDR_SYMS * symT(SPEEDS[HDR_SPEED]) + encLength(len) * 2 * symT(SPEEDS[speed]) + 0.03;
+    return CHIRP + GAP + HDR_SYMS * symT(SPEEDS[hdrSpeed(speed)]) + encLength(len) * 2 * symT(SPEEDS[speed]) + 0.03;
   }
 
-  function chirpSamples(band, sr) {
-    const n = Math.round(CHIRP * sr), f1 = band.f0, f2 = bandTop(band), taper = Math.round(0.005 * sr);
+  function chirpSamples(band, sr, down) {
+    const n = Math.round(CHIRP * sr), f1 = down ? bandTop(band) : band.f0, f2 = down ? band.f0 : bandTop(band), taper = Math.round(0.005 * sr);
     const out = new Float32Array(n);
     for (let i = 0; i < n; i++) {
       const t = i / sr;
@@ -242,11 +244,11 @@
 
   /** Синтез кадра: {band:'ultra'|'audible', speed:0..2, type, id, payload:Uint8Array} → Float32Array. */
   function synth(o, sr) {
-    const band = BANDS[o.band], sh = SPEEDS[HDR_SPEED], sp = SPEEDS[o.speed];
+    const band = BANDS[o.band], sh = SPEEDS[hdrSpeed(o.speed)], sp = SPEEDS[o.speed];
     const { hdr, body } = frameBytes(o);
     const syms = nibbles(hdr).concat(nibbles(body));
     const out = new Float32Array(Math.ceil(frameDuration(body.length ? o.payload.length : 0, o.speed) * sr) + 8);
-    const ch = chirpSamples(band, sr);
+    const ch = chirpSamples(band, sr, o.speed === 0);
     for (let i = 0; i < ch.length; i++) out[i] = AMP * ch[i];
     const r = Math.round(RAMP * sr);
     syms.forEach((v, s) => {
@@ -272,7 +274,8 @@
     const a0 = 1 + a;
     return { b0: b0 / a0, b1: b1 / a0, b2: b0 / a0, a1: -2 * c / a0, a2: (1 - a) / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
   }
-  const BAD_TH = 0.42; // ниже — вероятно ложная синхронизация, молчим
+  const BAD_TH = 0.42, BAD_SNR = 200; // слабее — вероятно ложная синхронизация, молчим
+  const CFAR_TH = 25, NORM_MIN = 0.11;
 
   function tryRS(bytes, conf, nsym, ks) {
     const order = conf.map((c, i) => i).sort((a, b) => conf[a] - conf[b]);
@@ -288,15 +291,19 @@
       const b = (this.band = BANDS[bandId]);
       this.sr = sr; this.ev = ev;
       this.flt = [biquad('hp', b.lo, sr), biquad('hp', b.lo, sr), biquad('lp', b.hi, sr), biquad('lp', b.hi, sr)];
-      const tpl = chirpSamples(b, sr);
-      this.L = tpl.length; this.hop = 4096;
+      this.L = Math.round(CHIRP * sr); this.hop = 4096;
       let N = 1; while (N < this.L + this.hop) N <<= 1;
       this.N = N; this.fft = fftFor(N);
-      this.cre = new Float64Array(N); this.cim = new Float64Array(N);
-      let ec = 0;
-      for (let i = 0; i < this.L; i++) { this.cre[i] = tpl[i]; ec += tpl[i] * tpl[i]; }
-      this.ec = ec; this.fft(this.cre, this.cim, false);
+      // два образца свипа: вверх — обычный заголовок, вниз — «надёжный» (hs = скорость заголовка)
+      this.tpl = [false, true].map(down => {
+        const t = chirpSamples(b, sr, down), cre = new Float64Array(N), cim = new Float64Array(N);
+        let ec = 0;
+        for (let i = 0; i < this.L; i++) { cre[i] = t[i]; ec += t[i] * t[i]; }
+        this.fft(cre, cim, false);
+        return { cre, cim, ec, hs: down ? 0 : 1, hist: [] };
+      });
       this.re = new Float64Array(N); this.im = new Float64Array(N);
+      this.pr = new Float64Array(N); this.pi = new Float64Array(N);
       this.buf = new Float32Array(1 << 17); this.base = 0; this.len = 0;
       this.level = -120; this.sync = 0;
       this.coef = {};
@@ -338,43 +345,61 @@
       }
     }
     correlate() {
+      // Согласованный фильтр с огибающей (аналитический сигнал) + порог относительно фона (CFAR):
+      // эхо комнаты не «съедает» порог, как при нормировке на всю энергию окна.
       const { N, L, hop, re, im } = this, off = this.corrPos - this.base, buf = this.buf;
       re.fill(0); im.fill(0);
       for (let i = 0; i < hop + L - 1; i++) re[i] = buf[off + i];
       this.fft(re, im, false);
-      for (let i = 0; i < N; i++) {
-        const a = re[i], b = im[i], c = this.cre[i], d = this.cim[i];
-        re[i] = a * c + b * d; im[i] = b * c - a * d;
-      }
-      this.fft(re, im, true);
-      let e = 0;
-      for (let k = 0; k < L; k++) e += buf[off + k] * buf[off + k];
-      const floor = L * 1e-10;
+      const half = N >> 1, inv = 1 / (N * N), { pr, pi } = this;
+      let e0 = 0;
+      for (let k = 0; k < L; k++) e0 += buf[off + k] * buf[off + k];
       let mx = 0;
-      for (let n = 0; n < hop; n++) {
-        const v = (re[n] / N) / Math.sqrt(this.ec * (Math.max(e, 0) + floor));
-        if (v > mx) mx = v;
-        if (v > this.band.th && (!this.cand || v > this.cand.v)) this.cand = { v, pos: this.corrPos + n };
-        const a = buf[off + n + L], b = buf[off + n];
-        e += a * a - b * b;
+      for (const T of this.tpl) {
+        for (let i = 0; i < N; i++) {
+          if (i > half) { pr[i] = 0; pi[i] = 0; continue; }
+          const a = re[i], b = im[i], c = T.cre[i], d = T.cim[i], k = i && i < half ? 2 : 1;
+          pr[i] = k * (a * c + b * d); pi[i] = k * (b * c - a * d);
+        }
+        this.fft(pr, pi, true);
+        const h = T.hist, sorted = h.slice().sort((x, y) => x - y);
+        let ref = sorted[sorted.length >> 1];
+        if (!h.length) { // самый первый кусок: фон — медиана этого же куска (пик свипа на неё почти не влияет)
+          const smp = [];
+          for (let n = 0; n < hop; n += 16) smp.push((pr[n] * pr[n] + pi[n] * pi[n]) * inv);
+          smp.sort((x, y) => x - y); ref = smp[smp.length >> 1];
+        }
+        const noise = Math.max(ref, T.ec * L * 1e-14);
+        let e = e0, sum = 0;
+        for (let n = 0; n < hop; n++) {
+          const e2 = (pr[n] * pr[n] + pi[n] * pi[n]) * inv;
+          sum += e2;
+          const norm = Math.sqrt(e2 / (T.ec * (Math.max(e, 0) + L * 1e-10)));
+          const snr = e2 / noise;
+          if (norm > mx) mx = norm;
+          if (snr > CFAR_TH && norm > NORM_MIN && (!this.cand || snr > this.cand.snr)) this.cand = { v: norm, snr, pos: this.corrPos + n, hs: T.hs };
+          const a = buf[off + n + L], b = buf[off + n];
+          e += a * a - b * b;
+        }
+        h.push(sum / hop); if (h.length > 10) h.shift();
       }
-      this.sync = Math.max(mx, this.sync * 0.8);
+      this.sync = Math.max(Math.min(1, mx), this.sync * 0.8);
       this.corrPos += hop;
-      if (this.cand && this.corrPos > this.cand.pos + L / 2) {
+      if (this.cand && this.corrPos > this.cand.pos + L) { // ждём весь свип: частичное совпадение в начале слабее пика
         const c = this.cand; this.cand = null;
-        this.frame = { pos: c.pos, peak: c.v, sy: [], cf: [], total: HDR_SYMS };
+        this.frame = { pos: c.pos, peak: c.v, snr: c.snr, hs: c.hs, sy: [], cf: [], E: [], a: {}, an: {}, total: HDR_SYMS };
         this.state = 'header';
-        this.ev.sync && this.ev.sync({ band: this.band.id, peak: c.v });
+        this.ev.sync && this.ev.sync({ band: this.band.id, peak: c.v, snr: c.snr, hs: c.hs });
       }
     }
     symStart(s) {
-      const f = this.frame, sh = SPEEDS[HDR_SPEED];
+      const f = this.frame, sh = SPEEDS[f.hs];
       const t = CHIRP + GAP + (s < HDR_SYMS ? s * symT(sh) : HDR_SYMS * symT(sh) + (s - HDR_SYMS) * symT(SPEEDS[f.speed]));
       return f.pos + Math.round(t * this.sr);
     }
     /** Энергия 16 тонов текущего банка (Гёрцель). null — данных пока нет. */
     symbol(s) {
-      const spd = SPEEDS[s < HDR_SYMS ? HDR_SPEED : this.frame.speed], sr = this.sr;
+      const spd = SPEEDS[s < HDR_SYMS ? this.frame.hs : this.frame.speed], sr = this.sr;
       const a = this.symStart(s) + Math.round((spd.G - RAMP) * sr) - this.base, wn = Math.round(spd.W * sr);
       if (a + wn > this.len) return null;
       const key = spd.id + (s & 1);
@@ -383,16 +408,31 @@
         co = this.coef[key] = new Float64Array(16);
         for (let v = 0; v < 16; v++) co[v] = 2 * Math.cos(2 * Math.PI * toneFreq(this.band, v, s) / sr);
       }
-      const buf = this.buf, st = Math.max(0, a);
-      let best = -1, bv = 0, second = 0;
+      const buf = this.buf, st = Math.max(0, a), f = this.frame, p = new Float64Array(16);
       for (let v = 0; v < 16; v++) {
         const c = co[v];
         let s1 = 0, s2 = 0;
         for (let i = st; i < a + wn; i++) { const s0 = buf[i] + c * s1 - s2; s2 = s1; s1 = s0; }
-        const p = s1 * s1 + s2 * s2 - c * s1 * s2;
-        if (p > best) { second = best; best = p; bv = v; } else if (p > second) second = p;
+        p[v] = Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2);
       }
-      return { v: bv, c: best / (Math.max(second, 0) + 1e-20) };
+      // Вычитание эха: в тех же частотах (тот же банк) ещё звенит символ s−2. Доля «звона» a
+      // приёмник оценивает сам по ходу кадра (сколько энергии осталось в частоте прошлого символа).
+      const prev = s >= 2 ? f.E[s - 2] : null, ak = spd.id;
+      const aa = root.AIR_NO_EC ? 0 : (f.a[ak] || 0);
+      let best = -Infinity, bv = 0, second = -Infinity;
+      for (let v = 0; v < 16; v++) {
+        const m = prev ? p[v] - aa * prev[v] : p[v];
+        if (m > best) { second = best; best = m; bv = v; } else if (m > second) second = m;
+      }
+      if (prev) {
+        let u = 0; for (let v = 1; v < 16; v++) if (prev[v] > prev[u]) u = v;
+        if (u !== bv && prev[u] > 0) {
+          const r = Math.min(0.95, p[u] / prev[u]);
+          f.a[ak] = f.an[ak] ? 0.8 * aa + 0.2 * r : r; f.an[ak] = (f.an[ak] || 0) + 1;
+        }
+      }
+      f.E[s] = p;
+      return { v: bv, c: best / Math.max(second, best * 1e-3, 1e-20) };
     }
     decodeStep() {
       const f = this.frame, s = f.sy.length;
@@ -413,9 +453,9 @@
       const f = this.frame, [b, c] = this.bytesFrom(0, HDR_SYMS);
       const r = tryRS(b, c, HDR_NSYM, [0, 2, 4]);
       const h = r && r.data;
-      const ok = h && (h[0] & 3) === 1 && (h[0] >> 4) <= 4 && ((h[0] >> 2) & 3) <= 2 && ((h[2] << 8) | h[3]) <= MAXLEN;
+      const ok = h && (h[0] & 3) === 1 && (h[0] >> 4) <= 4 && ((h[0] >> 2) & 3) <= 2 && ((h[2] << 8) | h[3]) <= MAXLEN && hdrSpeed((h[0] >> 2) & 3) === f.hs;
       if (!ok) {
-        if (f.peak >= BAD_TH) this.ev.bad && this.ev.bad({ band: this.band.id, id: null, reason: 'header', peak: f.peak });
+        if (f.peak >= BAD_TH || (f.snr >= BAD_SNR && f.peak >= 0.18)) this.ev.bad && this.ev.bad({ band: this.band.id, id: null, reason: 'header', peak: f.peak, speed: f.hs });
         this.toSearch(f.pos + this.L); return;
       }
       f.type = h[0] >> 4; f.speed = (h[0] >> 2) & 3; f.id = h[1]; f.length = (h[2] << 8) | h[3];
@@ -443,7 +483,7 @@
       }
       this.toSearch(this.symStart(f.total));
       if (good) this.ev.frame && this.ev.frame(out);
-      else this.ev.bad && this.ev.bad({ band: out.band, id: f.id, type: f.type, reason: 'payload', peak: f.peak });
+      else this.ev.bad && this.ev.bad({ band: out.band, id: f.id, type: f.type, reason: 'payload', peak: f.peak, speed: f.speed });
     }
   }
 

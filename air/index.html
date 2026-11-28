@@ -362,11 +362,11 @@ footer a{color:var(--muted)}
       </div>
       <div class="specs">
         <div><b>16-MFSK</b><span data-i="s.mod">модуляция, 2 банка × 16 тонов</span></div>
-        <div><b>53–200</b><span data-i="s.rate">бит/с «в эфире» по скоростям</span></div>
+        <div><b>42–200</b><span data-i="s.rate">бит/с «в эфире» по скоростям</span></div>
         <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
         <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
         <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
-        <div><b>47</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
+        <div><b>51</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
       </div>
     </div>
   </section>
@@ -391,8 +391,8 @@ footer a{color:var(--muted)}
     <div class="wrap">
       <h2 data-i="lim.t">Ограничения — честно</h2>
       <div class="lims">
-        <div><h3 data-i="l1.t">Скорость</h3><p data-i="l1.p">Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 7 на «надёжной». Короткое сообщение или ключ — 1–3 секунды; максимум 512 байт за раз.</p></div>
-        <div><h3 data-i="l2.t">Дальность</h3><p data-i="l2.p">Обычно 0,2–2 метра; в тихой комнате слышимый диапазон добивает дальше. Шум, ткань, ладонь на микрофоне и громкое эхо сокращают дальность — тогда помогает «Надёжно».</p></div>
+        <div><h3 data-i="l1.t">Скорость</h3><p data-i="l1.p">Это модем, а не Wi-Fi: 25 байт в секунду на «быстрой» и около 5 на «надёжной». Короткое сообщение или ключ — от 2 до 12 секунд; максимум 512 байт за раз.</p></div>
+        <div><h3 data-i="l2.t">Дальность</h3><p data-i="l2.p">Дальше всего — «Надёжно» в «Слышимом»: несколько метров в комнате (в симуляции с эхом — до 6–8 м). «Нормально» — 1–2 м, «Быстро» — почти вплотную. Помогают громкость на максимум и динамик, направленный на микрофон; мешают шум, ткань и ладонь на микрофоне.</p></div>
         <div><h3 data-i="l3.t">iPhone</h3><p data-i="l3.p">Динамик и микрофон iPhone почти не работают выше 17 кГц — для iPhone надёжнее «Слышимый». Микрофон включается только по нажатию кнопки, экран не должен гаснуть, страница должна быть открыта (не в фоне).</p></div>
       </div>
     </div>
@@ -406,10 +406,10 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="modem.js?v=2"></script>
+<script src="modem.js?v=3"></script>
 <script src="vendor/lame.min.js?v=1.2.1" defer></script>
-<script src="airfile.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="tour.js?v=1"></script>
+<script src="airfile.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="tour.js?v=2"></script>
 </body>
 </html>
