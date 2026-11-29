@@ -71,6 +71,24 @@ function recording(file) {
     await p.waitForFunction(() => window.__wiray.det.state !== 'cal', null, { timeout: 15000 });
     check((await p.textContent('#doorBig')) === 'Не видно' && (await p.textContent('#wfT')).startsWith('RSSI'), `${name}: режим «ноутбук + роутер» — RSSI, про дверь честно «не видно»`);
     await p.click('#setup [data-v="mesh"]');
+    // «Моя квартира»: редактор — стена, дверь с проёмом, 6 датчиков, «Готово» → примерка на своём плане
+    await p.click('#demoCtl .editB');
+    const at = async (x, y) => { await p.locator('#plan').scrollIntoViewIfNeeded(); const b = await p.locator('#plan').boundingBox(); return [b.x + b.width * (x + 0.3) / 8.6, b.y + b.height * (y + 0.3) / 5.6]; };
+    const drag = async (tool, a, b) => { await p.click(`#edTools [data-v="${tool}"]`); const A = await at(...a), B = await at(...b); await p.mouse.move(...A); await p.mouse.down(); await p.mouse.move(...B, { steps: 6 }); await p.mouse.up(); };
+    await drag('wall', [0, 2.5], [4, 2.5]);
+    await drag('door', [1.5, 2.5], [2.4, 2.5]);
+    await p.click('#edSuggest');
+    await drag('move', [3.25, 3], [3.5, 3.5]);
+    const pl = await p.evaluate(() => window.__wiray.plan);
+    const walls = pl.walls.map(w => `${w.kind}:${w.x0},${w.y0}-${w.x1},${w.y1}`);
+    check(walls.includes('door:1.5,2.5-2.5,2.5') && walls.includes('wall:0,2.5-1.5,2.5') && pl.nodes.filter(n => n.kind === 'esp').length === 6 && pl.nodes.find(n => n.kind === 'pc').y === 3.5,
+      `${name}: редактор — стена, дверь с проёмом, 6 датчиков, компьютер перетащен`);
+    check(!(await p.isVisible('#ov')), `${name}: в редакторе план не закрыт плашкой калибровки`);
+    await p.click('#edDone');
+    const mine = await p.waitForFunction(() => { const S = window.__wiray; return S.setup === 'mine' && S.sim.csi && S.det.state !== 'cal'; }, null, { timeout: 15000 }).then(() => true, () => false);
+    check(mine && (await p.textContent('#planNote')).startsWith('Примерка'), `${name}: «Готово» — примерка на своём плане с датчиками`);
+    await p.reload(); await p.waitForTimeout(800);
+    check(await p.evaluate(() => window.__wiray.plan.walls.length === 6 && window.__wiray.setup === 'mine'), `${name}: свой план сохранился после перезагрузки`);
     // языки
     await p.click('.lang [data-lang="es"]');
     check((await p.textContent('#how h2')) === 'Cómo funciona' && (await p.textContent('#stBig')) !== '', `${name}: испанский`);
@@ -107,6 +125,14 @@ function recording(file) {
     await p.selectOption('#doorSel', 'router-e3'); await p.waitForTimeout(400);
     check((await p.textContent('#doorSub')).includes('router-e3'), 'живой режим: можно выбрать пару «за дверью»');
     await p.screenshot({ path: path.join(os.tmpdir(), 'wiray-live.png') });
+    // датчики от программы → на свой план: появляется карта
+    check(!(await p.isHidden('#planNote')) && (await p.textContent('#planNote')).includes('датчики, которых нет на плане'), 'живой режим: подсказывает поставить датчики на план');
+    await p.click('#liveCtl .editB');
+    const chips = await p.locator('#edLinkList button').count();
+    for (let i = 0; i < chips; i++) await p.locator('#edLinkList button').first().click();
+    await p.click('#edDone');
+    const map = await p.waitForFunction(() => window.__wiray.det.imager && window.__wiray.liveGeo && !window.__wiray.liveGeo.missing.length, null, { timeout: 5000 }).then(() => true, () => false);
+    check(chips === 5 && map && (await p.textContent('#ovT')).startsWith('Выйдите из комнаты'), `живой режим: ${chips} датчиков поставлены на план — карта включилась, новая калибровка`);
     check(!errs.length, `живой режим: ошибок нет ${errs.join(' | ')}`);
     // страница с сайта (другой адрес) тоже подключается к программе
     const p2 = await c.newPage();

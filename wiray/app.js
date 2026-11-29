@@ -1,7 +1,7 @@
 /* WI·RAY — интерфейс: демо-квартира (симуляция) или живой сигнал от программы wiray.py; языки RU/ES/EN. */
 (function () {
   'use strict';
-  const W = window.WiRay, P = W.PLAN;
+  const W = window.WiRay, P = W.PLAN, MP = window.WiRayMyPlan;
   const $ = (s, r) => (r || document).querySelector(s);
   const $all = (s, r) => Array.from((r || document).querySelectorAll(s));
   const store = {
@@ -13,6 +13,20 @@
   // ───────────────────────── Тексты ─────────────────────────
   const T = {
     ru: {
+      'hw.mine': 'Моя квартира', 'hw.mineS': 'свой план', 'ed.open': '✎ Нарисовать мою квартиру', 'unit.m': 'м',
+      'ed.move': 'Двигать', 'ed.wall': 'Стена', 'ed.door': 'Дверь', 'ed.zone': 'Зона тревоги', 'ed.erase': 'Ластик', 'ed.size': 'Размер, м',
+      'ed.esp': '+ датчик ESP32', 'ed.suggest': 'Расставить 6 датчиков', 'ed.reset': 'Шаблон', 'ed.done': 'Готово', 'ed.links': 'Датчики от программы — нажмите, чтобы поставить на план:',
+      'ed.h.move': 'Перетащите роутер, компьютер и датчики туда, где они стоят у вас.',
+      'ed.h.wall': 'Проведите вдоль стены — она ляжет ровно, с шагом 25 см. Наружные стены уже есть: задайте размер квартиры.',
+      'ed.h.door': 'Проведите по стене там, где дверь, — в стене появится проём.',
+      'ed.h.zone': 'Обведите прямоугольником место, где нужна тревога, — например, комнату за дверью.',
+      'ed.h.erase': 'Нажмите на стену, дверь, датчик или зону, чтобы убрать.',
+      'note.short': 'Роутер и компьютер стоят рядом — это одна короткая пара. Она почувствует движение рядом с ними, но не скажет где и почти не видит сквозь стены. Чтобы на плане появлялись люди, нужны 6 датчиков ESP32 по стенам: «Нарисовать мою квартиру» → «Расставить 6 датчиков» — и демо покажет, как это будет.',
+      'note.one': 'Одна пара: видно «есть движение», но не где. Для точек людей на плане нужны датчики ESP32 — лучше 6, по стенам.',
+      'note.try': 'Примерка: так радар будет работать в вашей квартире с этими датчиками (физическая симуляция). Нажмите на план — человек пойдёт туда.',
+      'note.place': 'Программа прислала датчики, которых нет на плане. Нажмите «Нарисовать мою квартиру» и поставьте их туда, где они стоят.',
+      'room.zone': 'Зона тревоги', 'room.out': 'Вне зоны тревоги', 'plan.zone': 'зона тревоги',
+      'door.subMine': 'Зона тревоги на вашем плане', 'door.noZone': 'Нет зоны', 'door.noZoneS': 'Нарисуйте зону тревоги в редакторе плана.',
       'nav.how': 'Как это работает', 'nav.live': 'Свой компьютер', 'nav.tests': 'Самопроверка',
       'hero.k': 'Wi-Fi CSI · радар движения и присутствия', 'hero.h': 'Рентген комнаты <em>через Wi-Fi</em>',
       'hero.lead': 'Человек — это 60 % воды: он гасит и отражает радиоволны роутера. Мы слушаем, как искажается сигнал между роутером и устройствами, и превращаем это в тепловую карту движения — даже за закрытой дверью.',
@@ -50,6 +64,20 @@
       'foot': 'Концепт для портфолио. Демо — физическая симуляция квартиры (вымышленной); живой режим работает с вашим ноутбуком или платами ESP32.', 'foot.back': '← Все работы'
     },
     es: {
+      'hw.mine': 'Mi piso', 'hw.mineS': 'plano propio', 'ed.open': '✎ Dibujar mi piso', 'unit.m': 'm',
+      'ed.move': 'Mover', 'ed.wall': 'Pared', 'ed.door': 'Puerta', 'ed.zone': 'Zona de alarma', 'ed.erase': 'Borrar', 'ed.size': 'Tamaño, m',
+      'ed.esp': '+ sensor ESP32', 'ed.suggest': 'Colocar 6 sensores', 'ed.reset': 'Plantilla', 'ed.done': 'Listo', 'ed.links': 'Sensores del programa — pulsa para ponerlos en el plano:',
+      'ed.h.move': 'Arrastra el router, el ordenador y los sensores a donde están en tu casa.',
+      'ed.h.wall': 'Traza a lo largo de la pared: quedará recta, en pasos de 25 cm. Las paredes exteriores ya están: indica el tamaño del piso.',
+      'ed.h.door': 'Traza sobre la pared donde está la puerta: aparecerá un hueco.',
+      'ed.h.zone': 'Rodea con un rectángulo el lugar donde quieres la alarma, por ejemplo la habitación tras la puerta.',
+      'ed.h.erase': 'Toca una pared, puerta, sensor o zona para quitarla.',
+      'note.short': 'El router y el ordenador están juntos: es un solo enlace corto. Notará movimiento cerca de ellos, pero no dirá dónde y casi no ve a través de paredes. Para ver personas en el plano hacen falta 6 sensores ESP32 en las paredes: «Dibujar mi piso» → «Colocar 6 sensores», y la demo mostrará cómo sería.',
+      'note.one': 'Un enlace: se ve «hay movimiento», pero no dónde. Para ver personas en el plano hacen falta sensores ESP32, mejor 6 en las paredes.',
+      'note.try': 'Prueba: así funcionaría el radar en tu piso con estos sensores (simulación física). Toca el plano y la persona irá allí.',
+      'note.place': 'El programa envió sensores que no están en el plano. Pulsa «Dibujar mi piso» y colócalos donde están.',
+      'room.zone': 'Zona de alarma', 'room.out': 'Fuera de la zona', 'plan.zone': 'zona de alarma',
+      'door.subMine': 'Zona de alarma de tu plano', 'door.noZone': 'Sin zona', 'door.noZoneS': 'Dibuja una zona de alarma en el editor del plano.',
       'nav.how': 'Cómo funciona', 'nav.live': 'Tu ordenador', 'nav.tests': 'Autodiagnóstico',
       'hero.k': 'Wi-Fi CSI · radar de movimiento y presencia', 'hero.h': 'Rayos X de la habitación <em>por Wi-Fi</em>',
       'hero.lead': 'Una persona es un 60 % agua: absorbe y refleja las ondas del router. Escuchamos cómo se deforma la señal entre el router y los dispositivos y lo convertimos en un mapa de calor del movimiento, incluso tras una puerta cerrada.',
@@ -107,6 +135,20 @@
       'foot': 'Concepto para portafolio. La demo es una simulación física de un piso (ficticio); el modo en vivo funciona con tu portátil o placas ESP32.', 'foot.back': '← Todos los trabajos'
     },
     en: {
+      'hw.mine': 'My flat', 'hw.mineS': 'own plan', 'ed.open': '✎ Draw my flat', 'unit.m': 'm',
+      'ed.move': 'Move', 'ed.wall': 'Wall', 'ed.door': 'Door', 'ed.zone': 'Alarm zone', 'ed.erase': 'Eraser', 'ed.size': 'Size, m',
+      'ed.esp': '+ ESP32 sensor', 'ed.suggest': 'Place 6 sensors', 'ed.reset': 'Template', 'ed.done': 'Done', 'ed.links': 'Sensors from the program — tap to put them on the plan:',
+      'ed.h.move': 'Drag the router, the computer and the sensors to where they stand in your home.',
+      'ed.h.wall': 'Drag along a wall — it snaps straight, in 25 cm steps. Outer walls are already there: set the flat’s size.',
+      'ed.h.door': 'Drag over the wall where the door is — an opening appears.',
+      'ed.h.zone': 'Draw a rectangle where you want the alarm — for example, the room behind the door.',
+      'ed.h.erase': 'Tap a wall, door, sensor or zone to remove it.',
+      'note.short': 'The router and the computer stand together — that’s one short link. It will feel motion near them but can’t tell where, and barely sees through walls. To see people on the plan you need 6 ESP32 sensors along the walls: “Draw my flat” → “Place 6 sensors” — and the demo will show how it would look.',
+      'note.one': 'One link: you see “there is motion”, not where. People on the plan need ESP32 sensors — ideally 6, along the walls.',
+      'note.try': 'Try-on: this is how the radar would work in your flat with these sensors (physics simulation). Tap the plan — the person walks there.',
+      'note.place': 'The program sent sensors that aren’t on the plan. Press “Draw my flat” and put them where they stand.',
+      'room.zone': 'Alarm zone', 'room.out': 'Outside the alarm zone', 'plan.zone': 'alarm zone',
+      'door.subMine': 'Alarm zone on your plan', 'door.noZone': 'No zone', 'door.noZoneS': 'Draw an alarm zone in the plan editor.',
       'nav.how': 'How it works', 'nav.live': 'Your computer', 'nav.tests': 'Self-test',
       'hero.k': 'Wi-Fi CSI · motion & presence radar', 'hero.h': 'An X-ray of the room <em>through Wi-Fi</em>',
       'hero.lead': 'A person is 60% water: they absorb and reflect the router’s radio waves. We listen to how the signal between the router and your devices gets distorted and turn it into a heat map of motion — even behind a closed door.',
@@ -178,18 +220,20 @@
   const S = {
     src: onLocal ? 'live' : 'demo', setup: store.get('setup', 'mesh'), scen: 'story', truth: store.get('truth', false), sens: 1,
     sim: null, det: null, acc: 0, last: 0, spark: new Float32Array(1200), sparkI: 0, rssiH: [], rttH: [], wfLink: null, wfHold: 0,
-    ws: null, live: { on: false, hz: 0, cnt: 0, cntT: 0, src: '', countdown: 0, door: store.get('door', '') }, seenEv: null, log: [], tapped: false
+    ws: null, live: { on: false, hz: 0, cnt: 0, cntT: 0, src: '', rate: 20, countdown: 0, door: store.get('door', '') }, seenEv: null, log: [], tapped: false,
+    plan: MP.normalize(store.get('plan', null)), edit: null, editPlan: null, drag: null, livePlan: null, liveGeo: null, liveKey: ''
   };
-  if (!W.SETUPS[S.setup]) S.setup = 'mesh';
+  if (!W.SETUPS[S.setup] && S.setup !== 'mine') S.setup = 'mesh';
 
   // ───────────────────────── Демо ─────────────────────────
   const CAL = 6;
   function newDemo() {
-    S.sim = W.createSim({ setup: S.setup, seed: (Math.random() * 1e9) | 0 });
+    const seed = (Math.random() * 1e9) | 0;
+    S.sim = W.createSim(S.setup === 'mine' ? { plan: S.plan, seed } : { setup: S.setup, seed });
     S.sim.setScenario(S.scen);
     S.sim.hold = CAL + 1.8; // пока идёт калибровка, в квартире никого
-    S.det = W.createDetector({ geometry: S.sim.csi ? S.sim.geometry : null, calSec: CAL, sens: S.sens });
-    resetCharts(); S.seenEv = null; addLog(t('ev.cal'), '');
+    S.det = W.createDetector({ plan: S.sim.plan, geometry: S.sim.csi ? S.sim.geometry : null, calSec: CAL, sens: S.sens });
+    resetCharts(); S.seenEv = null; addLog(t('ev.cal'), ''); resize(); renderNote();
   }
   function demoCalibrate() {
     S.sim.people.length = 0; S.sim.hold = CAL + 1.8; S.det.calibrate(CAL); addLog(t('ev.cal'), '');
@@ -211,7 +255,7 @@
     };
     ws.onmessage = (e) => {
       let m; try { m = JSON.parse(e.data); } catch (err) { return; }
-      if (m.type === 'hello') { S.live.src = m.source || ''; if (m.rate) S.det = W.createDetector({ calSec: 10, sens: S.sens, rate: m.rate }); return; }
+      if (m.type === 'hello') { S.live.src = m.source || ''; S.live.rate = m.rate || 20; S.liveKey = ''; if (m.rate) S.det = W.createDetector({ calSec: 10, sens: S.sens, rate: m.rate }); return; }
       if (!Array.isArray(m.links)) return;
       for (const l of m.links) if (Array.isArray(l.amp)) l.amp = Float32Array.from(l.amp);
       S.live.cnt++;
@@ -258,7 +302,7 @@
     }
   }
   function addEvent(e) {
-    const room = e.arg === 'living' || e.arg === 'bed' ? ' · ' + t('room.' + e.arg).toLowerCase() : '';
+    const room = e.arg === 'living' || e.arg === 'bed' || e.arg === 'zone' ? ' · ' + t('room.' + e.arg).toLowerCase() : '';
     if (e.type === 'empty') addLog(t('ev.empty'), '');
     else if (e.type === 'motion') addLog(t('ev.motion') + room, 'm');
     else if (e.type === 'zone') addLog(t('ev.zone'), 'z');
@@ -294,78 +338,111 @@
   // ───────────────────────── План ─────────────────────────
   const cv = $('#plan'), ctx = cv.getContext('2d');
   const heat = document.createElement('canvas'), hctx = heat.getContext('2d');
-  let heatImg = null, view = { s: 100, ox: 0, oy: 0, w: 860, h: 620, dpr: 1 };
+  let heatImg = null, view = { s: 100, ox: 0, oy: 0, w: 860, h: 620, dpr: 1, plan: null };
   const M = 0.3;
+  // какой план сейчас на экране: редактор → свой; демо → план симуляции; живой → свой план
+  function curPlan() {
+    if (S.edit) return S.editPlan;
+    if (S.src === 'demo') return S.sim ? S.sim.plan : P;
+    return S.livePlan || (S.livePlan = W.makePlan(S.plan));
+  }
   function resize() {
+    const PL = curPlan(), fw = PL.w + 2 * M, fh = PL.h + 2 * M;
+    cv.style.aspectRatio = `${fw} / ${fh}`;
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(300, Math.round(r.width * dpr)), h = Math.round(w * 6.2 / 8.6);
-    if (cv.width !== w) { cv.width = w; cv.height = h; }
-    view = { s: w / (P.w + 2 * M), ox: M * w / (P.w + 2 * M), oy: M * w / (P.w + 2 * M), w, h, dpr };
+    const w = Math.max(300, Math.round(r.width * dpr)), h = Math.round(w * fh / fw);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const s = w / fw;
+    view = { s, ox: M * s, oy: M * s, w, h, dpr, plan: PL };
     for (const c of [spark]) { const rr = c.getBoundingClientRect(); const ww = Math.round(rr.width * dpr), hh = Math.round(rr.height * dpr); if (ww && c.width !== ww) { c.width = ww; c.height = hh; } }
   }
   const X = (x) => view.ox + x * view.s, Y = (y) => view.oy + y * view.s;
+  const font = (wt, k, min) => `${wt} ${Math.max(min, view.s * k)}px "IBM Plex Mono", monospace`;
+
+  // одна пара (роутер ↔ компьютер): где её рисовать
+  function singleGeo() {
+    if (S.src === 'demo') return S.sim && !S.sim.csi ? { a: S.sim.nodes[0], b: S.sim.nodes[1] } : null;
+    return S.liveGeo && S.liveGeo.geo.length === 1 ? S.liveGeo.geo[0] : null;
+  }
+  function planNodes() {
+    if (S.edit) return S.editPlan.nodes;
+    if (S.src === 'demo') return S.sim ? S.sim.nodes : [];
+    const ids = S.det ? new Set(S.det.links.map(L => L.id)) : new Set();
+    return curPlan().nodes.filter(n => n.kind !== 'esp' || ids.has(n.id));
+  }
+  function liveOnPlan() { return S.liveGeo && S.det && S.det.links.length && !S.liveGeo.missing.length; }
 
   function drawPlan(now) {
-    const D = S.det, s = view.s;
+    const D = S.det, PL = curPlan();
+    if (view.plan !== PL) resize();
+    const s = view.s;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#050408'; ctx.fillRect(0, 0, view.w, view.h);
-    if (S.src === 'live') { drawLive(now); return; }
-    // сетка
+    if (S.src === 'live' && !S.edit && !liveOnPlan()) { drawLive(now); return; }
+    // сетка и пол
     ctx.fillStyle = 'rgba(238,234,244,.07)';
-    for (let x = 0; x <= P.w; x += 0.5) for (let y = 0; y <= P.h; y += 0.5) ctx.fillRect(X(x) - 1, Y(y) - 1, 2, 2);
-    // пол
-    ctx.fillStyle = 'rgba(238,234,244,.025)'; ctx.fillRect(X(0), Y(0), P.w * s, P.h * s);
-    // зона
-    const z = D.zone, zone = S.sim.csi;
-    if (zone) {
-      ctx.fillStyle = D.zoneHit ? `rgba(255,61,94,${0.07 + 0.05 * Math.sin(now / 160)})` : 'rgba(255,61,94,.025)';
+    for (let x = 0; x <= PL.w + 1e-6; x += 0.5) for (let y = 0; y <= PL.h + 1e-6; y += 0.5) ctx.fillRect(X(x) - 1, Y(y) - 1, 2, 2);
+    ctx.fillStyle = 'rgba(238,234,244,.025)'; ctx.fillRect(X(0), Y(0), PL.w * s, PL.h * s);
+    // зона тревоги
+    const z = PL.zone;
+    if (z && (S.edit || (D && D.imager))) {
+      ctx.fillStyle = D && D.zoneHit && !S.edit ? `rgba(255,61,94,${0.07 + 0.05 * Math.sin(now / 160)})` : S.edit ? 'rgba(255,61,94,.07)' : 'rgba(255,61,94,.025)';
       ctx.fillRect(X(z.x0), Y(z.y0), (z.x1 - z.x0) * s, (z.y1 - z.y0) * s);
-    }
-    // мебель
-    ctx.strokeStyle = 'rgba(238,234,244,.13)'; ctx.lineWidth = Math.max(1, s * 0.012);
-    for (const f of P.furniture) { roundRect(X(f.x0), Y(f.y0), (f.x1 - f.x0) * s, (f.y1 - f.y0) * s, s * 0.06); ctx.stroke(); }
-    // тепловая карта
-    if (D.imager) drawHeat(D);
-    else drawEllipse(D);
-    // пары
-    if (S.sim.csi) {
-      ctx.lineWidth = Math.max(1, s * 0.01);
-      for (const L of D.links) {
-        if (!L.a) continue;
-        const v = D.state === 'cal' ? 0 : Math.max(0, Math.min(1, L.r / 6));
-        ctx.strokeStyle = `rgba(255,${150 + 80 * v | 0},${70 + 60 * v | 0},${0.05 + 0.5 * v})`;
-        ctx.beginPath(); ctx.moveTo(X(L.a.x), Y(L.a.y)); ctx.lineTo(X(L.b.x), Y(L.b.y)); ctx.stroke();
+      if (PL.custom) {
+        ctx.setLineDash([s * 0.08, s * 0.08]); ctx.strokeStyle = 'rgba(255,61,94,.45)'; ctx.lineWidth = Math.max(1, s * 0.012);
+        ctx.strokeRect(X(z.x0), Y(z.y0), (z.x1 - z.x0) * s, (z.y1 - z.y0) * s); ctx.setLineDash([]);
+        ctx.font = font(500, 0.12, 9); ctx.fillStyle = 'rgba(255,61,94,.75)'; ctx.textBaseline = 'top';
+        ctx.fillText(t('plan.zone').toUpperCase(), X(z.x0 + 0.15), Y(z.y0 + 0.12));
       }
     }
-    drawWalls(D);
+    // мебель (есть только в демо-квартире)
+    ctx.strokeStyle = 'rgba(238,234,244,.13)'; ctx.lineWidth = Math.max(1, s * 0.012);
+    for (const f of PL.furniture || []) { roundRect(X(f.x0), Y(f.y0), (f.x1 - f.x0) * s, (f.y1 - f.y0) * s, s * 0.06); ctx.stroke(); }
+    // тепло
+    if (!S.edit && D) {
+      if (D.imager) drawHeat(D);
+      else { const g = singleGeo(); if (g) drawEllipse(D, g.a, g.b); }
+      if (D.imager) {
+        ctx.lineWidth = Math.max(1, s * 0.01);
+        for (const L of D.links) {
+          if (!L.a) continue;
+          const v = D.state === 'cal' ? 0 : Math.max(0, Math.min(1, L.r / 6));
+          ctx.strokeStyle = `rgba(255,${150 + 80 * v | 0},${70 + 60 * v | 0},${0.05 + 0.5 * v})`;
+          ctx.beginPath(); ctx.moveTo(X(L.a.x), Y(L.a.y)); ctx.lineTo(X(L.b.x), Y(L.b.y)); ctx.stroke();
+        }
+      }
+    }
+    if (PL.custom) drawCustomWalls(PL); else drawWalls();
     // волны от роутера
-    const r0 = S.sim.nodes[0];
-    if (!reduced) for (let i = 0; i < 3; i++) {
+    const nodes = planNodes(), r0 = nodes.find(n => n.kind === 'router');
+    if (r0 && !reduced && !S.edit) for (let i = 0; i < 3; i++) {
       const ph = ((now / 2200) + i / 3) % 1;
       ctx.strokeStyle = `rgba(255,181,71,${0.22 * (1 - ph)})`; ctx.lineWidth = Math.max(1, s * 0.012);
       ctx.beginPath(); ctx.arc(X(r0.x), Y(r0.y), ph * 3.2 * s, 0, Math.PI * 2); ctx.stroke();
     }
-    for (const n of S.sim.nodes) drawNode(n);
-    // найденные люди
-    for (const p of D.peaks) drawPeak(p, now);
-    if (S.truth) for (const p of S.sim.people) drawTruth(p);
-    // подписи
-    ctx.font = `500 ${Math.max(10, s * 0.15)}px "IBM Plex Mono", monospace`; ctx.fillStyle = 'rgba(238,234,244,.42)'; ctx.textBaseline = 'top';
-    ctx.fillText(t('room.living').toUpperCase(), X(1.2), Y(0.62));
-    ctx.fillText(t('room.bed').toUpperCase(), X(5.3), Y(1.6));
-    ctx.font = `400 ${Math.max(9, s * 0.12)}px "IBM Plex Mono", monospace`; ctx.fillStyle = 'rgba(238,234,244,.3)';
-    ctx.save(); ctx.translate(X(-0.08), Y(P.entrance.y1)); ctx.rotate(-Math.PI / 2); ctx.fillText(t('plan.entr'), 0, -s * 0.16); ctx.restore();
-    ctx.save(); ctx.translate(X(5.12), Y(P.door.y0 + 0.05)); ctx.rotate(Math.PI / 2); ctx.fillText(t('plan.door'), 0, 0); ctx.restore();
-    if (!S.sim.csi) {
-      ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(255,181,71,.8)'; ctx.font = `500 ${Math.max(10, s * 0.14)}px "IBM Plex Mono", monospace`;
-      ctx.fillText(t('plan.single'), X(0.25), Y(P.h - 0.12));
+    for (const n of nodes) drawNode(n, PL);
+    if (!S.edit && D) for (const p of D.peaks) drawPeak(p, now);
+    if (!S.edit && S.truth && S.src === 'demo' && S.sim) for (const p of S.sim.people) drawTruth(p);
+    // подписи демо-квартиры
+    if (!PL.custom) {
+      ctx.font = font(500, 0.15, 10); ctx.fillStyle = 'rgba(238,234,244,.42)'; ctx.textBaseline = 'top';
+      ctx.fillText(t('room.living').toUpperCase(), X(1.2), Y(0.62));
+      ctx.fillText(t('room.bed').toUpperCase(), X(5.3), Y(1.6));
+      ctx.font = font(400, 0.12, 9); ctx.fillStyle = 'rgba(238,234,244,.3)';
+      ctx.save(); ctx.translate(X(-0.08), Y(P.entrance.y1)); ctx.rotate(-Math.PI / 2); ctx.fillText(t('plan.entr'), 0, -s * 0.16); ctx.restore();
+      ctx.save(); ctx.translate(X(5.12), Y(P.door.y0 + 0.05)); ctx.rotate(Math.PI / 2); ctx.fillText(t('plan.door'), 0, 0); ctx.restore();
     }
+    if (!S.edit && D && !D.imager && singleGeo()) {
+      ctx.textBaseline = 'bottom'; ctx.fillStyle = 'rgba(255,181,71,.8)'; ctx.font = font(500, 0.14, 10);
+      ctx.fillText(t('plan.single'), X(0.25), Y(PL.h - 0.12));
+    }
+    if (S.edit) drawEditor(PL);
   }
   function roundRect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
   function drawHeat(D) {
     const im = D.imager;
-    if (heat.width !== im.nx) { heat.width = im.nx; heat.height = im.ny; heatImg = hctx.createImageData(im.nx, im.ny); }
+    if (heat.width !== im.nx || heat.height !== im.ny) { heat.width = im.nx; heat.height = im.ny; heatImg = hctx.createImageData(im.nx, im.ny); }
     const lev = D.state === 'motion' ? 0.45 + 0.55 * D.level : 0;
     S.heatLev = (S.heatLev || 0) + (lev - (S.heatLev || 0)) * 0.12;
     const d = heatImg.data;
@@ -375,27 +452,28 @@
       d[g * 4] = r; d[g * 4 + 1] = gg; d[g * 4 + 2] = b; d[g * 4 + 3] = Math.min(255, v * 330);
     }
     hctx.putImageData(heatImg, 0, 0);
-    ctx.save(); ctx.beginPath(); ctx.rect(X(0), Y(0), P.w * view.s, P.h * view.s); ctx.clip();
+    const PL = im.plan;
+    ctx.save(); ctx.beginPath(); ctx.rect(X(0), Y(0), PL.w * view.s, PL.h * view.s); ctx.clip();
     ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
     ctx.globalCompositeOperation = 'lighter';
     ctx.drawImage(heat, X(0), Y(0), im.nx * im.cell * view.s, im.ny * im.cell * view.s);
     ctx.restore();
   }
-  function drawEllipse(D) {
-    const n = S.sim.nodes, a = n[0], b = n[1], d = Math.hypot(b.x - a.x, b.y - a.y);
+  // одна пара: где она чувствительна. Короткая пара (роутер и компьютер рядом) — пятно вокруг них
+  function drawEllipse(D, a, b) {
+    const d = Math.hypot(b.x - a.x, b.y - a.y), rx = Math.max(d / 2 + 0.5, 1.6), ry = Math.max(0.75, d < 2 ? 1.3 : 0.75);
     const lev = D.state === 'cal' ? 0 : D.state === 'motion' ? 0.5 + 0.5 * D.level : Math.max(0, Math.min(0.3, D.score / 6));
     S.heatLev = (S.heatLev || 0) + (lev - (S.heatLev || 0)) * 0.1;
+    const cx = X((a.x + b.x) / 2), cy = Y((a.y + b.y) / 2), ang = Math.atan2(b.y - a.y, b.x - a.x);
     ctx.save();
-    ctx.translate(X((a.x + b.x) / 2), Y((a.y + b.y) / 2)); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-    ctx.scale((d / 2 + 0.5) * view.s, 0.75 * view.s);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    const e = S.heatLev;
+    ctx.translate(cx, cy); ctx.rotate(ang); ctx.scale(rx * view.s, ry * view.s);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1), e = S.heatLev;
     g.addColorStop(0, `rgba(252,240,150,${0.55 * e})`); g.addColorStop(0.35, `rgba(237,105,37,${0.5 * e})`); g.addColorStop(0.7, `rgba(120,28,109,${0.35 * e})`); g.addColorStop(1, 'rgba(0,0,4,0)');
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
     ctx.setLineDash([view.s * 0.06, view.s * 0.06]); ctx.strokeStyle = 'rgba(255,106,43,.35)'; ctx.lineWidth = Math.max(1, view.s * 0.01);
-    ctx.save(); ctx.translate(X((a.x + b.x) / 2), Y((a.y + b.y) / 2)); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
-    ctx.beginPath(); ctx.ellipse(0, 0, (d / 2 + 0.5) * view.s, 0.75 * view.s, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.beginPath(); ctx.ellipse(0, 0, rx * view.s, ry * view.s, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
     ctx.strokeStyle = 'rgba(255,181,71,.7)'; ctx.lineWidth = Math.max(1.5, view.s * 0.02);
     ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); ctx.stroke();
   }
@@ -407,13 +485,23 @@
     ctx.stroke();
     ctx.lineWidth = th * 0.7; ctx.strokeStyle = '#BDB5CC';
     ctx.beginPath(); ctx.moveTo(X(5), Y(0)); ctx.lineTo(X(5), Y(P.door.y0)); ctx.moveTo(X(5), Y(P.door.y1)); ctx.lineTo(X(5), Y(P.h)); ctx.stroke();
-    // закрытая дверь
     ctx.lineWidth = th * 0.45; ctx.strokeStyle = '#B9774A'; ctx.lineCap = 'butt';
     ctx.beginPath(); ctx.moveTo(X(5), Y(P.door.y0)); ctx.lineTo(X(5), Y(P.door.y1)); ctx.stroke();
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(185,119,74,.35)'; ctx.setLineDash([3, 4]);
     ctx.beginPath(); ctx.arc(X(5), Y(P.door.y0), (P.door.y1 - P.door.y0) * s, Math.PI / 2, Math.PI); ctx.stroke(); ctx.setLineDash([]);
   }
-  function drawNode(n) {
+  function drawCustomWalls(PL) {
+    const th = Math.max(3, view.s * 0.1);
+    ctx.strokeStyle = '#D9D3E6'; ctx.lineWidth = th; ctx.lineCap = 'square';
+    ctx.strokeRect(X(0), Y(0), PL.w * view.s, PL.h * view.s);
+    for (const w of PL.walls) {
+      const door = w.kind === 'door';
+      ctx.strokeStyle = door ? '#B9774A' : '#BDB5CC'; ctx.lineWidth = door ? th * 0.45 : th * 0.7; ctx.lineCap = door ? 'butt' : 'square';
+      ctx.beginPath(); ctx.moveTo(X(w.x0), Y(w.y0)); ctx.lineTo(X(w.x1), Y(w.y1)); ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+  }
+  function drawNode(n, PL) {
     const x = X(n.x), y = Y(n.y), s = view.s;
     ctx.save();
     if (n.kind === 'router') {
@@ -426,11 +514,13 @@
       ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.fillRect(-s * 0.06, -s * 0.06, s * 0.12, s * 0.12);
     }
     ctx.restore();
-    if (n.kind !== 'esp') {
-      ctx.fillStyle = 'rgba(238,234,244,.6)'; ctx.font = `400 ${Math.max(9, s * 0.12)}px "IBM Plex Mono", monospace`; ctx.textBaseline = 'middle';
-      const lbl = t(n.kind === 'router' ? 'node.router' : 'node.pc');
-      ctx.textAlign = n.x > P.w / 2 ? 'right' : 'left';
-      ctx.fillText(lbl, x + (n.x > 4 ? -1 : 1) * s * 0.2, n.y < 1 ? y : y - s * 0.22);
+    if (S.edit) { ctx.strokeStyle = 'rgba(255,244,214,.35)'; ctx.setLineDash([2, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, s * 0.32, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+    if (n.kind !== 'esp' || PL.custom) {
+      ctx.fillStyle = n.kind === 'esp' ? 'rgba(160,166,255,.8)' : 'rgba(238,234,244,.6)'; ctx.font = font(400, 0.12, 9); ctx.textBaseline = 'middle';
+      const lbl = n.kind === 'router' ? t('node.router') : n.kind === 'pc' ? t('node.pc') : n.id.length > 14 ? n.id.slice(0, 13) + '…' : n.id;
+      const right = n.x > PL.w / 2;
+      ctx.textAlign = right ? 'right' : 'left';
+      ctx.fillText(lbl, x + (right ? -1 : 1) * s * 0.2, n.y < 1 ? y : y - s * 0.22);
       ctx.textAlign = 'left';
     }
   }
@@ -447,9 +537,10 @@
     ctx.fillStyle = 'rgba(88,224,166,.95)'; ctx.beginPath(); ctx.arc(x, y, s * 0.07, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(88,224,166,.6)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(x, y, s * 0.2, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(88,224,166,.9)'; ctx.font = `400 ${Math.max(9, s * 0.11)}px "IBM Plex Mono", monospace`; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(88,224,166,.9)'; ctx.font = font(400, 0.11, 9); ctx.textBaseline = 'middle';
     ctx.fillText(t('plan.truth'), x + s * 0.26, y);
   }
+  // живой сигнал, пока пары не расставлены на плане: схема «роутер в центре, пары лучами»
   function drawLive(now) {
     const D = S.det, s = view.s;
     if (!D || !D.links.length) return;
@@ -469,7 +560,7 @@
       ctx.strokeStyle = L.id === S.live.door ? 'rgba(255,61,94,.8)' : `rgba(255,181,71,${0.3 + 0.6 * v})`; ctx.lineWidth = Math.max(1.5, s * 0.02);
       ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(px, py); ctx.stroke();
       ctx.fillStyle = '#EEEAF4'; ctx.beginPath(); ctx.arc(px, py, s * 0.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(238,234,244,.65)'; ctx.font = `400 ${Math.max(10, s * 0.13)}px "IBM Plex Mono", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = 'rgba(238,234,244,.65)'; ctx.font = font(400, 0.13, 10); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       ctx.fillText(n === 1 ? t('node.this') : L.id, px, py + s * 0.18);
     });
     if (!reduced) for (let i = 0; i < 3; i++) {
@@ -479,6 +570,124 @@
     }
     ctx.fillStyle = '#FFB547'; ctx.shadowColor = '#FF6A2B'; ctx.shadowBlur = s * 0.25; ctx.beginPath(); ctx.arc(rx, ry, s * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = 'rgba(238,234,244,.65)'; ctx.fillText(t('node.router'), rx, ry + s * 0.2); ctx.textAlign = 'left';
+  }
+
+  // ───────────────────────── Редактор «Моя квартира» ─────────────────────────
+  function drawEditor(PL) {
+    const s = view.s;
+    ctx.strokeStyle = 'rgba(238,234,244,.08)'; ctx.lineWidth = 1;
+    for (let x = 1; x < PL.w; x++) { ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), Y(PL.h)); ctx.stroke(); }
+    for (let y = 1; y < PL.h; y++) { ctx.beginPath(); ctx.moveTo(X(0), Y(y)); ctx.lineTo(X(PL.w), Y(y)); ctx.stroke(); }
+    ctx.font = font(400, 0.12, 9); ctx.fillStyle = 'rgba(238,234,244,.5)'; ctx.textBaseline = 'bottom'; ctx.textAlign = 'center';
+    ctx.fillText(fmt(PL.w, 2).replace(/[.,]?0+$/, '') + ' ' + t('unit.m'), X(PL.w / 2), Y(0) - s * 0.06);
+    ctx.save(); ctx.translate(X(0) - s * 0.06, Y(PL.h / 2)); ctx.rotate(-Math.PI / 2); ctx.fillText(fmt(PL.h, 2).replace(/[.,]?0+$/, '') + ' ' + t('unit.m'), 0, 0); ctx.restore();
+    ctx.textAlign = 'left';
+    const d = S.drag;
+    if (d && d.x1 != null) {
+      if (S.edit === 'zone') {
+        ctx.fillStyle = 'rgba(255,61,94,.12)'; ctx.fillRect(X(Math.min(d.x0, d.x1)), Y(Math.min(d.y0, d.y1)), Math.abs(d.x1 - d.x0) * s, Math.abs(d.y1 - d.y0) * s);
+      } else {
+        const preview = MP.addSegment({ ...S.plan, walls: [] }, d.x0, d.y0, d.x1, d.y1, S.edit);
+        const w = preview.walls[0];
+        if (w) {
+          ctx.strokeStyle = S.edit === 'door' ? '#E89A62' : '#FFF4D6'; ctx.lineWidth = Math.max(3, s * 0.08); ctx.setLineDash([s * 0.1, s * 0.06]);
+          ctx.beginPath(); ctx.moveTo(X(w.x0), Y(w.y0)); ctx.lineTo(X(w.x1), Y(w.y1)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = '#FFF4D6'; ctx.font = font(500, 0.13, 10); ctx.textBaseline = 'bottom';
+          ctx.fillText(fmt(Math.hypot(w.x1 - w.x0, w.y1 - w.y0), 2) + ' ' + t('unit.m'), X((w.x0 + w.x1) / 2) + s * 0.1, Y((w.y0 + w.y1) / 2) - s * 0.1);
+        }
+      }
+    }
+  }
+  function setPlan(p) {
+    S.plan = MP.normalize(p); S.editPlan = W.makePlan(S.plan); S.livePlan = null;
+    store.set('plan', S.plan); renderEditor();
+  }
+  function openEditor() {
+    S.edit = 'move'; S.editPlan = W.makePlan(S.plan);
+    $('#edBar').hidden = false; $('#demoCtl').hidden = true; $('#liveCtl').hidden = true; $('#tapHint').hidden = true;
+    $('#stage').classList.add('editing');
+    renderEditor(); resize();
+  }
+  function closeEditor() {
+    S.edit = null; S.drag = null;
+    $('#edBar').hidden = true; $('#demoCtl').hidden = S.src !== 'demo'; $('#liveCtl').hidden = S.src !== 'live';
+    $('#stage').classList.remove('editing');
+    if (S.src === 'demo') { S.setup = 'mine'; store.set('setup', 'mine'); press('setup', 'mine'); S.log = []; newDemo(); }
+    else { S.livePlan = null; syncLiveGeo(true); }
+    resize(); renderNote();
+  }
+  function renderEditor() {
+    if (!S.edit) return;
+    press('edTools', S.edit);
+    $('#edHint').textContent = t('ed.h.' + S.edit);
+    if (document.activeElement !== $('#edW')) $('#edW').value = S.plan.w;
+    if (document.activeElement !== $('#edH')) $('#edH').value = S.plan.h;
+    renderChips();
+  }
+  // пары живого сигнала, которых ещё нет на плане
+  function renderChips() {
+    const box = $('#edLinks'), list = $('#edLinkList');
+    const ids = S.src === 'live' && S.det ? S.det.links.map(L => L.id).filter(id => id !== 'router-pc' && !S.plan.nodes.some(n => n.id === id)) : [];
+    box.hidden = !S.edit || !ids.length;
+    list.textContent = '';
+    for (const id of ids) {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '+ ' + id;
+      b.addEventListener('click', () => setPlan(MP.addNode(S.plan, id, 'esp')));
+      list.append(b);
+    }
+  }
+  function toWorld(e) {
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width;
+    return [((e.clientX - r.left) * k - view.ox) / view.s, ((e.clientY - r.top) * k - view.oy) / view.s];
+  }
+  function editDown(e) {
+    const [x, y] = toWorld(e), tool = S.edit;
+    if (tool === 'move') { const n = MP.nodeAt(S.plan, x, y, 0.5); if (n) S.drag = { id: n.id }; }
+    else if (tool === 'erase') setPlan(MP.eraseAt(S.plan, x, y));
+    else S.drag = { x0: x, y0: y, x1: x, y1: y };
+    if (S.drag) cv.setPointerCapture(e.pointerId);
+  }
+  function editMove(e) {
+    const d = S.drag; if (!d) return;
+    const [x, y] = toWorld(e);
+    if (d.id) { S.plan = MP.moveNode(S.plan, d.id, x, y); S.editPlan = W.makePlan(S.plan); }
+    else { d.x1 = x; d.y1 = y; }
+  }
+  function editUp() {
+    const d = S.drag; S.drag = null; if (!d) return;
+    if (d.id) setPlan(S.plan);
+    else if (S.edit === 'zone') setPlan(MP.setZone(S.plan, d.x0, d.y0, d.x1, d.y1));
+    else setPlan(MP.addSegment(S.plan, d.x0, d.y0, d.x1, d.y1, S.edit));
+  }
+
+  // живой режим: пары от программы → отрезки на своём плане; 3+ расставленные пары → карта
+  function syncLiveGeo(force) {
+    const D = S.det; if (!D || !D.links.length) return;
+    const ids = D.links.map(L => L.id), key = JSON.stringify([ids, S.plan]);
+    if (!force && key === S.liveKey) return;
+    S.liveKey = key; S.livePlan = W.makePlan(S.plan);
+    S.liveGeo = MP.linkGeometry(S.plan, ids);
+    const map = !S.liveGeo.missing.length && ids.length >= 3;
+    if (map && (force || !D.imager)) {
+      S.det = W.createDetector({ plan: S.livePlan, geometry: S.liveGeo.geo, calSec: 10, sens: S.sens, rate: S.live.rate || 20 });
+      resetCharts(); S.seenEv = null; startCountdown();
+    } else if (!map && D.imager) {
+      S.det = W.createDetector({ calSec: 10, sens: S.sens, rate: S.live.rate || 20 });
+      resetCharts(); S.seenEv = null; startCountdown();
+    }
+    renderChips(); renderNote(); resize();
+  }
+  // честная подсказка под планом
+  function renderNote() {
+    const el = $('#planNote');
+    let k = null;
+    if (!S.edit) {
+      const g = singleGeo();
+      if (S.src === 'live' && S.liveGeo && S.liveGeo.missing.length) k = 'note.place';
+      else if (g) k = Math.hypot(g.b.x - g.a.x, g.b.y - g.a.y) < 1.5 ? 'note.short' : 'note.one';
+      else if (S.src === 'demo' && S.setup === 'mine' && S.sim && S.sim.csi) k = 'note.try';
+    }
+    el.hidden = !k; if (k) el.textContent = t(k);
   }
 
   // ───────────────────────── Боковые графики ─────────────────────────
@@ -541,7 +750,8 @@
       if (s === 'cal') { big.textContent = t('st.cal'); sub.textContent = t('st.calS'); }
       else if (s === 'motion') {
         big.textContent = t('st.motion');
-        sub.textContent = D.peaks[0] ? t('st.motionRoom', t('room.' + W.roomAt(D.peaks[0].x))) : t('st.motionX', fmt(Math.max(1.5, 1 + D.score * (D.csi ? 0.6 : 0.35)), 1));
+        const rk = D.peaks[0] && W.roomAt(D.peaks[0].x, D.peaks[0].y, D.plan);
+        sub.textContent = D.peaks[0] ? t('st.motionRoom', t(rk ? 'room.' + rk : 'room.out')) : t('st.motionX', fmt(Math.max(1.5, 1 + D.score * (D.csi ? 0.6 : 0.35)), 1));
       } else if (s === 'still') { big.textContent = t('st.still'); sub.textContent = t('st.stillS', Math.round(D.breath.rate)); }
       else if (D.csi && D.breath.fill < 1 && D.events.some(e => e.type === 'motion')) { big.textContent = t('st.hush'); sub.textContent = t('st.hushS'); }
       else if (D.csi) { big.textContent = t('st.empty'); sub.textContent = t('st.emptyS'); }
@@ -550,10 +760,11 @@
     // дверь
     const dc = $('#doorCard'), db = $('#doorBig'), ds = $('#doorSub');
     let on = false;
-    if (S.src === 'demo') {
-      if (D && D.imager) { on = D.zoneHit; db.textContent = D.state === 'cal' ? '—' : t(on ? 'door.on' : 'door.off'); ds.textContent = t('door.sub'); }
-      else { db.textContent = t('door.na'); ds.textContent = t('door.naS'); }
-    } else {
+    if (D && D.imager) {
+      if (D.zone) { on = D.zoneHit; db.textContent = D.state === 'cal' ? '—' : t(on ? 'door.on' : 'door.off'); ds.textContent = t(D.plan.custom ? 'door.subMine' : 'door.sub'); }
+      else { db.textContent = t('door.noZone'); ds.textContent = t('door.noZoneS'); }
+    } else if (S.src === 'demo') { db.textContent = t('door.na'); ds.textContent = t('door.naS'); }
+    else {
       const L = D && S.live.on && D.byId.get(S.live.door);
       if (L) { on = D.state === 'motion' && L.r > 2.5 / S.sens; db.textContent = D.state === 'cal' ? '—' : t(on ? 'door.on' : 'door.off'); ds.textContent = t('door.link', L.id); }
       else { db.textContent = '—'; ds.textContent = D && D.links.length > 1 ? t('door.pick') : t('door.naS'); }
@@ -573,7 +784,8 @@
     }
     // оверлей
     const ov = $('#ov');
-    if (S.src === 'live' && !S.live.on) { ov.hidden = false; $('#ovT').textContent = t('ov.off'); $('#ovS').textContent = t('ov.offS'); $('#ovP').style.width = '0'; }
+    if (S.edit) ov.hidden = true;
+    else if (S.src === 'live' && !S.live.on) { ov.hidden = false; $('#ovT').textContent = t('ov.off'); $('#ovS').textContent = t('ov.offS'); $('#ovP').style.width = '0'; }
     else if (S.src === 'live' && S.live.countdown) {
       const left = Math.ceil((S.live.countdown - now) / 1000);
       if (left <= 0) { S.live.countdown = 0; S.det.calibrate(10); addLog(t('ev.cal'), ''); }
@@ -582,7 +794,7 @@
       ov.hidden = false; $('#ovT').textContent = t('ov.cal'); $('#ovS').textContent = t(S.src === 'demo' ? 'ov.calDemo' : 'ov.calLive');
       $('#ovP').style.width = Math.round(D.calProgress() * 100) + '%';
     } else ov.hidden = true;
-    if (S.src === 'live' && S.live.on && now - S.live.cntT > 1000) { S.live.hz = Math.round(S.live.cnt * 1000 / (now - S.live.cntT)); S.live.cnt = 0; S.live.cntT = now; renderConn(); syncDoorSel(); }
+    if (S.src === 'live' && S.live.on && now - S.live.cntT > 1000) { S.live.hz = Math.round(S.live.cnt * 1000 / (now - S.live.cntT)); S.live.cnt = 0; S.live.cntT = now; renderConn(); syncDoorSel(); syncLiveGeo(); }
   }
   function syncDoorSel() {
     const D = S.det, sel = $('#doorSel'), ids = D ? D.links.map(L => L.id) : [];
@@ -598,7 +810,7 @@
   function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.25, (now - (S.last || now)) / 1000); S.last = now;
-    if (S.src === 'demo' && S.sim) {
+    if (S.src === 'demo' && S.sim && !S.edit) {
       S.acc += dt; let n = 0;
       while (S.acc >= 1 / W.RATE && n < 6) { feed(S.sim.step()); S.acc -= 1 / W.RATE; n++; }
       if (n === 6) S.acc = 0;
@@ -614,16 +826,18 @@
     $all('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     $('#connB').textContent = t(S.ws ? 'l.disconnect' : 'l.connect');
     $('#liveNote').innerHTML = t(isIOS ? 'live.ios' : 'live.note') + (isIOS || onLocal ? '' : ' ' + t('live.safari'));
-    renderConn(); renderLog();
+    renderConn(); renderLog(); renderNote(); renderEditor();
     const sel = $('#doorSel'); if (sel.options[0]) sel.options[0].textContent = t('l.none');
   }
   function press(group, v) { $all('#' + group + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
   function setSrc(v) {
-    S.src = v; press('src', v);
+    if (S.edit) { S.edit = null; S.drag = null; $('#edBar').hidden = true; $('#stage').classList.remove('editing'); }
+    S.src = v; press('src', v); S.liveGeo = null; S.livePlan = null; S.liveKey = '';
     $('#demoCtl').hidden = v !== 'demo'; $('#liveCtl').hidden = v !== 'live'; $('#tapHint').hidden = v !== 'demo' || S.tapped;
     S.log = [];
     if (v === 'demo') { if (S.ws) S.ws.close(); setConn('demo'); newDemo(); }
     else { S.sim = null; S.det = null; resetCharts(); setConn('off'); renderLog(); if (!isIOS) connect(); }
+    resize(); renderNote();
   }
 
   $all('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); }));
@@ -638,12 +852,22 @@
   $('#connB').addEventListener('click', connect);
   $('#doorSel').addEventListener('change', e => { S.live.door = e.target.value; store.set('door', S.live.door); });
   cv.addEventListener('pointerdown', e => {
+    if (S.edit) { e.preventDefault(); editDown(e); return; }
     if (S.src !== 'demo' || !S.sim) return;
-    const r = cv.getBoundingClientRect(), k = cv.width / r.width;
-    const x = ((e.clientX - r.left) * k - view.ox) / view.s, y = ((e.clientY - r.top) * k - view.oy) / view.s;
-    if (x < 0 || y < 0 || x > P.w || y > P.h) return;
+    const [x, y] = toWorld(e), PL = S.sim.plan;
+    if (x < 0 || y < 0 || x > PL.w || y > PL.h) return;
     S.sim.goTo(x, y); S.scen = 'manual'; press('scen', ''); S.tapped = true; $('#tapHint').hidden = true;
   });
+  cv.addEventListener('pointermove', e => { if (S.edit) editMove(e); });
+  cv.addEventListener('pointerup', () => { if (S.edit) editUp(); });
+  cv.addEventListener('pointercancel', () => { S.drag = null; });
+  $all('.editB').forEach(b => b.addEventListener('click', openEditor));
+  $all('#edTools button').forEach(b => b.addEventListener('click', () => { S.edit = b.dataset.v; renderEditor(); }));
+  for (const id of ['#edW', '#edH']) $(id).addEventListener('change', () => { setPlan(MP.setSize(S.plan, $('#edW').value, $('#edH').value)); resize(); });
+  $('#edEsp').addEventListener('click', () => setPlan(MP.addNode(S.plan, MP.nextEspId(S.plan), 'esp')));
+  $('#edSuggest').addEventListener('click', () => setPlan(MP.suggestEsp(S.plan)));
+  $('#edReset').addEventListener('click', () => { setPlan(MP.template()); resize(); });
+  $('#edDone').addEventListener('click', closeEditor);
   $all('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = t('copied'); setTimeout(() => { b.textContent = t('copy'); }, 1500); } catch (e) { /* без доступа к буферу */ }
   }));

@@ -114,6 +114,48 @@
     }]
   ];
 
+  // «Моя квартира»: редактор плана и симуляция на своём плане (как у владельца: роутер и компьютер посередине)
+  const MP = typeof module === 'object' && module.exports ? require('./myplan.js') : root.WiRayMyPlan;
+  function minePlan(withEsp) { const p = MP.template(); return withEsp ? MP.suggestEsp(p) : p; }
+  function mineRun(plan, scen, seed) {
+    const sim = W.createSim({ plan, seed }); sim.setScenario('empty');
+    const det = W.createDetector({ plan: sim.plan, geometry: sim.csi ? sim.geometry : null });
+    for (let i = 0; i < 180; i++) det.push(sim.step());
+    sim.setScenario(scen);
+    const r = { n: 0, motion: 0, zone: 0, err: [] };
+    for (let i = 0; i < 1200; i++) {
+      det.push(sim.step()); if (i < 60) continue;
+      r.n++; if (det.state === 'motion') r.motion++; if (det.zoneHit) r.zone++;
+      const pk = det.peaks[0]; if (pk && sim.people.some(p => p.moving)) r.err.push(Math.min(...sim.people.map(p => Math.hypot(p.x - pk.x, p.y - pk.y))));
+    }
+    r.med = r.err.length ? W.median(r.err) : Infinity; return r;
+  }
+  TESTS.push(
+    ['План: дверь вырезает проём в стене, стены ложатся ровно с шагом 25 см', () => {
+      let p = { ...MP.template(), walls: [] };
+      p = MP.addSegment(p, 1.02, 3.1, 6.9, 3.2, 'wall');
+      p = MP.addSegment(p, 2.6, 3.05, 3.4, 3.0, 'door');
+      const w = p.walls.filter(q => q.kind === 'wall').map(q => [q.x0, q.x1, q.y0].join('/')).sort(), d = p.walls.find(q => q.kind === 'door');
+      return [w.join(' ') === '1/2.5/3 3.5/7/3' && d.x0 === 2.5 && d.x1 === 3.5, w.join(' ') + ' | ' + [d.x0, d.x1].join('–')];
+    }],
+    ['План: битые данные из памяти браузера не ломают страницу', () => {
+      const p = MP.normalize({ w: 'abc', h: 999, walls: [{ x0: -5, y0: 1, x1: 'x', y1: 1 }, null].filter(Boolean), nodes: [{ id: 5 }, { id: 'esp1', kind: 'evil', x: 1e9, y: 2 }], zone: 'zzz' });
+      return [p.w === 8 && p.h === 30 && p.nodes.some(n => n.kind === 'router') && p.nodes.some(n => n.kind === 'pc') && p.nodes.find(n => n.id === 'esp1').kind === 'esp' && p.zone === null, JSON.stringify(p).slice(0, 80)];
+    }],
+    ['План: пары живого сигнала находят свои точки, неизвестные — просятся на план', () => {
+      const p = MP.addNode(MP.template(), 'ttyUSB0·ee:ff', 'esp', 1, 1), g = MP.linkGeometry(p, ['router-pc', 'ttyUSB0·ee:ff', 'COM4']);
+      return [g.geo.length === 2 && g.missing.join() === 'COM4' && g.geo[1].b.x === 1, `${g.geo.length} на плане, нет: ${g.missing}`];
+    }],
+    ['Моя квартира, только роутер + компьютер рядом: тревог в пустой нет, ходьба видна редко (честно)', () => {
+      const e = mineRun(minePlan(false), 'empty', 3), w = mineRun(minePlan(false), 'walk', 3);
+      return [e.motion === 0 && w.motion / w.n < 0.5, `пусто: ${e.motion}, ходьба видна в ${pct(w.motion, w.n)} %`];
+    }],
+    ['Моя квартира + 6 датчиков: люди на плане (ошибка < 1,2 м), тревога за дверью ≥ 80 %', () => {
+      const p = minePlan(true), e = mineRun(p, 'empty', 3), w = mineRun(p, 'walk', 3), b = mineRun(p, 'behind', 11);
+      return [e.motion === 0 && w.motion / w.n > 0.9 && w.med < 1.2 && b.zone / b.n >= 0.8, `пусто ${e.motion}; ходьба ${pct(w.motion, w.n)} %, ошибка ${w.med.toFixed(2)} м; за дверью ${pct(b.zone, b.n)} %`];
+    }]
+  );
+
   function run(onRow) {
     const rows = [];
     for (const [name, fn] of TESTS) {

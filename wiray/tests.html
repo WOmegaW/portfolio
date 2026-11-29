@@ -30,12 +30,13 @@ li.pass::before{content:"✓";color:var(--ok)}li.fail::before{content:"✗";colo
 <div class="wrap">
   <a href="./">← WI·RAY</a>
   <h1>Самопроверка</h1>
-  <p>Каждый тест запускает физическую симуляцию квартиры и ту же обработку сигнала, что и на главной странице: ложные тревоги, точность карты, движение за дверью, дыхание, битые пакеты, медленный RSSI Windows. Программа wiray.py проверяется отдельно (python3 -m unittest).</p>
+  <p>Каждый тест запускает физическую симуляцию квартиры и ту же обработку сигнала, что и на главной странице: ложные тревоги, точность карты, редактор своего плана, движение за дверью, дыхание, битые пакеты, медленный RSSI Windows. Программа wiray.py проверяется отдельно (python3 -m unittest).</p>
   <div class="sum" id="sum">Идёт проверка…</div>
   <ol id="rows"></ol>
 </div>
-<script src="engine.js?v=2"></script>
-<script src="tests.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="myplan.js?v=1"></script>
+<script src="tests.js?v=3"></script>
 <script>
 (function () {
   const ol = document.getElementById('rows'), sum = document.getElementById('sum');

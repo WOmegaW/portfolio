@@ -36,7 +36,22 @@
     ],
     zone: { x0: 5.3, y0: 0, x1: 8, y1: 5.6 } // зона «за дверью» по умолчанию — спальня
   };
-  const SCATTER = [[1.5, 4.9, 0.5], [2.8, 2.6, 0.3], [1.6, 0.26, 0.4], [6.9, 4.4, 0.6], [7.4, 0.8, 0.7], [4.6, 5.3, 0.2]];
+  PLAN.scatter = [[1.5, 4.9, 0.5], [2.8, 2.6, 0.3], [1.6, 0.26, 0.4], [6.9, 4.4, 0.6], [7.4, 0.8, 0.7], [4.6, 5.3, 0.2]];
+  const AMP = { wall: 0.6, door: 0.8 };
+
+  // Свой план владельца: {w, h, walls:[{x0,y0,x1,y1,kind:'wall'|'door'}], zone:{x0,y0,x1,y1}|null, nodes:[{id,kind,x,y}]}
+  function makePlan(p) {
+    const w = Math.max(2, Math.min(30, +p.w || 8)), h = Math.max(2, Math.min(30, +p.h || 6));
+    const clamp = (v, m) => Math.max(0, Math.min(m, +v || 0));
+    const walls = (p.walls || []).map(q => ({ x0: clamp(q.x0, w), y0: clamp(q.y0, h), x1: clamp(q.x1, w), y1: clamp(q.y1, h), kind: q.kind === 'door' ? 'door' : 'wall' }))
+      .filter(q => Math.hypot(q.x1 - q.x0, q.y1 - q.y0) > 0.1).map(q => ({ ...q, amp: AMP[q.kind] }));
+    const z = p.zone && Math.abs(p.zone.x1 - p.zone.x0) > 0.2 && Math.abs(p.zone.y1 - p.zone.y0) > 0.2
+      ? { x0: Math.min(p.zone.x0, p.zone.x1), y0: Math.min(p.zone.y0, p.zone.y1), x1: Math.max(p.zone.x0, p.zone.x1), y1: Math.max(p.zone.y0, p.zone.y1) } : null;
+    const nodes = (p.nodes || []).map(n => ({ id: String(n.id), kind: n.kind || 'esp', x: clamp(n.x, w), y: clamp(n.y, h) }));
+    const r = rng(7 + Math.round(w * 13 + h * 7)), scatter = [];
+    for (let i = 0; i < 6; i++) scatter.push([0.3 + r() * (w - 0.6), 0.3 + r() * (h - 0.6), 0.2 + r() * 0.5]); // мебель, которой мы не знаем
+    return { custom: true, w, h, walls, zone: z, nodes, scatter, furniture: [] };
+  }
 
   const SETUPS = {
     laptop: { csi: false, mesh: false, nodes: [
@@ -61,16 +76,20 @@
     return u;
   }
   const dist = (ax, ay, bx, by) => Math.hypot(ax - bx, ay - by);
-  function roomAt(x) { return x < PLAN.door.x ? 'living' : 'bed'; }
+  const inZone = (z, x, y) => !!z && x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1;
+  function roomAt(x, y, plan) {
+    if (plan && plan.custom) return inZone(plan.zone, x, y) ? 'zone' : null;
+    return x < PLAN.door.x ? 'living' : 'bed';
+  }
   function segCross(ax, ay, bx, by, w) {
     const dx = bx - ax, dy = by - ay, ex = w.x1 - w.x0, ey = w.y1 - w.y0, den = dx * ey - dy * ex;
     if (Math.abs(den) < 1e-12) return false;
     const t = ((w.x0 - ax) * ey - (w.y0 - ay) * ex) / den, u = ((w.x0 - ax) * dy - (w.y0 - ay) * dx) / den;
     return t > 0 && t < 1 && u >= 0 && u <= 1;
   }
-  function wallLoss(ax, ay, bx, by) {
+  function wallLoss(ax, ay, bx, by, plan) {
     let a = 1;
-    for (const w of PLAN.walls) if (segCross(ax, ay, bx, by, w)) a *= w.amp;
+    for (const w of (plan || PLAN).walls) if (segCross(ax, ay, bx, by, w)) a *= w.amp;
     return a;
   }
   function median(arr) { const s = Array.from(arr).sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[n >> 1] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; }
@@ -85,22 +104,23 @@
   const SIGMA = Math.sqrt(0.8 / (4 * Math.PI)), SH_DB = 7, SH_W = 0.05, SNR_DB = 27;
   const kph = SC.map(s => 2 * Math.PI * (F0 + s * DF) / C);
 
-  function staticPaths(a, b) {
+  function staticPaths(a, b, plan) {
+    const wl = (ax, ay, bx, by) => wallLoss(ax, ay, bx, by, plan);
     // отрезки: [точки], амплитуда; тень считается по каждому отрезку
     const paths = [];
     const d = dist(a.x, a.y, b.x, b.y);
-    paths.push({ L: d, A: LAMBDA / (4 * Math.PI * d) * wallLoss(a.x, a.y, b.x, b.y), segs: [[a.x, a.y, b.x, b.y]] });
-    const mirrors = [['x', 0], ['x', PLAN.w], ['y', 0], ['y', PLAN.h]];
+    paths.push({ L: d, A: LAMBDA / (4 * Math.PI * d) * wl(a.x, a.y, b.x, b.y), segs: [[a.x, a.y, b.x, b.y]] });
+    const mirrors = [['x', 0], ['x', plan.w], ['y', 0], ['y', plan.h]];
     for (const [ax, v] of mirrors) {
       const ix = ax === 'x' ? 2 * v - a.x : a.x, iy = ax === 'y' ? 2 * v - a.y : a.y;
       const L = dist(ix, iy, b.x, b.y), t = ax === 'x' ? (v - ix) / (b.x - ix) : (v - iy) / (b.y - iy);
       if (!(t > 0 && t < 1)) continue;
       const px = ix + (b.x - ix) * t, py = iy + (b.y - iy) * t;
-      paths.push({ L, A: -0.45 * LAMBDA / (4 * Math.PI * L) * wallLoss(a.x, a.y, px, py) * wallLoss(px, py, b.x, b.y), segs: [[a.x, a.y, px, py], [px, py, b.x, b.y]] });
+      paths.push({ L, A: -0.45 * LAMBDA / (4 * Math.PI * L) * wl(a.x, a.y, px, py) * wl(px, py, b.x, b.y), segs: [[a.x, a.y, px, py], [px, py, b.x, b.y]] });
     }
-    for (const [sx, sy, sg] of SCATTER) {
+    for (const [sx, sy, sg] of plan.scatter) {
       const d1 = Math.max(0.4, dist(a.x, a.y, sx, sy)), d2 = Math.max(0.4, dist(sx, sy, b.x, b.y));
-      paths.push({ L: d1 + d2, A: Math.sqrt(sg / (4 * Math.PI)) * LAMBDA / (4 * Math.PI * d1 * d2) * wallLoss(a.x, a.y, sx, sy) * wallLoss(sx, sy, b.x, b.y), segs: [] });
+      paths.push({ L: d1 + d2, A: Math.sqrt(sg / (4 * Math.PI)) * LAMBDA / (4 * Math.PI * d1 * d2) * wl(a.x, a.y, sx, sy) * wl(sx, sy, b.x, b.y), segs: [] });
     }
     for (const p of paths) { p.re = new Float64Array(K); p.im = new Float64Array(K); for (let k = 0; k < K; k++) { p.re[k] = p.A * Math.cos(-kph[k] * p.L); p.im[k] = p.A * Math.sin(-kph[k] * p.L); } }
     // мебель без тени складываем заранее
@@ -111,26 +131,47 @@
 
   function createSim(o) {
     o = o || {};
-    const setupId = SETUPS[o.setup] ? o.setup : 'mesh', setup = SETUPS[setupId], rnd = rng(o.seed || 7);
-    const links = linksOf(setup).map(l => ({ ...l, ch: staticPaths(l.a, l.b), gain: 0, rssiS: null }));
-    const S = { t: 0, setup: setupId, csi: setup.csi, nodes: setup.nodes, links, people: [], scenario: 'story', hold: 0, idle: 0, nextId: 1, glitch: o.glitch == null ? 0.01 : o.glitch };
+    const plan = o.plan ? (o.plan.custom ? o.plan : makePlan(o.plan)) : PLAN;
+    const nodes = plan.custom ? plan.nodes.slice().sort((p, q) => (q.kind === 'router') - (p.kind === 'router')) : null;
+    const setupId = plan.custom ? 'custom' : SETUPS[o.setup] ? o.setup : 'mesh';
+    const setup = plan.custom ? { csi: nodes.length > 2, mesh: nodes.length > 2, nodes } : SETUPS[setupId], rnd = rng(o.seed || 7);
+    const links = linksOf(setup).map(l => ({ ...l, ch: staticPaths(l.a, l.b, plan), gain: 0, rssiS: null }));
+    const S = { t: 0, plan, setup: setupId, csi: setup.csi, nodes: setup.nodes, links, people: [], scenario: 'story', hold: 0, idle: 0, nextId: 1, glitch: o.glitch == null ? 0.01 : o.glitch };
     const re = new Float64Array(K), im = new Float64Array(K);
 
     function person(x, y, opt) {
       const p = { id: S.nextId++, x, y, tasks: [], speed: 0.75 + rnd() * 0.35, breath: 0.2 + rnd() * 0.1, ph: rnd() * 6.28, moving: false, sway: 0, ...opt };
       S.people.push(p); return p;
     }
-    const inRoom = (room, m) => { const r = PLAN.rooms.find(q => q.id === room); m = m || 0.55; return [r.x0 + m + rnd() * (r.x1 - r.x0 - 2 * m), r.y0 + m + rnd() * (r.y1 - r.y0 - 2 * m)]; };
-    function go(p, x, y) {
-      const last = p.tasks.length ? p.tasks.filter(t => t.go).pop() : null, fx = last ? last.x : p.x;
-      if (roomAt(fx) !== roomAt(x)) {
-        const toBed = roomAt(x) === 'bed', dy = (PLAN.door.y0 + PLAN.door.y1) / 2;
-        p.tasks.push({ go: 1, x: toBed ? 4.55 : 5.45, y: dy }, { go: 1, x: toBed ? 5.45 : 4.55, y: dy });
+    // точка в «комнате»: на своём плане 'bed' — зона тревоги, 'living' — всё остальное
+    const inRoom = (room, m) => {
+      m = m || 0.55;
+      if (!plan.custom) { const r = PLAN.rooms.find(q => q.id === room); return [r.x0 + m + rnd() * (r.x1 - r.x0 - 2 * m), r.y0 + m + rnd() * (r.y1 - r.y0 - 2 * m)]; }
+      for (let i = 0; i < 60; i++) {
+        const x = m + rnd() * (plan.w - 2 * m), y = m + rnd() * (plan.h - 2 * m);
+        if (!plan.zone || inZone(plan.zone, x, y) === (room === 'bed')) return [x, y];
       }
-      p.tasks.push({ go: 1, x, y });
+      return [plan.w / 2, plan.h / 2];
+    };
+    // путь в обход стен: если прямая упирается в стену — через ближайшую дверь
+    function route(x0, y0, x1, y1) {
+      if (!plan.walls.some(w => w.kind !== 'door' && segCross(x0, y0, x1, y1, w))) return [[x1, y1]];
+      let best = null;
+      for (const d of plan.walls) {
+        if (d.kind !== 'door') continue;
+        const cx = (d.x0 + d.x1) / 2, cy = (d.y0 + d.y1) / 2, len = Math.hypot(d.x1 - d.x0, d.y1 - d.y0), nx = -(d.y1 - d.y0) / len, ny = (d.x1 - d.x0) / len;
+        const sd = Math.sign((x0 - cx) * nx + (y0 - cy) * ny) || 1, a = [cx + sd * nx * 0.45, cy + sd * ny * 0.45], b = [cx - sd * nx * 0.45, cy - sd * ny * 0.45];
+        const cost = dist(x0, y0, a[0], a[1]) + dist(b[0], b[1], x1, y1);
+        if (!best || cost < best.cost) best = { cost, pts: [a, b, [x1, y1]] };
+      }
+      return best ? best.pts : [[x1, y1]];
+    }
+    function go(p, x, y) {
+      const last = p.tasks.length ? p.tasks.filter(t => t.go).pop() : null;
+      for (const [px, py] of route(last ? last.x : p.x, last ? last.y : p.y, x, y)) p.tasks.push({ go: 1, x: px, y: py });
     }
     const wait = (p, s) => p.tasks.push({ wait: s });
-    const ENTR = [0.35, (PLAN.entrance.y0 + PLAN.entrance.y1) / 2];
+    const ENTR = plan.custom ? inRoom('living') : [0.35, (PLAN.entrance.y0 + PLAN.entrance.y1) / 2];
 
     const DIRECTORS = {
       empty() { },
@@ -138,9 +179,9 @@
       behind(p) { if (!p) p = person(...inRoom('bed')); const [x, y] = inRoom('bed'); go(p, x, y); wait(p, rnd() * 2); },
       two(p) {
         if (S.people.length < 2) { person(...inRoom('living')); person(...inRoom('bed')); return; }
-        const room = roomAt(p.x) === 'living' ? 'living' : 'bed', [x, y] = inRoom(room); go(p, x, y); wait(p, rnd() * 2);
+        const room = plan.custom ? (inZone(plan.zone, p.x, p.y) ? 'bed' : 'living') : roomAt(p.x), [x, y] = inRoom(room); go(p, x, y); wait(p, rnd() * 2);
       },
-      still(p) { if (!p) { p = person(1.5, 4.3, { sitting: 1 }); } wait(p, 30); },
+      still(p) { if (!p) { p = person(...(plan.custom ? inRoom('living') : [1.5, 4.3]), { sitting: 1 }); } wait(p, 30); },
       manual(p) { if (p) wait(p, 30); },
       story(p) {
         if (!p) {
@@ -148,7 +189,7 @@
           p = person(...ENTR); S.idle = 0;
           for (let i = 0; i < 4; i++) { const [x, y] = inRoom('living'); go(p, x, y); wait(p, 0.5 + rnd() * 2); }
           for (let i = 0; i < 3; i++) { const [x, y] = inRoom('bed'); go(p, x, y); wait(p, 0.5 + rnd() * 1.5); }
-          go(p, 6.9, 4.3); p.tasks.push({ wait: 28, lie: 1 });
+          go(p, ...(plan.custom ? inRoom('bed') : [6.9, 4.3])); p.tasks.push({ wait: 28, lie: 1 });
           { const [x, y] = inRoom('bed'); go(p, x, y); }
           { const [x, y] = inRoom('living'); go(p, x, y); wait(p, 1); }
           go(p, ...ENTR); p.tasks.push({ leave: 1 });
@@ -184,7 +225,7 @@
       }
       for (const ps of S.people) {
         const d1 = Math.max(0.4, dist(l.a.x, l.a.y, ps.x, ps.y)), d2 = Math.max(0.4, dist(ps.x, ps.y, l.b.x, l.b.y));
-        const A = SIGMA * LAMBDA / (4 * Math.PI * d1 * d2) * wallLoss(l.a.x, l.a.y, ps.x, ps.y) * wallLoss(ps.x, ps.y, l.b.x, l.b.y) * (ps.lying ? 0.8 : 1);
+        const A = SIGMA * LAMBDA / (4 * Math.PI * d1 * d2) * wallLoss(l.a.x, l.a.y, ps.x, ps.y, plan) * wallLoss(ps.x, ps.y, l.b.x, l.b.y, plan) * (ps.lying ? 0.8 : 1);
         const L = d1 + d2 + 0.006 * Math.sin(2 * Math.PI * ps.breath * S.t + ps.ph);
         for (let k = 0; k < K; k++) { const ph = -kph[k] * L; re[k] += A * Math.cos(ph); im[k] += A * Math.sin(ph); }
       }
@@ -220,7 +261,7 @@
       else for (const p of S.people) p.tasks.length = 0;
     };
     S.goTo = function (x, y) {
-      x = Math.max(0.3, Math.min(PLAN.w - 0.3, x)); y = Math.max(0.3, Math.min(PLAN.h - 0.3, y));
+      x = Math.max(0.3, Math.min(plan.w - 0.3, x)); y = Math.max(0.3, Math.min(plan.h - 0.3, y));
       S.scenario = 'manual';
       let p = S.people[0];
       if (!p) p = person(...ENTR);
@@ -235,23 +276,25 @@
   // Для каждой клетки плана заранее считаем «отпечаток»: насколько сильно человек в этой клетке
   // раскачивает каждую пару (тень в эллипсе Френеля + рассеяние ~ d/(d1·d2) с учётом стен).
   // Карта = нормированная корреляция измеренных возмущений пар с отпечатком клетки.
-  const CELL = 0.25, NX = Math.round(PLAN.w / CELL), NY = Math.round(PLAN.h / CELL) + 1;
+  const CELL = 0.25;
   function buildImager(geo, opt) {
     opt = opt || {};
+    const plan = opt.plan || PLAN, NX = Math.ceil(plan.w / CELL), NY = Math.ceil(plan.h / CELL) + (plan === PLAN ? 1 : 0);
+    const wallLossP = (ax, ay, bx, by) => wallLoss(ax, ay, bx, by, plan);
     const G = NX * NY, L = geo.length, lw = opt.lw || 0.1, beta = opt.beta == null ? 1 : opt.beta;
     const M = new Float32Array(G * L), nrm = new Float32Array(G);
     geo.forEach((l, r) => {
-      const d = dist(l.a.x, l.a.y, l.b.x, l.b.y), lab = wallLoss(l.a.x, l.a.y, l.b.x, l.b.y);
+      const d = dist(l.a.x, l.a.y, l.b.x, l.b.y), lab = wallLossP(l.a.x, l.a.y, l.b.x, l.b.y);
       for (let g = 0; g < G; g++) {
         const x = (g % NX + 0.5) * CELL, y = (Math.floor(g / NX) + 0.5) * CELL;
         const d1 = Math.max(0.4, dist(l.a.x, l.a.y, x, y)), d2 = Math.max(0.4, dist(x, y, l.b.x, l.b.y));
-        const sc = d / (d1 * d2) * wallLoss(l.a.x, l.a.y, x, y) * wallLoss(x, y, l.b.x, l.b.y) / lab;
+        const sc = d / (d1 * d2) * wallLossP(l.a.x, l.a.y, x, y) * wallLossP(x, y, l.b.x, l.b.y) / lab;
         M[g * L + r] = Math.exp(-(d1 + d2 - d) / lw) + beta * sc;
       }
     });
     for (let g = 0; g < G; g++) { let s = 0; for (let r = 0; r < L; r++) s += M[g * L + r] ** 2; nrm[g] = Math.sqrt(s); }
     return {
-      G, L, nx: NX, ny: NY, cell: CELL,
+      G, L, nx: NX, ny: NY, cell: CELL, plan,
       // y — возмущения пар (≥0); результат 0…1: 1 — идеальное совпадение с отпечатком клетки
       image(y, out) {
         out = out || new Float32Array(G);
@@ -279,11 +322,11 @@
     const rate = o.rate || RATE, BDEC = Math.max(1, Math.round(rate / 5)), WARM = 1.6;
     let calSec = o.calSec || 6;
     const D = {
-      t: 0, n: 0, links: [], byId: new Map(), geo: o.geometry || null, imager: null, img: null, imgS: null,
-      state: 'cal', score: 0, sens: o.sens || 1, zone: o.zone || PLAN.zone, cal: 0, calStart: null, lastBreath: 0,
+      t: 0, n: 0, links: [], byId: new Map(), geo: o.geometry || null, plan: o.plan || PLAN, imager: null, img: null, imgS: null,
+      state: 'cal', score: 0, sens: o.sens || 1, zone: o.zone || (o.plan || PLAN).zone, cal: 0, calStart: null, lastBreath: 0,
       holdUntil: 0, emptySince: 0, breath: { rate: 0, conf: 0, link: null, fill: 0 }, peaks: [], zoneHit: false, csi: null, rejected: 0, events: []
     };
-    if (D.geo && D.geo.length >= 3) { D.imager = buildImager(D.geo, o.imager); D.img = new Float32Array(D.imager.G); D.imgS = new Float32Array(D.imager.G); }
+    if (D.geo && D.geo.length >= 3) { D.imager = buildImager(D.geo, { ...(o.imager || {}), plan: D.plan }); D.img = new Float32Array(D.imager.G); D.imgS = new Float32Array(D.imager.G); }
 
     function addLink(f) {
       const g = D.geo && D.geo.find(x => x.id === f.id);
@@ -408,14 +451,14 @@
         D.peaks = D.state === 'motion' ? findPeaks(D.imgS, D.imager, TH.img) : [];
       }
       const z = D.zone, pk = D.peaks[0];
-      const inZ = D.state === 'motion' && D.imager && D.peaks.some(p => p.x >= z.x0 && p.x <= z.x1 && p.y >= z.y0 && p.y <= z.y1);
+      const inZ = D.state === 'motion' && D.imager && !!z && D.peaks.some(p => inZone(z, p.x, p.y));
       // дребезг: тревога после 0,4 с подряд в зоне, отбой — после 1,2 с без неё
       D.zoneT = inZ ? Math.max(0, D.zoneT || 0) + (D.t - (D.lastT || D.t)) : Math.min(0, D.zoneT || 0) - (D.t - (D.lastT || D.t));
       const hit = D.zoneHit ? D.zoneT > -1.2 : D.zoneT >= 0.4;
       D.lastT = D.t;
-      if (hit && !D.zoneHit) D.log('zone', pk && roomAt(pk.x));
+      if (hit && !D.zoneHit) D.log('zone', pk && roomAt(pk.x, pk.y, D.plan));
       D.zoneHit = hit;
-      if (D.state !== prev) D.log(D.state, D.state === 'motion' && pk ? roomAt(pk.x) : D.state === 'still' ? Math.round(D.breath.rate) : null);
+      if (D.state !== prev) D.log(D.state, D.state === 'motion' && pk ? roomAt(pk.x, pk.y, D.plan) : D.state === 'still' ? Math.round(D.breath.rate) : null);
       return D;
     };
     D.log = function (type, arg) { D.events.unshift({ t: D.t, type, arg }); if (D.events.length > 60) D.events.pop(); };
@@ -441,7 +484,7 @@
       }
       const x = (i + 0.5) * im.cell, y = (j + 0.5) * im.cell;
       // вплотную к наружной стене человек не стоит — такие пики считаем боковыми лепестками
-      if (ok && x > 0.3 && y > 0.3 && x < PLAN.w - 0.3 && y < PLAN.h - 0.3) out.push({ x, y, v });
+      if (ok && x > 0.3 && y > 0.3 && x < im.plan.w - 0.3 && y < im.plan.h - 0.3) out.push({ x, y, v });
     }
     out.sort((a, b) => b.v - a.v);
     const sel = [];
@@ -449,5 +492,5 @@
     return sel;
   }
 
-  return { RATE, K, SC, LAMBDA, PLAN, SETUPS, rng, roomAt, wallLoss, linksOf, createSim, createDetector, buildImager, hampel, median };
+  return { RATE, K, SC, LAMBDA, PLAN, SETUPS, rng, roomAt, makePlan, inZone, wallLoss, linksOf, createSim, createDetector, buildImager, hampel, median };
 });

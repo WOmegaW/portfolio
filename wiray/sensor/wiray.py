@@ -13,10 +13,10 @@ Concept for a portfolio — use only at home and tell the people you live with.
 import argparse, asyncio, base64, hashlib, json, locale, math, os, platform, random, re, shutil
 import socket, struct, subprocess, sys, threading, time, urllib.request, webbrowser
 
-VERSION = '1.1'
+VERSION = '1.2'
 PORT = 8787
 WEB_BASE = 'https://womegaw.github.io/portfolio/wiray/'
-WEB_FILES = ('index.html', 'engine.js', 'app.js')
+WEB_FILES = ('index.html', 'engine.js', 'myplan.js', 'app.js')
 ORIGINS = ('http://localhost:', 'http://127.0.0.1:', 'http://[::1]:', 'https://womegaw.github.io')
 WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11'
 MAC_RE = re.compile(r'^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$')

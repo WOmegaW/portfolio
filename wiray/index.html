@@ -104,6 +104,11 @@ h1 em{font-style:normal;background:linear-gradient(92deg,var(--white),var(--hot)
 .btn.hot{background:linear-gradient(90deg,var(--heat),var(--hot));color:#160800}
 .note{font-size:12.5px;color:var(--muted);margin:0}
 .note b{color:var(--ink);font-weight:500}
+.pnote{padding:12px 14px;border-top:1px solid var(--line);color:var(--hot);font-size:13px;background:rgba(255,106,43,.05)}
+.edbar{background:rgba(255,181,71,.035)}
+.edbar input[type=number]{width:72px;background:var(--bg2);border:1px solid var(--line2);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--ink)}
+.stage.editing{touch-action:none;user-select:none;-webkit-user-select:none;outline:1px dashed rgba(255,181,71,.45);outline-offset:-1px}
+.stage.editing canvas{cursor:crosshair}
 select{background:var(--bg2);border:1px solid var(--line2);border-radius:9px;padding:7px 10px;font-size:13px}
 
 /* правая колонка */
@@ -133,7 +138,7 @@ select{background:var(--bg2);border:1px solid var(--line2);border-radius:9px;pad
 .breath b{font:700 22px/1 var(--disp)}
 .breath small{display:block;font-size:12px;color:var(--muted)}
 .log ol{list-style:none;margin:0;padding:0;max-height:178px;overflow:auto;font-size:12.5px}
-.log li{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .log li:first-child{border-top:0}
 .log time{color:var(--dim)}
 .log li.m span{color:var(--hot)}.log li.z span{color:var(--alarm)}.log li.s span{color:#B8A6FF}
@@ -221,11 +226,28 @@ footer a{color:var(--muted)}
           <div class="ov" id="ov" hidden><b id="ovT"></b><small id="ovS"></small><div class="pb"><i id="ovP"></i></div></div>
           <div class="tap" id="tapHint" data-i="tap">Нажмите на план — человек пойдёт туда</div>
         </div>
+        <p class="note pnote" id="planNote" hidden></p>
+        <div class="ctl edbar" id="edBar" hidden>
+          <div class="row">
+            <div class="pills" id="edTools" role="group">
+              <button data-v="move" data-i="ed.move">Двигать</button><button data-v="wall" data-i="ed.wall">Стена</button><button data-v="door" data-i="ed.door">Дверь</button><button data-v="zone" data-i="ed.zone">Зона тревоги</button><button data-v="erase" data-i="ed.erase">Ластик</button>
+            </div>
+          </div>
+          <p class="note" id="edHint"></p>
+          <div class="row">
+            <label class="sl"><span data-i="ed.size">Размер, м</span> <input type="number" id="edW" min="2" max="30" step="0.25" inputmode="decimal"> × <input type="number" id="edH" min="2" max="30" step="0.25" inputmode="decimal"></label>
+            <button class="btn ghost" id="edEsp" data-i="ed.esp">+ датчик ESP32</button>
+            <button class="btn ghost" id="edSuggest" data-i="ed.suggest">Расставить 6 датчиков</button>
+            <button class="btn ghost" id="edReset" data-i="ed.reset">Шаблон</button>
+            <button class="btn hot" id="edDone" data-i="ed.done">Готово</button>
+          </div>
+          <div id="edLinks" hidden><p class="note" data-i="ed.links">Датчики от программы — нажмите, чтобы поставить на план:</p><div class="pills" id="edLinkList"></div></div>
+        </div>
         <div class="ctl" id="demoCtl">
           <div class="row"><span class="lbl" data-i="c.hw">Оборудование</span>
             <div class="seg" id="setup" role="group">
               <button data-v="laptop"><span data-i="hw.laptop">Ноутбук + роутер</span><small data-i="hw.laptopS">RSSI · 1 пара</small></button>
-              <button data-v="mesh"><span data-i="hw.mesh">Роутер + 6 датчиков ESP32</span><small data-i="hw.meshS">CSI · 28 пар</small></button>
+              <button data-v="mesh"><span data-i="hw.mesh">Роутер + 6 датчиков ESP32</span><small data-i="hw.meshS">CSI · 28 пар</small></button><button data-v="mine"><span data-i="hw.mine">Моя квартира</span><small data-i="hw.mineS">свой план</small></button>
             </div>
           </div>
           <div class="row"><span class="lbl" data-i="c.scen">Что происходит</span>
@@ -237,6 +259,7 @@ footer a{color:var(--muted)}
             <label class="tg"><input type="checkbox" id="truth"> <span data-i="c.truth">Подсмотреть, где люди на самом деле</span></label>
             <label class="sl"><span data-i="c.sens">Чувствительность</span> <input type="range" id="sens" min="0.6" max="1.6" step="0.05" value="1"></label>
             <button class="btn ghost" id="calB" data-i="c.cal">Откалибровать</button>
+            <button class="btn hot editB" data-i="ed.open">✎ Нарисовать мою квартиру</button>
           </div>
         </div>
         <div class="ctl" id="liveCtl" hidden>
@@ -244,6 +267,7 @@ footer a{color:var(--muted)}
           <div class="row">
             <button class="btn hot" id="connB" data-i="l.connect">Подключиться</button>
             <button class="btn ghost" id="lcalB" data-i="c.cal">Откалибровать</button>
+            <button class="btn ghost editB" data-i="ed.open">✎ Нарисовать мою квартиру</button>
             <label class="sl"><span data-i="c.sens">Чувствительность</span> <input type="range" id="lsens" min="0.6" max="1.6" step="0.05" value="1"></label>
           </div>
           <div class="row" id="doorRow" hidden><span class="lbl" data-i="l.doorLink">Пара «за дверью»</span><select id="doorSel"></select></div>
@@ -382,7 +406,8 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="engine.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="myplan.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
