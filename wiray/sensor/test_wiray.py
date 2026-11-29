@@ -39,6 +39,12 @@ class ParseTests(unittest.TestCase):
         self.assertTrue(wiray.netsh_needs_location('Для команд сетевой оболочки требуется разрешение на определение расположения'))
         self.assertFalse(wiray.netsh_needs_location(NETSH_RU))
 
+    def test_windows_console_encoding(self):
+        raw = NETSH_RU.encode('cp866')
+        self.assertEqual(wiray.parse_netsh(wiray.decode_out(raw)), -56.0)
+        self.assertEqual(wiray.decode_out(None), '')
+        self.assertIsNone(wiray.parse_netsh(None))
+
     def test_airport(self):
         self.assertEqual(wiray.parse_airport('     agrCtlRSSI: -61\n     agrExtRSSI: 0'), -61.0)
 

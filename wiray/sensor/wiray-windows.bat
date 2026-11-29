@@ -29,11 +29,10 @@ pause
 exit /b 1
 
 :havepy
-rem ---- 3. Программа рядом? Если нет — скачиваем ----
-if not exist "wiray.py" (
-  echo  Скачиваю wiray.py...
-  curl.exe -L -s -o wiray.py https://womegaw.github.io/portfolio/wiray/sensor/wiray.py
-)
+rem ---- 3. Свежая версия программы (без интернета — та, что уже есть) ----
+echo  Скачиваю свежую версию wiray.py...
+curl.exe -L -s -f -o wiray.new https://womegaw.github.io/portfolio/wiray/sensor/wiray.py && move /y wiray.new wiray.py >nul
+if exist wiray.new del wiray.new
 if not exist "wiray.py" (
   echo  Не удалось скачать wiray.py. Проверьте интернет и запустите снова.
   pause

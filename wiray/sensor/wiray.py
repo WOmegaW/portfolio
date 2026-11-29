@@ -13,7 +13,7 @@ Concept for a portfolio — use only at home and tell the people you live with.
 import argparse, asyncio, base64, hashlib, json, locale, math, os, platform, random, re, shutil
 import socket, struct, subprocess, sys, threading, time, urllib.request, webbrowser
 
-VERSION = '1.0'
+VERSION = '1.1'
 PORT = 8787
 WEB_BASE = 'https://womegaw.github.io/portfolio/wiray/'
 WEB_FILES = ('index.html', 'engine.js', 'app.js')
@@ -69,6 +69,7 @@ def parse_proc_wireless(text):
 
 def parse_netsh(text):
     """Windows `netsh wlan show interfaces` → dBm. Названия полей бывают на разных языках."""
+    text = text or ''
     m = re.search(r'^\s*Rssi\s*:\s*(-?\d+)', text, re.M | re.I)
     if m:
         return float(m.group(1))
@@ -128,11 +129,25 @@ def parse_gateway_linux(text):
 
 
 # ─────────────────────────── Источники ───────────────────────────
+def decode_out(raw):
+    """Вывод системных команд: UTF-8, а если нет — кодировка консоли Windows (cp866 и т. п.)."""
+    if not raw:
+        return ''
+    try:
+        return raw.decode('utf-8')
+    except UnicodeDecodeError:
+        for enc in ('oem', locale.getpreferredencoding(False), 'cp866'):
+            try:
+                return raw.decode(enc, 'replace')
+            except LookupError:
+                continue
+        return raw.decode('latin-1')
+
 def run(cmd, timeout=3):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout,
-                              creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
-    except (OSError, subprocess.SubprocessError):
+        return decode_out(subprocess.run(cmd, capture_output=True, timeout=timeout,
+                                         creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
         return ''
 
 def find_gateway():
