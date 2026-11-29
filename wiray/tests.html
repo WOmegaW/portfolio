@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WI·RAY — самопроверка</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Tektur:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#08070C;--panel:#110F18;--ink:#EEEAF4;--muted:#958FA8;--line:rgba(238,234,244,.08);--heat:#FF6A2B;--ok:#58E0A6;--bad:#FF3D5E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.55 "IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:40px 16px 60px}
+a{color:var(--heat)}
+h1{font:700 clamp(28px,5vw,44px)/1.05 "Tektur",sans-serif;margin:14px 0 10px}
+p{color:var(--muted);margin:0 0 20px;max-width:64ch}
+.sum{font:700 18px/1.3 "Tektur",sans-serif;margin:0 0 16px}
+.sum.ok{color:var(--ok)}.sum.bad{color:var(--bad)}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:22px 1fr auto;gap:10px}
+li b{font-weight:500}
+li small{display:block;color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+li i{font-style:normal;color:var(--muted);font-size:12px}
+li.pass::before{content:"✓";color:var(--ok)}li.fail::before{content:"✗";color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="./">← WI·RAY</a>
+  <h1>Самопроверка</h1>
+  <p>Каждый тест запускает физическую симуляцию квартиры и ту же обработку сигнала, что и на главной странице: ложные тревоги, точность карты, движение за дверью, дыхание, битые пакеты, медленный RSSI Windows. Программа wiray.py проверяется отдельно (python3 -m unittest).</p>
+  <div class="sum" id="sum">Идёт проверка…</div>
+  <ol id="rows"></ol>
+</div>
+<script src="engine.js?v=1"></script>
+<script src="tests.js?v=1"></script>
+<script>
+(function () {
+  const ol = document.getElementById('rows'), sum = document.getElementById('sum');
+  let n = 0;
+  WiRayTests.runAsync(row => {
+    n++;
+    const li = document.createElement('li'); li.className = row.status;
+    const d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('small'), i = document.createElement('i');
+    b.textContent = row.name; s.textContent = row.note; i.textContent = row.ms + ' мс';
+    d.append(b, s); li.append(d, i); ol.append(li);
+    sum.textContent = `Идёт проверка… ${n} из ${WiRayTests.count}`;
+  }, r => {
+    sum.textContent = r.fail ? `${r.pass} пройдено, ${r.fail} с ошибкой` : `Все ${r.pass} тестов пройдены`;
+    sum.className = 'sum ' + (r.fail ? 'bad' : 'ok');
+    window.__WIRAY_TESTS = r;
+  });
+})();
+</script>
+</body>
+</html>
