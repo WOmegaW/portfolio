@@ -345,10 +345,13 @@ footer a{color:var(--muted)}
       <h2 data-i="live.h">Запустить на своём компьютере</h2>
       <p class="lead" data-i="live.lead">Браузер сам не может читать сигнал Wi-Fi — это делает маленькая программа на Python. Она ничего не отправляет в интернет: данные идут только в эту страницу на вашем же компьютере. С телефона живой режим не работает — iPhone не даёт доступа к сигналу Wi-Fi; для телефона есть демо.</p>
       <ol class="steps">
-        <li><div><h3 data-i="st1.t">Скачайте программу</h3><p data-i="st1.p">Один файл, без установки библиотек. Нужен Python 3.8+ (на Mac и Linux уже есть, на Windows — python.org).</p><a class="btn hot" href="sensor/wiray.py" download data-i="st1.b">Скачать wiray.py</a></div></li>
-        <li><div><h3 data-i="st2.t">Запустите её</h3><p data-i="st2.p">Откройте «Терминал» (Windows — «Командная строка»), перейдите в папку «Загрузки» и выполните:</p>
+        <li><div><h3 data-i="st1.t">Скачайте программу</h3><p data-i="st1.p">Устанавливать ничего не нужно — всё нужное программа поставит сама.</p>
+          <div class="row"><a class="btn hot" href="sensor/wiray-windows.bat" download data-i="st1.win">Windows — скачать</a><a class="btn ghost" href="sensor/wiray.py" download data-i="st1.b">Mac и Linux — wiray.py</a></div></div></li>
+        <li><div><h3 data-i="st2.t">Запустите её</h3>
+          <p data-i="st2.pw">Windows: дважды щёлкните скачанный файл wiray-windows.bat. Если браузер спросит, сохранить ли файл, — «Сохранить». Если появится синее окно «Система Windows защитила ваш компьютер» — «Подробнее» → «Выполнить в любом случае». Если Python ещё не установлен, файл поставит его сам (около минуты), затем запустит программу. Чёрное окно не закрывайте, пока пользуетесь радаром.</p>
+          <p data-i="st2.p">Mac и Linux: откройте «Терминал», перейдите в папку «Загрузки» и выполните:</p>
           <div class="cmd"><code>python3 wiray.py</code><button data-copy="python3 wiray.py" data-i="copy">Копировать</button></div>
-          <p data-i="st2.p2">Программа сама найдёт Wi-Fi, начнёт мерить уровень сигнала до роутера и откроет страницу http://localhost:8787.</p></div></li>
+          <p data-i="st2.p2">Программа сама найдёт Wi-Fi, начнёт мерить уровень сигнала до роутера и откроет страницу http://localhost:8787. В Windows 11 для этого должна быть включена геолокация — если нет, программа сама откроет нужную настройку.</p></div></li>
         <li><div><h3 data-i="st3.t">Калибровка</h3><p data-i="st3.p">Нажмите «Откалибровать» и выйдите из комнаты на 15 секунд. Потом пройдитесь между ноутбуком и роутером — на графике будет всплеск.</p></div></li>
         <li><div><h3 data-i="st4.t">Хотите видеть сквозь стены — добавьте ESP32</h3><p data-i="st4.p">Плата ESP32 (~5 €) отдаёт полный CSI. Прошейте пример esp-csi от Espressif (csi_recv), подключите по USB и запустите:</p>
           <div class="cmd"><code>python3 wiray.py --serial /dev/ttyUSB0</code><button data-copy="python3 wiray.py --serial /dev/ttyUSB0" data-i="copy">Копировать</button></div>
@@ -379,7 +382,7 @@ footer a{color:var(--muted)}
   </div>
 </footer>
 
-<script src="engine.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

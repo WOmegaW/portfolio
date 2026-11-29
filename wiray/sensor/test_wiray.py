@@ -33,6 +33,12 @@ class ParseTests(unittest.TestCase):
     def test_netsh_prefers_rssi(self):
         self.assertEqual(wiray.parse_netsh(NETSH_RSSI), -51.0)
 
+    def test_netsh_location(self):
+        en = 'Network shell commands need location permission to access WLAN information. Turn on Location services on the Location page in Privacy & security settings.'
+        self.assertTrue(wiray.netsh_needs_location(en))
+        self.assertTrue(wiray.netsh_needs_location('Для команд сетевой оболочки требуется разрешение на определение расположения'))
+        self.assertFalse(wiray.netsh_needs_location(NETSH_RU))
+
     def test_airport(self):
         self.assertEqual(wiray.parse_airport('     agrCtlRSSI: -61\n     agrExtRSSI: 0'), -61.0)
 

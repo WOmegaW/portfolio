@@ -37,6 +37,12 @@ MSG = {
     'busy': ('Порт {p} занят — программа уже запущена? Попробуйте --port 8788', 'Port {p} is busy — already running? Try --port 8788'),
     'client': ('Страница подключилась ({n})', 'Page connected ({n})'),
     'bye': ('Остановлено.', 'Stopped.'),
+    'location': ('Windows не даёт прочитать уровень Wi-Fi, пока выключена геолокация. Сейчас откроются настройки:\n'
+                 '  включите «Службы определения местоположения» и «Разрешить классическим приложениям доступ к местоположению»,\n'
+                 '  затем запустите программу снова. (Само местоположение программа не читает — так устроена Windows 11.)',
+                 'Windows won\'t report the Wi-Fi level while Location is off. Opening settings:\n'
+                 '  turn on “Location services” and “Let desktop apps access your location”, then run the program again.\n'
+                 '  (The program never reads your location — this is how Windows 11 works.)'),
 }
 def say(key, **kw):
     print(MSG[key][0 if RU else 1].format(**kw), flush=True)
@@ -73,6 +79,11 @@ def parse_netsh(text):
         if m:
             return int(m.group(1)) / 2 - 100
     return None
+
+def netsh_needs_location(text):
+    """Windows 11 24H2+: netsh wlan молчит без разрешения на геолокацию."""
+    t = text.lower()
+    return 'location' in t and ('permission' in t or 'privacy' in t) or 'расположен' in t and 'разрешен' in t
 
 def parse_airport(text):
     m = re.search(r'agrCtlRSSI:\s*(-?\d+)', text)
@@ -119,7 +130,7 @@ def parse_gateway_linux(text):
 # ─────────────────────────── Источники ───────────────────────────
 def run(cmd, timeout=3):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout,
+        return subprocess.run(cmd, capture_output=True, text=True, errors='replace', timeout=timeout,
                               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout
     except (OSError, subprocess.SubprocessError):
         return ''
@@ -252,14 +263,20 @@ def web_root():
     if all(os.path.exists(os.path.join(here, f)) for f in WEB_FILES):
         return here
     cache = os.path.join(os.path.expanduser('~'), '.wiray', 'web')
-    if not all(os.path.exists(os.path.join(cache, f)) for f in WEB_FILES):
-        os.makedirs(cache, exist_ok=True)
+    have = all(os.path.exists(os.path.join(cache, f)) for f in WEB_FILES)
+    os.makedirs(cache, exist_ok=True)
+    if not have:
         say('web', d=cache)
-        try:
-            for f in WEB_FILES:
-                with urllib.request.urlopen(WEB_BASE + f, timeout=15) as r, open(os.path.join(cache, f), 'wb') as out:
-                    out.write(r.read())
-        except OSError as e:
+    try:  # каждый запуск — свежая страница с сайта; без интернета — прошлая копия
+        got = {}
+        for f in WEB_FILES:
+            with urllib.request.urlopen(WEB_BASE + f, timeout=15) as r:
+                got[f] = r.read()
+        for f, body in got.items():
+            with open(os.path.join(cache, f), 'wb') as out:
+                out.write(body)
+    except OSError as e:
+        if not have:
             say('webfail', e=e, url=WEB_BASE)
             return None
     return cache
@@ -398,6 +415,13 @@ def make_source(args):
         return {'name': 'ESP32 CSI ' + ', '.join(args.serial), 'kind': 'csi', 'rate': args.rate or 20, 'next': nxt}
     rd = RssiReader()
     if rd.read is None or rd.read() is None:
+        if platform.system() == 'Windows' and netsh_needs_location(run(['netsh', 'wlan', 'show', 'interfaces'])):
+            say('location')
+            try:
+                os.startfile('ms-settings:privacy-location')  # type: ignore[attr-defined]
+            except OSError:
+                pass
+            sys.exit(1)
         say('noiface'); sys.exit(1)
     rate = args.rate or rd.rate
     if rate < 5:
