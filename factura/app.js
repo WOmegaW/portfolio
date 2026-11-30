@@ -7,7 +7,9 @@
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const KEY = 'factura.v1';
+// Личный режим (?me или значок на экране «Домой»): свои данные отдельно от примера для портфолио, старт с чистого листа
+const ME = new URLSearchParams(location.search).has('me') || navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const KEY = ME ? 'factura.me' : 'factura.v1';
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -16,6 +18,7 @@ const store = {
 /* ===================== Тексты интерфейса ===================== */
 const T = {
 es: {
+  'me.badge': 'Mis datos', 'me.start': 'Empieza por tus datos: nombre, NIF, dirección e IBAN. Aparecerán en cada factura.', 'me.go': 'Rellenar mis datos', 'me.backup': d => `Última copia de seguridad: ${d}. Guarda una copia en Archivos o iCloud cada semana.`, 'me.never': 'Aún no has hecho ninguna copia de seguridad. Tus datos viven solo en este dispositivo.', 'me.do': 'Hacer copia ahora', 'me.demo': 'Tus datos se guardan solo en este dispositivo y no se envían a ningún sitio. Haz copias de seguridad con regularidad.',
   tag: 'Para autónomos · España', local: 'Datos solo en este navegador',
   demo: 'Proyecto conceptual para portafolio: el autónomo, los clientes y las cifras son ficticios. Los datos se guardan solo en este navegador. No es un software certificado VeriFactu ni sustituye a tu gestor.',
   'n.dash': 'Panel', 'n.inv': 'Facturas', 'n.quo': 'Presupuestos', 'n.cli': 'Clientes', 'n.srv': 'Servicios', 'n.exp': 'Gastos', 'n.set': 'Ajustes', 'n.more': 'Más',
@@ -53,6 +56,7 @@ es: {
   'a.more': 'Más secciones', 'cancel': 'Cancelar', 'save': 'Guardar', 'del': 'Eliminar', 'ok': 'Vale', 'wa.send': (n, num, tot) => `Hola ${n}, te envío la ${num} por un total de ${tot}. Te la adjunto en PDF. ¡Gracias!`
 },
 en: {
+  'me.badge': 'My data', 'me.start': 'Start with your details: name, NIF, address and IBAN. They appear on every invoice.', 'me.go': 'Fill in my details', 'me.backup': d => `Last backup: ${d}. Save a copy to Files or iCloud every week.`, 'me.never': 'No backup yet. Your data lives only on this device.', 'me.do': 'Back up now', 'me.demo': 'Your data stays only on this device and is never sent anywhere. Back it up regularly.',
   tag: 'For freelancers · Spain', local: 'Data stays in this browser',
   demo: 'Portfolio concept project: the freelancer, clients and figures are fictional. Data is stored only in this browser. This is not VeriFactu-certified software and does not replace your accountant.',
   'n.dash': 'Dashboard', 'n.inv': 'Invoices', 'n.quo': 'Quotes', 'n.cli': 'Clients', 'n.srv': 'Services', 'n.exp': 'Expenses', 'n.set': 'Settings', 'n.more': 'More',
@@ -90,6 +94,7 @@ en: {
   'a.more': 'More sections', 'cancel': 'Cancel', 'save': 'Save', 'del': 'Delete', 'ok': 'OK', 'wa.send': (n, num, tot) => `Hola ${n}, te envío la ${num} por un total de ${tot}. Te la adjunto en PDF. ¡Gracias!`
 },
 ru: {
+  'me.badge': 'Мои данные', 'me.start': 'Начните с ваших данных: имя, NIF, адрес и IBAN — они печатаются в каждом счёте.', 'me.go': 'Заполнить мои данные', 'me.backup': d => `Последняя резервная копия: ${d}. Раз в неделю сохраняйте копию в «Файлы» или iCloud.`, 'me.never': 'Резервной копии ещё нет. Ваши данные живут только на этом устройстве.', 'me.do': 'Сделать копию', 'me.demo': 'Ваши данные хранятся только на этом устройстве и никуда не отправляются. Регулярно делайте резервную копию.',
   tag: 'Для автономо · Испания', local: 'Данные — только в этом браузере',
   demo: 'Концепт-проект для портфолио: автономо, клиенты и суммы вымышлены. Данные хранятся только в этом браузере. Это не сертифицированная программа VeriFactu и не замена гестору.',
   'n.dash': 'Панель', 'n.inv': 'Счета', 'n.quo': 'Сметы', 'n.cli': 'Клиенты', 'n.srv': 'Услуги', 'n.exp': 'Расходы', 'n.set': 'Настройки', 'n.more': 'Ещё',
@@ -165,7 +170,8 @@ const normNif = s => String(s || '').toUpperCase().replace(/[\s-.]/g, '');
 
 /* ===================== Состояние ===================== */
 let S = store.get(KEY, null);
-if (!S || S.v !== 1) { S = window.DEMO(new Date()); store.set(KEY, S); }
+const EMPTY = () => { const d = window.DEMO(new Date()); return { v: 1, profile: { ...d.profile, name: '', trade: '', nif: '', address: '', city: '', email: '', phone: '', iban: '', logo: '' }, clients: [], items: [], docs: [], expenses: [], seq: {} }; };
+if (!S || S.v !== 1) { S = ME ? EMPTY() : window.DEMO(new Date()); store.set(KEY, S); }
 const save = () => { if (!store.set(KEY, S)) toast('⚠ localStorage'); };
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const client = id => S.clients.find(c => c.id === id);
@@ -294,7 +300,9 @@ function pageDash() {
   const cur = ytd(q), prev = q > 1 ? ytd(q - 1) : { acc: 0 };
   const m130 = Math.max(0, r2(cur.acc - prev.acc));
   const qs = [1, 2, 3, 4].map(n => `<button type="button" data-q="${n}" aria-pressed="${n === q}"${n > cq ? ' disabled style="opacity:.35"' : ''}>${n}T</button>`).join('');
-  V().innerHTML = head(esc(t('d.title') + S.profile.name.split(' ')[0]), `${t('d.sub')} · ${q}T ${y}`, `<a class="btn acc" href="#/new/F">${IC.plus}${t('l.new')}</a>`) +
+  const meBox = !ME ? '' : !S.profile.name || !nifCheck(S.profile.nif) ? `<div class="lock" style="margin-bottom:16px;background:var(--acc-soft);color:var(--acc-2);align-items:center"><span>${t('me.start')}</span><a class="btn acc sm" href="#/a" style="margin-left:auto">${t('me.go')}</a></div>`
+    : S.docs.length && (!S.backupAt || daysBetween(S.backupAt, now) > 7) ? `<div class="lock" style="margin-bottom:16px;background:var(--warn-soft);color:var(--warn);align-items:center"><span>${S.backupAt ? t('me.backup', fdate(S.backupAt)) : t('me.never')}</span><button class="btn sm" type="button" id="bk" style="margin-left:auto">${t('me.do')}</button></div>` : '';
+  V().innerHTML = meBox + head(esc(t('d.title') + (S.profile.name.split(' ')[0] || '')), `${t('d.sub')} · ${q}T ${y}`, `<a class="btn acc" href="#/new/F">${IC.plus}${t('l.new')}</a>`) +
   `<div class="kpis">
     <div class="card kpi"><small>${t('d.billed')}</small><b class="num">${eurUI(billed)}</b><span>${t('d.inv', qInv.length)}</span></div>
     <div class="card kpi"><small>${t('d.paid')}</small><b class="num" style="color:var(--ok)">${eurUI(paidQ)}</b><span>${q}T ${y}</span></div>
@@ -321,6 +329,7 @@ function pageDash() {
     ${overdue.length ? `<div class="owe">${overdue.map(d => { const c = client(d.client) || {}, k = calc(d); return `<div class="it"><div><b>${esc(c.name)}</b><br><small>${esc(d.number)} · ${t('d.days', daysBetween(d.due, now))}</small></div><span class="num">${eurUI(k.total)}</span>
       <div class="acts"><a class="btn wa sm" target="_blank" rel="noopener" href="${waHref(c.phone, t('wa.remind', c.name.split(' ')[0], d.number, eur(k.total), fdateES(d.due)))}">${t('d.remind')}</a><button class="btn ghost sm" type="button" data-paid="${d.id}">${t('d.markPaid')}</button><a class="btn ghost sm" href="#/doc/${d.id}">${esc(d.number)}</a></div></div>`; }).join('')}</div>` : `<p class="empty">${t('d.oweNone')}</p>`}
   </div>`;
+  if ($('#bk')) $('#bk').addEventListener('click', backup);
   $('#qsel').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) { qSel = +b.dataset.q; pageDash(); } });
   V().addEventListener('click', onPaidBtn);
 }
@@ -598,7 +607,7 @@ function pageSettings() {
     <div class="card pad" style="display:grid;gap:12px;margin-top:16px"><h2>${t('a.data')}</h2>
       <div class="acts"><button class="btn" type="button" id="csv">${t('a.csv')}</button><button class="btn ghost" type="button" id="json">${t('a.json')}</button>
         <label class="btn ghost" style="cursor:pointer">${t('a.import')}<input type="file" accept="application/json,.json" id="imp" hidden></label></div>
-      <div class="acts"><button class="btn ghost" type="button" id="reset">${t('a.reset')}</button><button class="btn danger" type="button" id="wipe">${t('a.wipe')}</button></div>
+      <div class="acts">${ME ? '' : `<button class="btn ghost" type="button" id="reset">${t('a.reset')}</button>`}<button class="btn danger" type="button" id="wipe">${t('a.wipe')}</button></div>
     </div>`;
   const f = $('#prof');
   const nifH = () => { $('#nifHint').innerHTML = nifCheck(f.nif.value) ? '' : `<span class="errx">${t('a.nif')}: ${t('c.nifBad')}</span>`; };
@@ -613,11 +622,12 @@ function pageSettings() {
   });
   if ($('#logoDel')) $('#logoDel').addEventListener('click', () => { p.logo = ''; save(); pageSettings(); });
   $('#csv').addEventListener('click', exportCSV);
-  $('#json').addEventListener('click', () => download(`factura-copia-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'));
+  $('#json').addEventListener('click', backup);
   $('#imp').addEventListener('change', e => { const file = e.target.files[0]; if (!file) return; file.text().then(txt => { try { const o = JSON.parse(txt); if (o.v !== 1 || !Array.isArray(o.docs)) throw 0; S = o; save(); toast(t('a.done')); go('#/'); } catch (x) { toast(t('a.bad')); } }); });
-  $('#reset').addEventListener('click', () => { if (confirm(t('a.sure'))) { S = window.DEMO(new Date()); save(); toast(t('a.done')); go('#/'); } });
-  $('#wipe').addEventListener('click', () => { if (confirm(t('a.sure'))) { const d = window.DEMO(new Date()); S = { v: 1, profile: { ...d.profile, name: '', trade: '', nif: '', address: '', city: '', email: '', phone: '', iban: '' }, clients: [], items: [], docs: [], expenses: [], seq: {} }; save(); toast(t('a.done')); go('#/a'); } });
+  if ($('#reset')) $('#reset').addEventListener('click', () => { if (confirm(t('a.sure'))) { S = window.DEMO(new Date()); save(); toast(t('a.done')); go('#/'); } });
+  $('#wipe').addEventListener('click', () => { if (confirm(t('a.sure'))) { S = EMPTY(); save(); toast(t('a.done')); go('#/a'); } });
 }
+function backup() { S.backupAt = today(); save(); download(`factura-copia-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'); toast(t('a.done')); if (route()[0] === '') render(); }
 function exportCSV() {
   const num = n => String(r2(n)).replace('.', ',');
   const rows = [['Número', 'Tipo', 'Fecha', 'Cliente', 'NIF', 'Base imponible', 'Cuota IVA', 'Retención IRPF', 'Total', 'Estado', 'Fecha cobro']];
@@ -666,6 +676,7 @@ function render() {
 function applyLang() {
   document.documentElement.lang = lang;
   $$('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
+  if (ME) { $('.demo-note').textContent = t('me.demo'); $$('.logo small').forEach(el => { el.textContent = t('me.badge'); }); }
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   render();
 }
