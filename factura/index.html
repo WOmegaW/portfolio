@@ -228,8 +228,10 @@ dialog[open]{animation:pop .3s var(--ease)}
   .tbl.list td.hide-m{display:none}
   .mob{display:inline}
   .grid3{grid-template-columns:1fr 1fr}
-  .ln{grid-template-columns:1fr 1fr 1fr 40px}
-  .ln .dsc{grid-column:1/-1}
+  .ln{grid-template-columns:repeat(4,minmax(0,1fr));position:relative}
+  .ln .dsc{grid-column:1/-1;padding-right:40px}
+  .ln .rm{position:absolute;top:8px;right:8px;width:32px;height:32px}
+  .ln select.in{padding:6px 4px;font-size:13px}
   .head .acts{width:100%}
   .head .acts .btn{flex:1}
 }
@@ -272,7 +274,7 @@ dialog[open]{animation:pop .3s var(--ease)}
 <dialog id="dlg"><div class="dlg" id="dlgIn"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="data.js?v=2026-11-30-3"></script>
-<script src="app.js?v=2026-11-30-3"></script>
+<script src="data.js?v=2026-11-30-4"></script>
+<script src="app.js?v=2026-11-30-4"></script>
 </body>
 </html>
