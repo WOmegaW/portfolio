@@ -256,6 +256,7 @@ function createHero(host, Q) {
   let lastP = null;
 
   function resize() {
+    if (dead) return;
     const r = host.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     dpr = Q.dpr();
@@ -304,7 +305,7 @@ function createHero(host, Q) {
   }
 
   function render(t, dt) {
-    if (!ready) return false;
+    if (!ready || dead) return false;
     U.uTime.value = t;
     // медленный кинонаезд 1.00 → 1.06 → 1.00 (период 40 с)
     U.uZoom.value = 1 + 0.06 * (0.5 - 0.5 * Math.cos(TAU * t / 40));
@@ -334,7 +335,9 @@ function createHero(host, Q) {
     resize();
   }
 
+  let dead = false;
   function destroy() {
+    if (dead) return; dead = true;
     try { renderer.dispose(); tex.dispose(); rt.dispose(); mat.dispose(); rmat.dispose(); quad.dispose(); } catch (e) { /* */ }
     canvas.remove(); host.classList.remove('live');
   }
@@ -640,6 +643,7 @@ function createOcean(host, Q) {
   const tmpC = new THREE.Color();
 
   function resize() {
+    if (dead) return;
     const r = host.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     renderer.setPixelRatio(Q.dpr()); renderer.setSize(W, H, false);
@@ -671,7 +675,8 @@ function createOcean(host, Q) {
   }
 
   function render(t, dt) {
-    const target = progress();
+    if (dead) return false;
+    const target = progress(); // единственное чтение раскладки за кадр
     progS = progS < 0 || Math.abs(target - progS) > 0.5 ? target : lerp(progS, target, 1 - Math.exp(-(dt || 0.016) * 7));
     prog = progS;
     applyDay(prog);
@@ -697,7 +702,9 @@ function createOcean(host, Q) {
     resize();
   }
 
+  let dead = false;
   function destroy() {
+    if (dead) return; dead = true;
     try { renderer.dispose(); skyGeo.dispose(); waterGeo.dispose(); boatGeo.dispose(); skyMat.dispose(); waterMat.dispose(); boatMat.dispose(); } catch (e) { /* */ }
     canvas.remove(); host.classList.remove('live');
   }
@@ -726,18 +733,27 @@ export function start({ hero, ocean } = {}) {
   const vis = new Map();
   let H = null, O = null;
 
+  // полностью убрать часть: наблюдатели, слушатели, рендерер
+  function kill(el) {
+    if (!el || el._killed) return; el._killed = true;
+    try { el._io && el._io.disconnect(); el._ro && el._ro.disconnect(); } catch (e) { /* */ }
+    try { el.canvas.removeEventListener('webglcontextlost', el._lost, false); } catch (e) { /* */ }
+    const i = parts.indexOf(el); if (i >= 0) parts.splice(i, 1);
+    vis.delete(el);
+    try { el.destroy(); } catch (e) { /* */ }
+    if (el === H) { H = null; state.hero = 'off'; }
+    if (el === O) { O = null; state.ocean = 'off'; }
+  }
+
   function guard(name, part, el) {
-    el.canvas.addEventListener('webglcontextlost', (e) => {
-      e.preventDefault(); warn(name + ': context lost');
-      state[name] = 'off'; const i = parts.indexOf(el); if (i >= 0) parts.splice(i, 1);
-      try { el.destroy(); } catch (er) { /* */ }
-    }, false);
+    el._lost = (e) => { e.preventDefault(); warn(name + ': context lost'); kill(el); };
+    el.canvas.addEventListener('webglcontextlost', el._lost, false);
     parts.push(el); vis.set(el, true);
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => { es.forEach(en => vis.set(el, en.isIntersecting)); }, { rootMargin: '80px' });
       io.observe(part); el._io = io;
     }
-    if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => el.resize()); ro.observe(part); el._ro = ro; }
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => { if (!el._killed) el.resize(); }); ro.observe(part); el._ro = ro; }
     el.resize();
   }
 
@@ -745,12 +761,13 @@ export function start({ hero, ocean } = {}) {
     try {
       H = createHero(hero, Q);
       guard('hero', hero, H);
-      H.load().then(() => { state.hero = 'gl'; }).catch(e => { warn('hero', e && e.message); state.hero = 'off'; const i = parts.indexOf(H); if (i >= 0) parts.splice(i, 1); try { H.destroy(); } catch (er) { /* */ } H = null; });
-    } catch (e) { warn('hero', e && e.message); try { H && H.destroy(); } catch (er) { /* */ } H = null; }
+      const h = H;
+      h.load().then(() => { if (!h._killed) state.hero = 'gl'; }).catch(e => { warn('hero', e && e.message); kill(h); });
+    } catch (e) { warn('hero', e && e.message); if (H) kill(H); H = null; state.hero = 'off'; }
   }
   if (ocean) {
     try { O = createOcean(ocean, Q); guard('ocean', ocean, O); state.ocean = 'gl'; }
-    catch (e) { warn('ocean', e && e.message); try { O && O.destroy(); } catch (er) { /* */ } O = null; state.ocean = 'off'; }
+    catch (e) { warn('ocean', e && e.message); if (O) kill(O); O = null; state.ocean = 'off'; }
   }
 
   // курсор / палец → след на воде (пассивно, прокрутку не блокируем)
@@ -769,9 +786,9 @@ export function start({ hero, ocean } = {}) {
   }
   setQ(2);
 
-  let raf = 0, alive = true, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fpsAcc = 0, fpsN = 0, cool = 0;
+  let raf = 0, alive = true, paused = false, pausedAt = 0, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fpsAcc = 0, fpsN = 0, cool = 0;
   function frame(now) {
-    if (!alive) return;
+    if (!alive || paused) return;
     raf = requestAnimationFrame(frame);
     if (document.hidden) { last = 0; return; }
     const rdt = last ? (now - last) / 1000 : 0; last = now; // реальное время кадра — для замеров
@@ -803,13 +820,21 @@ export function start({ hero, ocean } = {}) {
 
   return {
     setQuality(n) { manual = true; setQ(n); },
+    // пауза под модальным окном: цикл rAF полностью останавливается, время сцены не «прыгает»
+    setPaused(v) {
+      v = !!v; if (!alive || v === paused) return;
+      paused = v;
+      if (v) { cancelAnimationFrame(raf); raf = 0; pausedAt = performance.now(); }
+      else { t0 += performance.now() - pausedAt; last = 0; acc = 0; frames = 0; cool = 10; raf = requestAnimationFrame(frame); }
+      state.paused = paused;
+    },
     destroy() {
       alive = false; cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onMove); window.removeEventListener('touchstart', onTouch); window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchend', onEnd); window.removeEventListener('pointerleave', onEnd);
       document.removeEventListener('visibilitychange', onVis);
-      parts.forEach(p => { try { p._io && p._io.disconnect(); p._ro && p._ro.disconnect(); p.destroy(); } catch (e) { /* */ } });
-      parts.length = 0; state.hero = 'off'; state.ocean = 'off';
+      parts.slice().forEach(kill);
+      parts.length = 0; H = null; O = null; state.hero = 'off'; state.ocean = 'off';
     },
   };
 }
