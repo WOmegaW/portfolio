@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: jira-integration
 description: Retrieves Jira tickets, analyzes requirements, updates ticket status, adds comments, or transitions issues via MCP or direct REST API patterns.
 metadata:

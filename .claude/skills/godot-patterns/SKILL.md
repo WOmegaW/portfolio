@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: godot-patterns
 description: Idiomatic Godot 4 GDScript patterns - static typing, scene and node design, signals, resources, autoloads, input, and lifecycle safety. Use when writing or reviewing GDScript, designing scenes, or deciding where game state should live.
 origin: ECC

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: config-health
 description: Runtime configuration integrity monitoring for Claude Code. Detects config drift, rule staleness, and hook wiring gaps at startup, with an optional per-tool mode. Complements delivery-gate with startup soft monitoring.
 metadata:

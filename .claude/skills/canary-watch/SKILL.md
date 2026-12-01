@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: canary-watch
 description: Monitors and verifies deployed URLs after releases by checking HTTP endpoints, SSE streams, static assets, console errors, and performance regressions after deploys, merges, or dependency upgrades. Smoke, canary, and post-deploy verification.
 metadata:

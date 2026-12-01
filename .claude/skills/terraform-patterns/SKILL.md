@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: terraform-patterns
 description: Terraform and OpenTofu infrastructure-as-code patterns for project layout, remote state, modules, variables, secrets, safe plan/apply workflows, and CI. Use when writing or reviewing .tf files, structuring modules or environments, configuring backends and state locking, or debugging plan drift, state, and provider errors.
 metadata:

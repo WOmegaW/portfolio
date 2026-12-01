@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Safely identify and remove dead code with verification after each change.
 ---
 

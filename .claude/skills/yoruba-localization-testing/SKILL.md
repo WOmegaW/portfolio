@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: yoruba-localization-testing
 description: Test Yoruba (yo) and English bilingual interfaces for tone marks, underdots, Unicode normalization, translation fallback, and accessibility.
 origin: ECC
