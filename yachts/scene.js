@@ -10,7 +10,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t 
 const warn = (...a) => { try { console.warn('[salitre]', ...a); } catch (e) { /* */ } };
 
 const IMG_A = 0.8; // соотношение сторон фото героя (800×1000)
-const MAX_PTS = 32;
+const MAX_PTS = 64;
 
 function hasWebGL2() {
   try { const c = document.createElement('canvas'); const g = c.getContext('webgl2'); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return true; }
@@ -41,15 +41,31 @@ float vnoise(vec2 p){
 // =====================================================================
 // 1. Живая вода на фото
 // =====================================================================
+// Гладкий симплекс-шум (без сетки и «квадратов»: ядро (0.5 − r²)⁴, нет осевых решёток)
+const SIMPLEX = /* glsl */`
+vec2 sHash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return -1.0 + 2.0 * fract((p3.xx + p3.yz) * p3.zy); }
+float snoise(vec2 p){
+  const float K1 = 0.366025404, K2 = 0.211324865;
+  vec2 i = floor(p + (p.x + p.y) * K1);
+  vec2 a = p - i + (i.x + i.y) * K2;
+  float m = step(a.y, a.x); vec2 o = vec2(m, 1.0 - m);
+  vec2 b = a - o + K2; vec2 c = a - 1.0 + 2.0 * K2;
+  vec3 h = max(0.5 - vec3(dot(a, a), dot(b, b), dot(c, c)), 0.0);
+  vec3 n = h * h * h * h * vec3(dot(a, sHash(i)), dot(b, sHash(i + o)), dot(c, sHash(i + 1.0)));
+  return dot(n, vec3(70.0));
+}
+float hash12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+`;
+
 const HERO_FRAG = /* glsl */`
 precision highp float;
 in vec2 vUv; out vec4 fragColor;
 uniform sampler2D uImg, uRip;
-uniform vec2 uRes, uRipTx;
-uniform float uImgA, uTime, uZoom, uOct, uRipOn, uPx;
+uniform vec2 uRes, uRipSz;
+uniform float uImgA, uTime, uZoom, uOct, uRipOn, uPx, uRipK, uEnc;
 uniform vec4 uBob;   // яхта: угол, масштаб, dx, dy
 uniform vec3 uBob2;  // тендер: угол, dx, dy
-${NOISE}
+${SIMPLEX}
 
 vec2 coverUV(vec2 s){
   float A = uRes.x / uRes.y; vec2 u = s - 0.5;
@@ -57,24 +73,34 @@ vec2 coverUV(vec2 s){
   return u / uZoom + 0.5;
 }
 
-// хаотичная «морская» октава (острые гребни, как у настоящей ряби)
-float octave(vec2 uv, float ch){
-  uv += vnoise(uv);
-  vec2 wv = 1.0 - abs(sin(uv)); vec2 swv = abs(cos(uv));
-  wv = mix(wv, swv, wv);
-  return pow(1.0 - pow(wv.x * wv.y, 0.65), ch);
-}
-const mat2 OCT = mat2(1.6, 1.2, -1.2, 1.6);
-vec2 sea(vec2 P){ // x — полная высота, y — только крупные октавы (для блёсток покрупнее)
-  vec2 uv = P * 175.0; uv.x *= 0.8;
-  float t = uTime * 0.55, f = 1.0, a = 1.0, ch = 4.0, h = 0.0, hl = 0.0;
-  for (int i = 0; i < 5; i++){
-    if (float(i) >= uOct) break;
-    h += (octave((uv + t) * f, ch) + octave((uv - t) * f, ch)) * a;
-    if (i == 1) hl = h;
-    uv = OCT * uv; f *= 1.9; a *= 0.24; ch = mix(ch, 1.0, 0.2);
+// --- море: направленные волны с «иррациональными» длинами + дрейфующий fbm + порывы ветра ---
+// 6 волн: направления вокруг ветра, длины в «иррациональном» отношении ~1.37, фазовая скорость ∝ √λ;
+// у каждой — свои дрейфующие группы (амплитуда меняется в пространстве), поэтому рисунок не повторяется
+const int NWV = 6;
+vec2 seaSlope(vec2 P){
+  vec2 g = vec2(0.0);
+  float lam = 0.029, ang = 3.75;
+  for (int i = 0; i < NWV; i++){
+    vec2 d = vec2(cos(ang), sin(ang));
+    float k = 6.2831853 / lam;
+    float w = sqrt(k) * 0.72;
+    float fi = float(i);
+    float grp = smoothstep(-0.35, 0.8, snoise(P * (3.1 + fi * 0.73) + vec2(fi * 7.31, fi * 3.17) + d * uTime * 0.018));
+    float ph = k * dot(d, P) - w * uTime + fi * 1.913;
+    g += d * (0.09 * grp * cos(ph));
+    lam /= 1.3713; ang += (i % 2 == 0 ? 0.83 : -1.27) + 0.21 * fi;
   }
-  return vec2(h, hl);
+  return g;
+}
+// основная рябь: доменно-искажённый симплекс-fbm, октавы дрейфуют в разные стороны с разной скоростью
+float detail(vec2 q){
+  float t = uTime;
+  vec2 w = vec2(snoise(q * 38.0 + vec2(t * 0.05, 0.0)), snoise(q * 38.0 + vec2(3.7, -t * 0.04))) * 0.004;
+  q += w;
+  float n = snoise(mat2(0.94, 0.34, -0.34, 0.94) * q * 92.0 + vec2(t * 0.30, t * 0.11)) * 0.55;
+  n += (1.0 - abs(snoise(mat2(0.80, 0.60, -0.60, 0.80) * q * 203.0 + vec2(-t * 0.27, t * 0.43)))) * 0.30; // острые гребни
+  if (uOct > 2.5) n += snoise(mat2(0.28, -0.96, 0.96, 0.28) * q * 447.0 + vec2(t * 0.61, -t * 0.23)) * 0.15;
+  return n;
 }
 
 // силуэты яхты и тендера в координатах фото (единица = высота фото)
@@ -87,13 +113,26 @@ float tenderD(vec2 p){ vec2 q = (p - vec2(0.3802, 0.6950)) / vec2(0.0098, 0.0178
 float ropeD(vec2 p){ vec2 a = vec2(0.3812, 0.642), b = vec2(0.3805, 0.679); vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h) - 0.0012; }
 mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 
+// бикубическая (B-сплайн) выборка буфера следа: 4 билинейных чтения, без ступенек текселей
+vec4 cubicRip(vec2 uv){
+  vec2 st = uv * uRipSz - 0.5; vec2 i = floor(st); vec2 f = st - i;
+  vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
+  vec2 w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0;
+  vec2 w2 = (1.0 + 3.0 * f + 3.0 * f * f - 3.0 * f * f * f) / 6.0;
+  vec2 w3 = f * f * f / 6.0;
+  vec2 s0 = w0 + w1, s1 = w2 + w3;
+  vec2 c0 = (i - 0.5 + w1 / s0) / uRipSz, c1 = (i + 1.5 + w3 / s1) / uRipSz;
+  return mix(mix(texture(uRip, vec2(c0.x, c0.y)), texture(uRip, vec2(c1.x, c0.y)), s1.x / (s0.x + s1.x)),
+             mix(texture(uRip, vec2(c0.x, c1.y)), texture(uRip, vec2(c1.x, c1.y)), s1.x / (s0.x + s1.x)), s1.y / (s0.y + s1.y));
+}
+
 void main(){
   vec2 s = vec2(vUv.x, 1.0 - vUv.y);
   vec2 iu = coverUV(s);
   vec2 K = vec2(uImgA, 1.0);
   vec2 P = iu * K;
 
-  // покачивание яхты и тендера (координаты выборки внутри их силуэтов)
+  // покачивание яхты и тендера
   vec2 Cy = vec2(0.4015, 0.517);
   vec2 Py = Cy + rot(-uBob.x) * (P - Cy - uBob.zw) / uBob.y;
   vec2 Ct = vec2(0.3802, 0.69);
@@ -103,117 +142,178 @@ void main(){
   float mY = 1.0 - smoothstep(-0.0015, 0.0035, dH);
   float mT = 1.0 - smoothstep(-0.0012, 0.0025, dT);
   float mask = max(mY, mT);
-  float near = smoothstep(0.0, 0.014, min(dH, dT));  // у корпуса вода не тянет пиксели яхты
+  float water = 1.0 - mask;
+  float near = smoothstep(0.0, 0.014, min(dH, dT));
 
-  // поле высот воды → нормаль
-  float e = 0.0011;
-  vec2 s0 = sea(P), sx = sea(P + vec2(e, 0.0)), sy = sea(P + vec2(0.0, e));
-  float h0 = s0.x;
-  vec2 slope = vec2(sx.x - s0.x, sy.x - s0.x) / e * 0.0024;
-  vec2 slopeL = vec2(sx.y - s0.y, sy.y - s0.y) / e * 0.0024;
+  // крупное поле ветра: дрейфующие порывы и «кошачьи лапы» (рябь пятнами)
+  float t = uTime;
+  vec2 warp = vec2(snoise(P * 4.3 + vec2(t * 0.021, -t * 0.013)), snoise(P * 4.3 + vec2(5.2, 1.3) - vec2(t * 0.017, t * 0.024))) * 0.018;
+  vec2 q = P + warp;
+  float gust = 0.6 + 0.7 * smoothstep(-0.55, 0.65, snoise(P * 2.6 + vec2(t * 0.016, -t * 0.009)) * 0.7 + snoise(P * 5.9 - vec2(t * 0.027, t * 0.011)) * 0.3);
+  float paw = smoothstep(0.15, 0.75, snoise(P * 7.7 + vec2(-t * 0.035, t * 0.022)) * 0.65 + snoise(P * 16.0 + vec2(t * 0.05, t * 0.031)) * 0.35);
 
-  // рябь от курсора/пальца
-  float foam = 0.0; vec2 rg = vec2(0.0);
+  vec2 slope = seaSlope(q) * (0.55 + 0.45 * gust);
+  float e = 0.0004;
+  float d0 = detail(q), dx = detail(q + vec2(e, 0.0)), dy = detail(q + vec2(0.0, e));
+  vec2 slopeD = vec2(dx - d0, dy - d0) / e * 0.0011 * (0.5 + 0.9 * paw) * (0.65 + 0.35 * gust);
+  slope += slopeD;
+
+  // след от курсора/пальца (буфер хранит готовые наклоны и пену)
+  float foam = 0.0, foamW = 0.0; vec2 rg = vec2(0.0);
   if (uRipOn > 0.5){
-    vec2 sr = vec2(s.x, 1.0 - s.y); // буфер ряби хранится в GL-ориентации (y вверх)
-    float rl = texture(uRip, sr - vec2(uRipTx.x, 0.0)).r, rr = texture(uRip, sr + vec2(uRipTx.x, 0.0)).r;
-    float ru = texture(uRip, sr + vec2(0.0, uRipTx.y)).r, rd = texture(uRip, sr - vec2(0.0, uRipTx.y)).r;
-    rg = vec2(rr - rl, rd - ru) * 2.6;
-    slope += rg; slopeL += rg * 0.45;
-    foam = texture(uRip, sr).g;
+    vec4 r = cubicRip(vec2(s.x, 1.0 - s.y)); // буфер в GL-ориентации (y вверх)
+    rg = (uEnc > 0.5 ? (r.xy - 0.5) * 2.0 : r.xy) * uRipK; foam = r.z; foamW = r.w;
+    slope += rg;
   }
 
-  // преломление: сдвиг фото на несколько пикселей только по воде
-  vec2 disp = slope * 0.0105 * near;
+  // преломление: очень мягкий сдвиг фото и лёгкое размытие воды (прячет блоки сжатия)
+  vec2 disp = slope * 0.0062 * near;
   vec2 Pw = P + disp;
   vec2 Ps = mT > mY ? Pt : Py;
   vec2 Pf = mix(Pw, Ps, mask);
-  vec3 col = texture(uImg, Pf / K).rgb;
+  vec2 tuv = Pf / K;
+  vec3 col = texture(uImg, tuv).rgb;
+  vec2 tx = 0.75 / vec2(textureSize(uImg, 0));
+  vec3 blur = (texture(uImg, tuv + vec2(tx.x, tx.y * 0.35)).rgb + texture(uImg, tuv - vec2(tx.x, tx.y * 0.35)).rgb
+             + texture(uImg, tuv + vec2(-tx.x * 0.35, tx.y)).rgb + texture(uImg, tuv + vec2(tx.x * 0.35, -tx.y)).rgb) * 0.25;
+  col = mix(col, blur, 0.55 * water * near);
 
-  float water = 1.0 - mask;
-  // крупная медленная зыбь — едва заметная игра света (каустика)
-  float sw = vnoise(P * 7.0 + vec2(uTime * 0.035, -uTime * 0.02)) * 0.6 + vnoise(P * 15.0 - vec2(uTime * 0.05, uTime * 0.03)) * 0.4;
-  float hl = (h0 - 0.9) * 0.06;
-  col *= mix(1.0, 0.95 + 0.1 * sw + hl, water);
-  // медленный дрейф оттенка
-  float drift = sin(uTime * 0.045) * 0.5 + 0.5;
-  col = mix(col, col * vec3(0.96, 1.01, 1.04), drift * 0.55 * water);
+  // светотень волн: склоны к солнцу светлее; порывы чуть темнее и фактурнее
+  vec2 sunDir = normalize(vec2(0.55, -0.83));
+  col *= 1.0 + clamp(dot(slope - rg, sunDir) * 0.16, -0.07, 0.08) * water;
+  // след: склоны к свету отражают небо (добавка светлого), от света — темнее
+  float wl = dot(rg, sunDir);
+  col += vec3(0.16, 0.26, 0.28) * clamp(wl * 0.55, 0.0, 0.35) * water;
+  col *= 1.0 - clamp(-wl * 0.5, 0.0, 0.3) * water;
+  col *= 1.0 - 0.035 * paw * water;
+  float cau = snoise(q * 11.0 + vec2(t * 0.04, -t * 0.025)) * 0.5 + snoise(q * 23.0 - vec2(t * 0.03, t * 0.05)) * 0.5;
+  col *= 1.0 + cau * 0.025 * water;
+  float drift = sin(t * 0.045) * 0.5 + 0.5;
+  col = mix(col, col * vec3(0.965, 1.008, 1.035), drift * 0.5 * water);
 
-  // рябь от курсора видна как светотень (склоны к солнцу светлее) + отблеск неба
-  float rs = dot(rg, normalize(vec2(0.55, -0.83)));
-  col *= 1.0 + clamp(rs * 0.2, -0.16, 0.2) * water;
-  col += vec3(0.55, 0.72, 0.78) * min(length(rg), 1.0) * 0.03 * water;
-
-  // солнечные блёстки: отражение солнца, «горячая точка» справа сверху (как на фото)
-  vec3 N = normalize(vec3(-slopeL * 1.15, 1.0));
+  // солнечные блёстки — горячая зона справа сверху (как на фото)
+  vec3 N = normalize(vec3(-slope * 1.1, 1.0));
   vec3 V = normalize(vec3(vec2(0.40, 0.50) - P, 1.05));
   vec3 L = normalize(vec3(vec2(0.70, 0.20) - vec2(0.40, 0.50), 1.05));
-  vec3 Hv = normalize(L + V);
-  float nh = max(dot(N, Hv), 0.0);
-  float tw = 0.6 + 0.8 * vnoise(P * 700.0 + uTime * 2.3);
+  float nh = max(dot(N, normalize(L + V)), 0.0);
   vec2 dh = P - vec2(0.74, 0.16);
   float hot = 0.04 + 0.96 * exp(-dot(dh, dh) / 0.07);
   float lum = dot(texture(uImg, iu).rgb, vec3(0.3, 0.55, 0.15));
   float gate = water * near * smoothstep(0.1, 0.3, lum);
-  float spec = (pow(nh, 900.0) * 0.22 * tw + pow(nh, 120.0) * 0.04) * hot * gate;
-  // искры: короткие вспышки на гребнях (экранная сетка ~10 px), гуще в солнечной зоне
+  float spec = pow(nh, 160.0) * 0.05 * hot * gate;
+  // искры: короткие вспышки на гребнях, гуще в солнечной зоне и в порывах
   float cpx = 10.0 * uPx;
   vec2 gc = gl_FragCoord.xy / cpx; vec2 ci = floor(gc); vec2 cf = fract(gc);
   float r1 = hash12(ci), r2 = hash12(ci + 17.31), r3 = hash12(ci + 41.77);
-  vec2 cp = 0.28 + 0.44 * vec2(r1, r2);
-  vec2 dd = (cf - cp) * cpx / uPx;
+  vec2 dd = (cf - (0.28 + 0.44 * vec2(r1, r2))) * cpx / uPx;
   float d2 = dot(dd, dd);
-  float pulse = pow(max(sin(uTime * (1.1 + 2.4 * r3) + r1 * 61.0), 0.0), 18.0);
-  float crest = smoothstep(0.35, 0.95, nh * 0.5 + (h0 - 0.8) * 0.6);
-  float dens = step(1.0 - (0.08 + 0.55 * hot), r2 * 0.5 + r3 * 0.5);
-  float patchy = smoothstep(0.3, 0.75, vnoise(P * 22.0 + vec2(uTime * 0.12, -uTime * 0.07)));
-  float spark = (exp(-d2 / 0.9) + 0.22 * exp(-d2 / 7.0)) * pulse * crest * dens * (0.5 + r1) * hot * (0.25 + 0.75 * patchy);
-  spec += spark * 1.6 * gate;
-  col += vec3(1.0, 0.95, 0.85) * spec;
+  float pulse = pow(max(sin(t * (1.1 + 2.4 * r3) + r1 * 61.0), 0.0), 18.0);
+  float crest = smoothstep(0.5, 0.97, nh);
+  float dens = step(1.0 - (0.08 + 0.5 * hot), r2 * 0.5 + r3 * 0.5);
+  float patchy = smoothstep(0.0, 0.7, snoise(P * 21.0 + vec2(t * 0.12, -t * 0.07)) * 0.5 + 0.5 * gust - 0.2);
+  spec += (exp(-d2 / 0.9) + 0.2 * exp(-d2 / 7.0)) * pulse * crest * dens * (0.5 + r1) * hot * patchy * 1.5 * gate;
+  col += vec3(1.0, 0.95, 0.86) * spec;
 
-  // мягкая пена у борта: лёгкое «плескание», сильнее у носа
-  float band = (1.0 - smoothstep(0.0, 0.0075, dH)) * step(0.0, dH);
-  float fn = vnoise(P * 380.0 + vec2(uTime * 0.5, -uTime * 0.9)) * vnoise(P * 160.0 - vec2(0.0, uTime * 0.35));
-  float bow = 0.55 + 0.45 * (1.0 - smoothstep(0.40, 0.47, Py.y));
-  float lap = 0.6 + 0.4 * sin(uTime * 1.3 + Py.y * 60.0);
-  float fa = band * smoothstep(0.12, 0.5, fn) * bow * lap * 0.5;
-  // пена следа от курсора
-  float wf = smoothstep(0.08, 0.9, foam) * (0.45 + 0.55 * vnoise(P * 420.0 + uTime * 1.5));
-  fa = max(fa, wf * 0.55 * water);
-  col = mix(col, vec3(0.80, 0.90, 0.92), clamp(fa, 0.0, 0.8));
+  // пена у борта: тонкая, рваная, у носа гуще (без ореола)
+  float fn = snoise(Py * vec2(420.0, 190.0) + vec2(t * 0.35, -t * 0.8)) * 0.6 + snoise(Py * 900.0 - vec2(t * 0.6, t * 0.2)) * 0.4;
+  float thin = (1.0 - smoothstep(0.0, 0.0026, dH)) * smoothstep(-0.0004, 0.0004, dH);
+  float bowk = 1.0 - smoothstep(0.395, 0.46, Py.y);
+  float lap = 0.55 + 0.45 * sin(t * 1.3 + Py.y * 70.0 + fn);
+  float hullFoam = thin * smoothstep(0.05, 0.55, fn + 0.25 * bowk) * (0.35 + 0.65 * bowk) * lap;
+  float wash = (1.0 - smoothstep(0.003, 0.009, dH)) * step(0.003, dH) * smoothstep(0.45, 0.85, fn) * bowk * 0.6;
+  // пена следа: рваная текстура поверх мягкого поля из буфера
+  float fb = snoise(P * 640.0 + vec2(t * 0.2, -t * 0.15)) * 0.55 + snoise(P * 1500.0 - vec2(t * 0.3, t * 0.1)) * 0.45;
+  float wakeFoam = smoothstep(0.1, 0.65, foam * (0.75 + 0.6 * fb)) * water;
+  col = mix(col, col + vec3(0.03, 0.06, 0.065), clamp(foamW, 0.0, 1.0) * water); // взбитая вода чуть светлее
+  float fa = clamp(max(hullFoam * 0.95 + wash * 0.45, wakeFoam * 0.7), 0.0, 0.8);
+  col = mix(col, vec3(0.82, 0.90, 0.91), fa);
 
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
-// поле ряби (низкое разрешение): кольца от точек следа, R = высота, G = пена
+// Буфер следа: волны Кельвина за траекторией курсора. RG — наклоны, B — пена, A — «взбитая» вода.
 const RIP_FRAG = /* glsl */`
 precision highp float;
 in vec2 vUv; out vec4 fragColor;
-uniform vec2 uRes; uniform float uImgA, uZoom; uniform int uN;
-uniform vec4 uPts[${MAX_PTS}];
+uniform vec2 uRes; uniform float uImgA, uZoom, uTime, uEnc; uniform int uN;
+uniform vec4 uPts[${MAX_PTS}];   // xy, возраст, скорость (свежие — первыми)
+uniform float uArc[${MAX_PTS}];  // длина пути от «носа»
+uniform vec4 uRest;              // мягкая рябь, когда курсор замер: xy, возраст, сила
+${SIMPLEX}
 vec2 coverUV(vec2 s){
   float A = uRes.x / uRes.y; vec2 u = s - 0.5;
   if (A > uImgA) u.y *= uImgA / A; else u.x *= A / uImgA;
   return u / uZoom + 0.5;
 }
+// картина Кельвина в локальных координатах: x — путь назад от носа, y — поперёк, a — возраст, u — скорость
+float kelvin(float x, float y, float a, float u, float amp){
+  if (x <= 0.0) return 0.0;
+  float ay = abs(y);
+  float W = min(0.3536 * x, 0.0025 + 0.36 * a * max(u, 0.12)); // клин 19.5°, но не шире, чем успели разойтись волны
+  float A = amp * exp(-a / 1.8) / sqrt(1.0 + 12.0 * x);    // затухание и расплывание
+  // расходящиеся волны: короткие косые гребни у линии каспа
+  float lamD = 0.0055 + 0.0035 * a;
+  float kd = 6.2831853 / lamD;
+  float pd = kd * (0.578 * x + 0.816 * ay) - 7.0 * a;
+  float edge = (ay - 0.9 * W) / (0.3 * W + 0.0015);
+  float eD = exp(-edge * edge) + 0.3 * smoothstep(W, 0.25 * W, ay);
+  eD *= 0.65 + 0.35 * snoise(vec2(x * 160.0, ay * 60.0));   // короткогребнистость
+  // поперечные волны внутри клина — длина растёт со скоростью
+  float lamT = clamp(0.012 * u, 0.006, 0.022);
+  float pt = 6.2831853 / lamT * (x + 1.2 * ay * ay / (x + 0.004)) - 5.0 * a;
+  float eT = smoothstep(W, 0.35 * W, ay) * smoothstep(0.0, 0.012, x) * 0.4;
+  return A * (eD * sin(pd) * 0.0019 + eT * sin(pt) * 0.0014);
+}
 void main(){
   vec2 s = vec2(vUv.x, 1.0 - vUv.y);
   vec2 P = coverUV(s) * vec2(uImgA, 1.0);
-  float h = 0.0, foam = 0.0;
-  for (int i = 0; i < ${MAX_PTS}; i++){
-    if (i >= uN) break;
-    vec4 pt = uPts[i];
-    float age = pt.z, amp = pt.w;
-    float d = length(P - pt.xy);
-    float r = 0.003 + 0.115 * age;
-    float x = d - r;
-    float w = 0.0045 + 0.006 * age;
-    float env = exp(-x * x / (w * w)) * exp(-age * 1.25) * amp / (1.0 + 6.0 * r);
-    h += env * sin(x * 480.0);
-    float fw = 0.003 + 0.008 * age;
-    foam += amp * exp(-d * d / (fw * fw)) * exp(-age * 2.4);
+  // ближайший отрезок пути
+  float best = 1e9, X = -1.0, Y = 0.0, AG = 0.0, UU = 0.0; vec2 T = vec2(1.0, 0.0);
+  for (int i = 0; i < ${MAX_PTS} - 1; i++){
+    if (i >= uN - 1) break;
+    vec2 a = uPts[i].xy, b = uPts[i + 1].xy; vec2 ab = b - a; float L2 = dot(ab, ab);
+    if (L2 < 1e-10) continue;
+    float h = clamp(dot(P - a, ab) / L2, 0.0, 1.0);
+    vec2 c = a + ab * h; float d = length(P - c);
+    if (d < best){
+      best = d; vec2 tt = ab / sqrt(L2); T = tt;
+      float x = mix(uArc[i], uArc[i + 1], h);
+      if (i == 0 && h == 0.0) x = dot(P - a, tt);            // впереди «носа» — отрицательно
+      X = x; Y = dot(P - c, vec2(-tt.y, tt.x));
+      AG = mix(uPts[i].z, uPts[i + 1].z, h); UU = mix(uPts[i].w, uPts[i + 1].w, h);
+    }
   }
-  fragColor = vec4(clamp(h * 0.9 + 0.5, 0.0, 1.0), clamp(foam, 0.0, 1.0), 0.0, 1.0);
+  vec2 g = vec2(0.0); float foam = 0.0, whip = 0.0;
+  if (uN > 1 && best < 0.2){
+    float amp = smoothstep(0.02, 0.3, UU) * (0.7 + 0.3 * smoothstep(0.3, 1.2, UU));
+    float e = 0.0006; vec2 Nn = vec2(-T.y, T.x);
+    float h0 = kelvin(X, Y, AG, UU, amp);
+    float hx = kelvin(X + e * T.x, Y + e * Nn.x, AG, UU, amp);
+    float hy = kelvin(X + e * T.y, Y + e * Nn.y, AG, UU, amp);
+    g = vec2(hx - h0, hy - h0) / e;
+    // турбулентная пена по оси следа: расплывается, рвётся и тает за 3–5 с
+    float wf = 0.0016 + 0.0035 * min(AG, 4.0) + 0.012 * min(max(X, 0.0), 0.25);
+    float core = exp(-(Y * Y) / (wf * wf)) * smoothstep(-0.003, 0.002, X);
+    // рваная пена: вытянутые вдоль следа клочья + мелкая рябь, с возрастом рвётся сильнее
+    float brk = snoise(vec2(X * 55.0, Y * 240.0) + vec2(0.0, AG * 0.4)) * 0.6 + snoise(P * 210.0 + vec2(uTime * 0.04, 0.0)) * 0.4;
+    foam = 1.4 * core * amp * exp(-AG / 1.6) * (0.55 + 0.45 * exp(-X * 18.0)) * smoothstep(-0.25, 0.6, brk + 0.35 - AG * 0.18);
+    float W = min(0.3536 * max(X, 0.0), 0.0025 + 0.36 * AG * max(UU, 0.12));
+    float cusp = exp(-pow((abs(Y) - 0.9 * W) / (0.25 * W + 0.0012), 2.0)) * step(0.0, X);
+    foam += cusp * amp * exp(-AG / 0.7) * 0.35 * smoothstep(0.4, 0.8, brk);
+    whip = core * amp * exp(-AG / 2.5) * 0.6;
+  }
+  // курсор замер — одна мягкая расходящаяся рябь
+  if (uRest.w > 0.0){
+    vec2 dv = P - uRest.xy; float r = length(dv) + 1e-5; float a = uRest.z;
+    float r0 = 0.002 + 0.045 * a; float w = 0.003 + 0.005 * a; float x = r - r0;
+    float k = 6.2831853 / (0.0055 + 0.002 * a);
+    float env = exp(-x * x / (w * w)) * exp(-a * 1.3) * uRest.w / (1.0 + 30.0 * r0) * 0.0007;
+    float dh = env * (k * cos(x * k) - 2.0 * x / (w * w) * sin(x * k));
+    g += dv / r * dh;
+  }
+  vec4 o = vec4(g, clamp(foam, 0.0, 1.0), clamp(whip, 0.0, 1.0));
+  if (uEnc > 0.5) o.xy = clamp(o.xy * 0.5 + 0.5, 0.0, 1.0); // 8-битный запасной формат
+  fragColor = o;
 }`;
 
 function createHero(host, Q) {
@@ -232,13 +332,16 @@ function createHero(host, Q) {
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = true;
 
-  const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false, type: THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  // буфер следа: half-float с линейной фильтрацией, если можно рендерить в float; иначе 8 бит с кодированием
+  const gl = renderer.getContext();
+  const half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false, type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
   rt.texture.generateMipmaps = false;
 
   const U = {
     uImg: { value: tex }, uRip: { value: rt.texture },
-    uRes: { value: new THREE.Vector2(1, 1) }, uRipTx: { value: new THREE.Vector2(1 / 256, 1 / 256) },
-    uImgA: { value: IMG_A }, uTime: { value: 0 }, uZoom: { value: 1 }, uOct: { value: 4 }, uRipOn: { value: 0 }, uPx: { value: 1 },
+    uRes: { value: new THREE.Vector2(1, 1) }, uRipSz: { value: new THREE.Vector2(256, 256) },
+    uImgA: { value: IMG_A }, uTime: { value: 0 }, uZoom: { value: 1 }, uOct: { value: 3 }, uRipOn: { value: 0 }, uPx: { value: 1 }, uRipK: { value: 0.8 }, uEnc: { value: half ? 0 : 1 },
     uBob: { value: new THREE.Vector4(0, 1, 0, 0) }, uBob2: { value: new THREE.Vector3() },
   };
   const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: HERO_FRAG, uniforms: U, depthTest: false, depthWrite: false });
@@ -246,14 +349,15 @@ function createHero(host, Q) {
   const scene = new THREE.Scene(); scene.add(mesh);
 
   const ptsArr = Array.from({ length: MAX_PTS }, () => new THREE.Vector4());
-  const RU = { uRes: U.uRes, uImgA: U.uImgA, uZoom: U.uZoom, uN: { value: 0 }, uPts: { value: ptsArr } };
+  const arcArr = new Array(MAX_PTS).fill(0);
+  const RU = { uRes: U.uRes, uImgA: U.uImgA, uZoom: U.uZoom, uTime: U.uTime, uEnc: { value: half ? 0 : 1 }, uN: { value: 0 }, uPts: { value: ptsArr }, uArc: { value: arcArr }, uRest: { value: new THREE.Vector4() } };
   const rmat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: RIP_FRAG, uniforms: RU, depthTest: false, depthWrite: false });
   const rmesh = new THREE.Mesh(quad, rmat); rmesh.frustumCulled = false;
   const rscene = new THREE.Scene(); rscene.add(rmesh);
 
   let W = 1, H = 1, dpr = 1, ready = false, shown = false, ripClear = false;
-  const pts = []; // {x, y, t0, amp}
-  let lastP = null;
+  const pts = []; // {x, y, t0, u} — старые в начале
+  let lastP = null, rest = null, lastMove = 0, restDone = true;
 
   function resize() {
     if (dead) return;
@@ -262,9 +366,11 @@ function createHero(host, Q) {
     dpr = Q.dpr();
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     U.uRes.value.set(W * dpr, H * dpr); U.uPx.value = dpr;
-    const k = 256 / Math.max(W, H);
+    // буфер следа ~ половина экрана в CSS-пикселях: до 768 на компьютере, до 384 на телефоне
+    const maxDim = Math.min(Q.mobile ? 384 : 768, Math.round(Math.max(W, H) / 2));
+    const k = maxDim / Math.max(W, H);
     const rw = Math.max(16, Math.round(W * k)), rh = Math.max(16, Math.round(H * k));
-    rt.setSize(rw, rh); U.uRipTx.value.set(1.5 / rw, 1.5 / rh);
+    rt.setSize(rw, rh); U.uRipSz.value.set(rw, rh);
     ripClear = false;
   }
 
@@ -279,18 +385,17 @@ function createHero(host, Q) {
     return { x: (ux / z + 0.5) * IMG_A, y: uy / z + 0.5 };
   }
 
-  function pointer(cx, cy) {
-    const p = toP(cx, cy); const now = performance.now() / 1000;
+  function pointer(cx, cy, tap) {
+    const p = toP(cx, cy); const now = performance.now() / 1000; const t = U.uTime.value;
     if (!p) { lastP = null; return; }
-    if (!lastP) { lastP = { ...p, t: now }; return; }
+    if (tap) { rest = { x: p.x, y: p.y, t0: t, a: 0.7 }; }
+    if (!lastP || now - lastP.t > 0.6) { lastP = { ...p, t: now, u: 0 }; return; }
     const dt = now - lastP.t; const d = Math.hypot(p.x - lastP.x, p.y - lastP.y);
-    if (d < 0.007 && dt < 0.12) return;
-    if (dt > 1.0) { lastP = { ...p, t: now }; return; }
-    const sp = d / Math.max(dt, 1e-3);
-    const amp = clamp(sp * 2.2, 0.55, 1.0);
-    pts.push({ x: p.x, y: p.y, t0: U.uTime.value, amp });
+    if (d < 0.006) return;
+    const u = lerp(lastP.u, d / Math.max(dt, 1e-3), 0.5); // сглаженная скорость, долей высоты фото в секунду
+    pts.push({ x: p.x, y: p.y, t0: t, u });
     if (pts.length > MAX_PTS) pts.shift();
-    lastP = { ...p, t: now };
+    lastP = { ...p, t: now, u }; lastMove = now; restDone = false;
   }
 
   async function load() {
@@ -312,15 +417,27 @@ function createHero(host, Q) {
     U.uBob.value.set(0.0045 * Math.sin(t * 0.52) + 0.0018 * Math.sin(t * 1.13 + 1.0), 1 + 0.0022 * Math.sin(t * 0.7 + 0.4), 0.00035 * Math.sin(t * 0.31), 0.00045 * Math.sin(t * 0.43 + 2.0));
     U.uBob2.value.set(0.03 * Math.sin(t * 0.8 + 0.5) + 0.012 * Math.sin(t * 1.7), 0.0007 * Math.sin(t * 0.45 + 1.0), 0.0006 * Math.sin(t * 0.6));
 
-    // активные точки следа
-    while (pts.length && t - pts[0].t0 > 3.6) pts.shift();
-    RU.uN.value = pts.length;
-    for (let i = 0; i < pts.length; i++) { const p = pts[i]; ptsArr[i].set(p.x, p.y, t - p.t0, p.amp); }
-    if (pts.length || !ripClear) {
-      renderer.setRenderTarget(rt); renderer.render(rscene, cam); renderer.setRenderTarget(null);
-      ripClear = pts.length === 0;
+    // курсор замер после движения → одна мягкая рябь
+    const now = performance.now() / 1000;
+    if (!restDone && lastP && now - lastMove > 0.35) { rest = { x: lastP.x, y: lastP.y, t0: t, a: 0.55 }; restDone = true; }
+    if (rest && t - rest.t0 > 3.5) rest = null;
+    RU.uRest.value.set(rest ? rest.x : 0, rest ? rest.y : 0, rest ? t - rest.t0 : 0, rest ? rest.a : 0);
+
+    // путь следа: свежие точки первыми, длина пути от «носа»
+    while (pts.length && t - pts[0].t0 > 5.0) pts.shift();
+    const n = pts.length; RU.uN.value = n;
+    let arc = 0;
+    for (let j = 0; j < n; j++) {
+      const p = pts[n - 1 - j];
+      if (j > 0) { const q = pts[n - j]; arc += Math.hypot(q.x - p.x, q.y - p.y); }
+      ptsArr[j].set(p.x, p.y, Math.max(0, t - p.t0), p.u); arcArr[j] = arc;
     }
-    U.uRipOn.value = pts.length ? 1 : 0;
+    const active = n > 1 || !!rest;
+    if (active || !ripClear) {
+      renderer.setRenderTarget(rt); renderer.render(rscene, cam); renderer.setRenderTarget(null);
+      ripClear = !active;
+    }
+    U.uRipOn.value = active ? 1 : 0;
     renderer.render(scene, cam);
     if (!shown) {
       shown = true;
@@ -331,7 +448,7 @@ function createHero(host, Q) {
   }
 
   function setQuality(q) {
-    U.uOct.value = q >= 2 ? 4 : q === 1 ? 3 : 2;
+    U.uOct.value = q >= 1 ? 3 : 2;
     resize();
   }
 
@@ -342,7 +459,7 @@ function createHero(host, Q) {
     canvas.remove(); host.classList.remove('live');
   }
 
-  return { canvas, renderer, resize, render, load, pointer, get trail() { return pts.length; }, release() { lastP = null; }, setQuality, destroy, get ready() { return ready; } };
+  return { canvas, renderer, resize, render, load, pointer, get trail() { return pts.length; }, release() { lastP = null; }, setQuality, destroy, get ready() { return ready; }, _dbg: { pts, U } };
 }
 
 // =====================================================================
@@ -759,7 +876,7 @@ export function start({ hero, ocean } = {}) {
 
   if (hero) {
     try {
-      H = createHero(hero, Q);
+      H = createHero(hero, Q); window.__H = H; //DBG
       guard('hero', hero, H);
       const h = H;
       h.load().then(() => { if (!h._killed) state.hero = 'gl'; }).catch(e => { warn('hero', e && e.message); kill(h); });
@@ -772,7 +889,7 @@ export function start({ hero, ocean } = {}) {
 
   // курсор / палец → след на воде (пассивно, прокрутку не блокируем)
   const onMove = (e) => { if (!H || e.pointerType === 'touch') return; H.pointer(e.clientX, e.clientY); };
-  const onTouch = (e) => { if (!H) return; const t = e.touches && e.touches[0]; if (t) H.pointer(t.clientX, t.clientY); };
+  const onTouch = (e) => { if (!H) return; const t = e.touches && e.touches[0]; if (t) H.pointer(t.clientX, t.clientY, e.type === 'touchstart'); };
   const onEnd = () => { if (H) H.release(); };
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('touchstart', onTouch, { passive: true });
