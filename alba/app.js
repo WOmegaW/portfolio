@@ -31,7 +31,7 @@ const T = {
     'mix.toast': 'Muestra reservada: {name}. Te esperamos en el taller.',
     'mix.desc': 'Abre con {a}, late con {b} y se queda en {c}.',
     'ph.citrus': 'bergamota y piel de limón', 'ph.flor': 'azahar recién abierto', 'ph.wood': 'cedro y jara', 'ph.sea': 'sal y piedra mojada',
-    'coll.t': 'La colección', 'coll.p': 'Cuatro extractos. 50 ml, vidrio macizo, tapón de latón.',
+    'coll.t': 'La colección', 'coll.p': 'Cuatro extractos de 50 ml en vidrio macizo. Tapones de latón, alabastro, ónice y vidrio ahumado.',
     'coll.add': 'Añadir', 'coll.added': 'Añadido', 'coll.toast': '{name} está en tu bolsa.',
     'at.k': 'El taller', 'at.t': 'Cuarenta metros cuadrados en el casco antiguo',
     'at.p': 'Somos dos perfumistas y un soplador de vidrio. Hacemos 300 frascos al mes y numeramos cada uno a mano.',
@@ -65,7 +65,7 @@ const T = {
     'mix.toast': 'Пробник «{name}» забронирован. Ждём вас в мастерской.',
     'mix.desc': 'Начало — {a}. Сердце — {b}. Шлейф — {c}.',
     'ph.citrus': 'бергамот и лимонная цедра', 'ph.flor': 'только что раскрывшиеся цветы апельсина', 'ph.wood': 'кедр и ладанник', 'ph.sea': 'морская соль и мокрый камень',
-    'coll.t': 'Коллекция', 'coll.p': 'Четыре экстракта. 50 мл, цельное стекло, латунная крышка.',
+    'coll.t': 'Коллекция', 'coll.p': 'Четыре экстракта по 50 мл в цельном стекле. Крышки из латуни, алебастра, оникса и дымчатого стекла.',
     'coll.add': 'Добавить', 'coll.added': 'Добавлено', 'coll.toast': '«{name}» — в вашей корзине.',
     'at.k': 'Мастерская', 'at.t': 'Сорок квадратных метров в старом городе',
     'at.p': 'Нас трое: два парфюмера и стеклодув. Мы делаем 300 флаконов в месяц и нумеруем каждый вручную.',
@@ -99,7 +99,7 @@ const T = {
     'mix.toast': 'Sample of {name} reserved. See you at the atelier.',
     'mix.desc': 'Opens with {a}, settles into {b}, lingers as {c}.',
     'ph.citrus': 'bergamot and lemon peel', 'ph.flor': 'fresh orange blossom', 'ph.wood': 'cedar and rockrose', 'ph.sea': 'sea salt and wet stone',
-    'coll.t': 'The collection', 'coll.p': 'Four extraits. 50 ml, solid glass, brass cap.',
+    'coll.t': 'The collection', 'coll.p': 'Four 50 ml extraits in solid glass. Caps in brass, alabaster, onyx and smoked glass.',
     'coll.add': 'Add', 'coll.added': 'Added', 'coll.toast': '{name} is in your bag.',
     'at.k': 'The atelier', 'at.t': 'Forty square metres in the old town',
     'at.p': 'Two perfumers and a glassblower. We make 300 bottles a month and number each one by hand.',
@@ -116,16 +116,16 @@ const T = {
 
 // коллекция (названия — на испанском во всех языках, как у бренда)
 const PERFUMES = [
-  { id: 'alba', name: 'Alba 06:42', liq: '#E7B54C', price: 165,
+  { id: 'alba', name: 'Alba 06:42', liq: '#E7B54C', price: 165, cap: 'brass', label: ['ALBA', 'EXTRAIT DE PARFUM', '06:42', 'MARBELLA — 50 ML'],
     notes: { es: 'Bergamota, azahar, almizcle blanco', ru: 'Бергамот, цветы апельсина, белый мускус', en: 'Bergamot, orange blossom, white musk' },
     desc: { es: 'La primera luz sobre el paseo marítimo.', ru: 'Первый свет над набережной.', en: 'First light over the seafront.' } },
-  { id: 'marea', name: 'Marea Baja', liq: '#7DB8B0', price: 165,
+  { id: 'marea', name: 'Marea Baja', liq: '#7DB8B0', price: 165, cap: 'alabaster', label: ['ALBA', 'EXTRAIT DE PARFUM', 'MAREA BAJA', 'MARBELLA — 50 ML'],
     notes: { es: 'Sal marina, algas, iris', ru: 'Морская соль, водоросли, ирис', en: 'Sea salt, seaweed, iris' },
     desc: { es: 'La orilla cuando el agua se retira.', ru: 'Берег, когда вода отступает.', en: 'The shore as the water pulls back.' } },
-  { id: 'cedro', name: 'Cedro Negro', liq: '#6E3414', price: 185,
+  { id: 'cedro', name: 'Cedro Negro', liq: '#6E3414', price: 185, cap: 'onyx', label: ['ALBA', 'EXTRAIT DE PARFUM', 'CEDRO NEGRO', 'MARBELLA — 50 ML'],
     notes: { es: 'Cedro, jara, humo de abedul', ru: 'Кедр, ладанник, берёзовый дым', en: 'Cedar, rockrose, birch smoke' },
     desc: { es: 'Una hoguera apagada en la sierra.', ru: 'Погасший костёр в горах.', en: 'A burnt-out fire in the hills.' } },
-  { id: 'jara', name: 'Jara', liq: '#A5481E', price: 175,
+  { id: 'jara', name: 'Jara', liq: '#A5481E', price: 175, cap: 'smoke', label: ['ALBA', 'EXTRAIT DE PARFUM', 'JARA', 'MARBELLA — 50 ML'],
     notes: { es: 'Láudano, ámbar, higuera', ru: 'Лабданум, амбра, инжир', en: 'Labdanum, amber, fig leaf' },
     desc: { es: 'Resina caliente en el camino de Istán.', ru: 'Горячая смола на дороге в Истан.', en: 'Warm resin on the road to Istán.' } },
 ];
@@ -369,7 +369,7 @@ function quality() {
 async function initGL() {
   if (!HAS_GL) return;
   let mod;
-  try { mod = await import('./scene.js?v=3'); }
+  try { mod = await import('./scene.js?v=5'); }
   catch (e) { fallback(); return; }
   try { scene = mod.createScene($('#gl'), quality()); }
   catch (e) { fallback(); return; }
@@ -419,11 +419,12 @@ async function initGL() {
   const takeSnaps = () => {
     try {
       const w = COARSE ? 480 : 600;
-      snaps = scene.snapshots(PERFUMES.map(p => p.liq), w, Math.round(w * 1.25));
+      snaps = scene.snapshots(PERFUMES.map(p => ({ liq: p.liq, cap: p.cap, label: p.label })), w, Math.round(w * 1.25));
       renderCards();
     } catch (e) { /* остаются SVG-флаконы */ }
   };
-  setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(takeSnaps, { timeout: 1500 }) : takeSnaps()), RM ? 200 : 1900);
+  const fontsOk = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  setTimeout(() => fontsOk.then(() => ('requestIdleCallback' in window ? requestIdleCallback(takeSnaps, { timeout: 1500 }) : takeSnaps())), RM ? 200 : 1900);
 }
 function fallback() {
   doc.classList.remove('gl'); doc.classList.add('no-gl'); scene = null;

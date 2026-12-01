@@ -87,10 +87,10 @@ function buildShapes(N, seed = 7) {
       } else if (r < 0.8) {
         const a = R() * TAU, rad = 0.2 + R() * 0.04; x = Math.cos(a) * rad; z = Math.sin(a) * rad; y = 0.85 + R() * 0.22; t = 0.12;
       } else if (r < 0.82) {
-        const a = R() * TAU; x = Math.cos(a) * 0.27; z = Math.sin(a) * 0.27; y = 1.08 + R() * 0.08; t = 0.55;
+        const a = R() * TAU; x = Math.cos(a) * 0.28; z = Math.sin(a) * 0.28; y = 1.02 + R() * 0.2; t = 0.55;
       } else if (r < 0.96) {
         const a = R() * TAU, rim = R() < 0.5; const rad = rim ? 0.55 : 0.55 * Math.sqrt(R());
-        x = Math.cos(a) * rad; y = 1.64 + Math.sin(a) * rad; z = rim ? (R() - 0.5) * 0.22 : (R() < 0.5 ? -0.11 : 0.11); t = 0.42 + R() * 0.16;
+        x = Math.cos(a) * rad; y = 1.72 + Math.sin(a) * rad; z = rim ? (R() - 0.5) * 0.22 : (R() < 0.5 ? -0.11 : 0.11); t = 0.42 + R() * 0.16;
       } else {
         const a = R() * TAU, b = Math.acos(2 * R() - 1), rad = 1.7 + R() * 1.0;
         x = Math.sin(b) * Math.cos(a) * rad; y = Math.cos(b) * rad + 0.3; z = Math.sin(b) * Math.sin(a) * rad; t = 0.5;
@@ -342,12 +342,98 @@ function slab(W, D, H, y0, bevel, corner) {
   return m;
 }
 
-function brushedTexture() {
-  // концентрические кольца шлифовки (UV торцов цилиндра — плоские, кольца ложатся по кругу)
-  const n = 512, c = document.createElement('canvas'); c.width = c.height = n;
-  const x = c.getContext('2d'); x.fillStyle = 'rgb(120,120,120)'; x.fillRect(0, 0, n, n);
-  for (let r = 1; r < n * 0.72; r += 0.8) { const v = 105 + Math.random() * 50; x.strokeStyle = `rgb(${v},${v},${v})`; x.lineWidth = 1.2; x.beginPath(); x.arc(n / 2, n / 2, r, 0, TAU); x.stroke(); }
+// ---------- процедурные текстуры для крышки и таблички (canvas, без внешних файлов) ----------
+function canvas2d(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; }
+// карта нормалей из карты высот (оператор Собеля)
+function heightToNormal(src, strength) {
+  const w = src.width, h = src.height, sd = src.getContext('2d').getImageData(0, 0, w, h).data;
+  const [c, x] = canvas2d(w, h); const out = x.createImageData(w, h), o = out.data;
+  const H = (i, j) => sd[(((j + h) % h) * w + ((i + w) % w)) * 4] / 255;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const dx = (H(i + 1, j - 1) + 2 * H(i + 1, j) + H(i + 1, j + 1)) - (H(i - 1, j - 1) + 2 * H(i - 1, j) + H(i - 1, j + 1));
+    const dy = (H(i - 1, j + 1) + 2 * H(i, j + 1) + H(i + 1, j + 1)) - (H(i - 1, j - 1) + 2 * H(i, j - 1) + H(i + 1, j - 1));
+    let nx = -dx * strength, ny = dy * strength, nz = 1; const l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    const k = (j * w + i) * 4; o[k] = (nx * 0.5 + 0.5) * 255; o[k + 1] = (ny * 0.5 + 0.5) * 255; o[k + 2] = (nz * 0.5 + 0.5) * 255; o[k + 3] = 255;
+  }
+  x.putImageData(out, 0, 0);
   return new THREE.CanvasTexture(c);
+}
+// циферблат крышки: солнечные лучи-гильоше, полированный поясок, гравированная канавка и знак «солнце над горизонтом»
+function dialTextures(n) {
+  const R = n * 0.491, cx = n / 2;
+  const draw = (x, mode) => { // mode: 'h' — высота, 'r' — шероховатость
+    const H = mode === 'h';
+    x.fillStyle = H ? '#808080' : 'rgb(40,40,40)'; x.fillRect(0, 0, n, n);
+    const rays = 96;
+    for (let i = 0; i < rays; i++) {
+      const a0 = i / rays * TAU, a1 = (i + 0.5) / rays * TAU;
+      x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, R * 0.83, a0, a1); x.closePath();
+      x.fillStyle = H ? '#a8a8a8' : 'rgb(150,150,150)'; x.fill();
+    }
+    if (!H) { x.globalCompositeOperation = 'source-over'; }
+    // тонкие концентрические кольца поверх лучей
+    for (let r = R * 0.2; r < R * 0.83; r += n / 170) { x.strokeStyle = H ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.18)'; x.lineWidth = 1; x.beginPath(); x.arc(cx, cx, r, 0, TAU); x.stroke(); }
+    // гладкий центр-кабошон и полированный внешний поясок
+    x.fillStyle = H ? '#909090' : 'rgb(28,28,28)'; x.beginPath(); x.arc(cx, cx, R * 0.2, 0, TAU); x.fill();
+    x.strokeStyle = H ? '#808080' : 'rgb(24,24,24)'; x.lineWidth = R * 0.16; x.beginPath(); x.arc(cx, cx, R * 0.92, 0, TAU); x.stroke();
+    // гравированная канавка между лучами и пояском
+    x.strokeStyle = H ? '#202020' : 'rgb(210,210,210)'; x.lineWidth = Math.max(2, n / 160); x.beginPath(); x.arc(cx, cx, R * 0.845, 0, TAU); x.stroke();
+    // знак: полукруг солнца над линией горизонта (гравировка, матовая)
+    x.fillStyle = H ? '#3a3a3a' : 'rgb(220,220,220)';
+    x.beginPath(); x.arc(cx, cx + R * 0.035, R * 0.115, Math.PI, 0); x.closePath(); x.fill();
+    x.fillRect(cx - R * 0.16, cx + R * 0.065, R * 0.32, Math.max(2, R * 0.022));
+  };
+  const [hc, hx] = canvas2d(n, n); draw(hx, 'h');
+  const [rc, rx] = canvas2d(n, n); draw(rx, 'r');
+  const normal = heightToNormal(hc, 2.2);
+  const rough = new THREE.CanvasTexture(rc);
+  [normal, rough].forEach(t => { t.anisotropy = 4; });
+  return { normal, rough };
+}
+// табличка: латунь с гравировкой (map — цвет, rough — шероховатость, normal — рельеф букв)
+function labelTextures(lines, w = 1024, h = 512) {
+  const [cc, cx] = canvas2d(w, h), [rc, rx] = canvas2d(w, h), [hc, hx] = canvas2d(w, h);
+  const paint = () => {
+    // фон: полированная латунь, горизонтальная шлифовка
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, w, h);
+    rx.fillStyle = 'rgb(55,55,55)'; rx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 2) { const v = 40 + Math.random() * 40; rx.fillStyle = `rgb(${v},${v},${v})`; rx.fillRect(0, y, w, 1); }
+    hx.fillStyle = '#808080'; hx.fillRect(0, 0, w, h);
+    const engrave = (fn) => { // одна и та же фигура: тёмная в цвете, матовая, утопленная
+      cx.fillStyle = cx.strokeStyle = '#5a4a38'; fn(cx);
+      rx.fillStyle = rx.strokeStyle = 'rgb(190,190,190)'; fn(rx);
+      hx.fillStyle = hx.strokeStyle = '#303030'; fn(hx);
+    };
+    engrave(x => { x.lineWidth = 3; x.strokeRect(26, 26, w - 52, h - 52); x.lineWidth = 1.5; x.strokeRect(38, 38, w - 76, h - 76); });
+    const text = (str, font, y, track) => engrave(x => {
+      x.font = font; x.textBaseline = 'alphabetic';
+      const chars = [...str]; const ws = chars.map(ch => x.measureText(ch).width);
+      const tot = ws.reduce((a, b) => a + b, 0) + track * (chars.length - 1); let px = (w - tot) / 2;
+      chars.forEach((ch, i) => { x.fillText(ch, px, y); px += ws[i] + track; });
+    });
+    text(lines[0], '400 150px Forum, Georgia, serif', 210, 34);
+    engrave(x => { x.fillRect(w / 2 - 120, 248, 240, 2.5); x.beginPath(); x.arc(w / 2, 249, 9, Math.PI, 0); x.fill(); });
+    text(lines[1], '400 40px Geologica, system-ui, sans-serif', 318, 9);
+    text(lines[2], '400 64px Forum, Georgia, serif', 404, 6);
+    text(lines[3], '400 27px Geologica, system-ui, sans-serif', 452, 7);
+  };
+  paint();
+  const map = new THREE.CanvasTexture(cc); map.colorSpace = THREE.SRGBColorSpace;
+  const rough = new THREE.CanvasTexture(rc);
+  let normal = heightToNormal(hc, 1.6);
+  [map, rough, normal].forEach(t => { t.anisotropy = 8; });
+  return { map, rough, normal, repaint() { paint(); map.needsUpdate = true; rough.needsUpdate = true; const nn = heightToNormal(hc, 1.6); normal.image = nn.image; normal.needsUpdate = true; } };
+}
+// прожилки алебастра для крышки-варианта
+function veinTexture(n) {
+  const [c, x] = canvas2d(n, n); x.fillStyle = '#f3ede4'; x.fillRect(0, 0, n, n);
+  for (let k = 0; k < 14; k++) {
+    x.strokeStyle = `rgba(150,130,110,${0.06 + Math.random() * 0.12})`; x.lineWidth = 0.6 + Math.random() * 2.2;
+    x.beginPath(); let px = Math.random() * n, py = 0; x.moveTo(px, py);
+    while (py < n) { px += (Math.random() - 0.5) * 26; py += 8 + Math.random() * 14; x.lineTo(px, py); }
+    x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 function titleTexture() {
@@ -400,7 +486,7 @@ export function createScene(canvas, opt = {}) {
     uniforms: titleU, vertexShader: TITLE_VS, fragmentShader: TITLE_FS, alphaToCoverage: true,
   }));
   title.position.set(0, 0.55, -1.7); title.visible = false; scene.add(title);
-  const fontReady = (document.fonts && document.fonts.load) ? document.fonts.load('400 120px Forum').catch(() => {}) : Promise.resolve();
+  const fontReady = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('400 120px Forum'), document.fonts.load('400 40px Geologica')]).catch(() => {}) : Promise.resolve();
   fontReady.then(() => { titleU.uMap.value = titleTexture(); title.visible = true; dirty = true; });
 
   // ---- флакон ----
@@ -431,37 +517,85 @@ export function createScene(canvas, opt = {}) {
   addDissolve(liquidMat, 'liquid', `
     float facing = abs(dot(normalize(normal), normalize(vViewPosition)));
     totalEmissiveRadiance += uLiq * (0.18 + 0.9*pow(facing, 1.4)) * (0.75 + 0.35*smoothstep(-0.8, 0.5, vDP.y));`);
-  const rough = brushedTexture();
-  const brassMat = new THREE.MeshPhysicalMaterial({
-    color: '#e2b46a', metalness: 1, roughness: 0.26, roughnessMap: rough, envMap: brassEnv, envMapIntensity: 2.0, clearcoat: 0.25, clearcoatRoughness: 0.2,
+  const SEG = Q.mobile ? 72 : 128; // сегменты вращения — меньше на телефоне
+  const dial = dialTextures(Q.mobile ? 512 : 1024);
+  const brassMat = new THREE.MeshPhysicalMaterial({ // крышка-циферблат: лучи гильоше, полированный поясок
+    color: '#e8bb6e', metalness: 1, roughness: 1, roughnessMap: dial.rough, normalMap: dial.normal, normalScale: new THREE.Vector2(0.9, 0.9),
+    envMap: brassEnv, envMapIntensity: 2.1, clearcoat: 0.35, clearcoatRoughness: 0.12,
   });
   addDissolve(brassMat, 'brass');
+  const polMat = new THREE.MeshPhysicalMaterial({ color: '#ecc27a', metalness: 1, roughness: 0.14, envMap: brassEnv, envMapIntensity: 2.0 });
+  addDissolve(polMat, 'brasspol');
+  const label = labelTextures(['ALBA', 'EXTRAIT DE PARFUM', '06:42', 'MARBELLA — 50 ML']);
+  fontReady.then(() => { label.repaint(); dirty = true; });
+  const labelMat = new THREE.MeshPhysicalMaterial({
+    color: '#efc888', map: label.map, metalness: 1, roughness: 1, roughnessMap: label.rough, normalMap: label.normal, normalScale: new THREE.Vector2(0.6, 0.6),
+    envMap: brassEnv, envMapIntensity: 1.7, clearcoat: 0.4, clearcoatRoughness: 0.2,
+  });
+  // «прозрачный» при полной непрозрачности: табличка не попадает в проход преломления стекла
+  // (иначе стекло показывает её второй, смещённой копией) и рисуется поверх стекла один раз
+  labelMat.transparent = true; labelMat.depthWrite = true;
+  addDissolve(labelMat, 'label');
 
   const bottle = new THREE.Group();
   const body = new THREE.Mesh(slab(1.5, 1.0, 2.0, -1.15, 0.15, 0.2), glassMat);
+  // жидкость стоит на толстом стеклянном дне (0.34) и отступает от стенок (0.16) — видна толщина стекла
   const liquid = new THREE.Mesh(slab(1.18, 0.68, 1.36, -0.81, 0.08, 0.14), liquidMat);
-  const neckG = new THREE.CylinderGeometry(0.2, 0.235, 0.24, 64, 1); neckG.translate(0, 0.96, 0);
+  const neckG = new THREE.CylinderGeometry(0.19, 0.23, 0.24, SEG, 1); neckG.translate(0, 0.96, 0);
   const neck = new THREE.Mesh(neckG, glassMat);
-  const collarG = new THREE.CylinderGeometry(0.27, 0.27, 0.09, 64, 1); collarG.translate(0, 1.12, 0);
-  const collar = new THREE.Mesh(collarG, brassMat);
-  // диск-«солнце»: латунь с концентрической шлифовкой
+  // обжимное кольцо с накаткой: рёбра — смещением вершин, без текстур
+  const collarG = (() => {
+    const ribs = Q.mobile ? 60 : 90;
+    const g = new THREE.CylinderGeometry(0.27, 0.27, 0.12, ribs * 4, 1);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z);
+      if (r > 0.2) { const a = Math.atan2(z, x), k = 1 + 0.03 * Math.pow(Math.abs(Math.cos(a * ribs / 2)), 0.6); p.setX(i, x * k); p.setZ(i, z * k); }
+    }
+    g.computeVertexNormals(); g.translate(0, 1.08, 0); return g;
+  })();
+  const collar = new THREE.Mesh(collarG, polMat);
+  const ring = (y, r, tube) => { const g = new THREE.TorusGeometry(r, tube, 10, SEG); g.rotateX(Math.PI / 2); g.translate(0, y, 0); return g; };
+  const ringA = new THREE.Mesh(ring(1.02, 0.285, 0.016), polMat);
+  const ringB = new THREE.Mesh(ring(1.14, 0.285, 0.016), polMat);
+  // распылитель: полированный шток под крышкой
+  const stemG = new THREE.CylinderGeometry(0.15, 0.2, 0.1, 64, 1); stemG.translate(0, 1.19, 0);
+  const stem = new THREE.Mesh(stemG, polMat);
+  // крышка-«солнце»: выпуклый циферблат с гильоше, скруглённое полированное ребро
+  const CAP_Y = 1.72;
   const discG = (() => {
-    // токарный профиль: выпуклый торец (как линза) → скруглённое ребро → выпуклый торец.
-    // Плоское зеркало отражает одно направление и выглядит пятном; купол ловит полосы софтбоксов
-    const R = 0.47, t = 0.075, d = 0.09, prof = [];
+    const R = 0.47, t = 0.075, d = 0.07, prof = [];
     for (let i = 0; i <= 24; i++) { const r = R * i / 24; prof.push(new THREE.Vector2(Math.max(r, 1e-4), -(t + d * (1 - (r / R) ** 2)))); }
     for (let i = 1; i < 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; prof.push(new THREE.Vector2(R + Math.cos(a) * t * 1.05, Math.sin(a) * t)); }
     for (let i = 24; i >= 0; i--) { const r = R * i / 24; prof.push(new THREE.Vector2(Math.max(r, 1e-4), t + d * (1 - (r / R) ** 2))); }
-    const g = new THREE.LatheGeometry(prof, 128);
+    const g = new THREE.LatheGeometry(prof, SEG);
     g.rotateX(Math.PI / 2);
     const pos = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 1.12 + 0.5, pos.getY(i) / 1.12 + 0.5);
-    g.translate(0, 1.64, 0);
+    g.translate(0, CAP_Y, 0);
     return g;
   })();
   const disc = new THREE.Mesh(discG, brassMat);
-  bottle.add(liquid, body, neck, collar, disc);
+  // гравированная латунная табличка на лицевой грани
+  const plateG = (() => {
+    const W = 0.76, Hh = 0.38, bev = 0.006;
+    const g = new THREE.ExtrudeGeometry(roundedRectShape(W, Hh, 0.04, 6), { depth: 0.012, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 2 });
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) + W / 2 + bev) / (W + 2 * bev), (pos.getY(i) + Hh / 2 + bev) / (Hh + 2 * bev));
+    g.translate(0, -0.16, 0.5 - 0.002);
+    return g;
+  })();
+  const plate = new THREE.Mesh(plateG, labelMat);
+  bottle.add(liquid, body, neck, collar, ringA, ringB, stem, disc, plate);
   bottle.scale.setScalar(0.82); bottle.position.y = -0.2;
+
+  // варианты крышек для карточек коллекции (рендерятся только в снимках)
+  const capVariants = {
+    brass: brassMat,
+    alabaster: new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: veinTexture(512), roughness: 0.3, metalness: 0, normalMap: dial.normal, normalScale: new THREE.Vector2(0.75, 0.75), sheen: 0.6, sheenColor: new THREE.Color('#fff4e6'), clearcoat: 0.5, clearcoatRoughness: 0.25, envMap: brassEnv, envMapIntensity: 2.2, emissive: new THREE.Color('#1c1712') }),
+    onyx: new THREE.MeshPhysicalMaterial({ color: '#0e0c10', roughness: 0.06, metalness: 0, normalMap: dial.normal, normalScale: new THREE.Vector2(0.25, 0.25), clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.8 }),
+    smoke: new THREE.MeshPhysicalMaterial({ color: '#ffffff', transmission: 1, thickness: 0.3, ior: 1.5, roughness: 0.04, attenuationColor: new THREE.Color('#9a6a44'), attenuationDistance: 0.9, envMap: brassEnv, normalMap: dial.normal, normalScale: new THREE.Vector2(0.3, 0.3), clearcoat: 1, envMapIntensity: 1.6 }),
+  };
   scene.add(bottle);
 
   // мягкое свечение-ореол за флаконом (дешёвый «блум»)
@@ -623,13 +757,19 @@ export function createScene(canvas, opt = {}) {
     const pc = palC.card; skyU.uTop.value.copy(pc.c[0]); skyU.uMid.value.copy(pc.c[1]); skyU.uBot.value.copy(pc.c[2]); skyU.uGlow.value.copy(pc.c[3]); skyU.uGlowAmt.value = pc.g;
     renderer.setPixelRatio(1); renderer.setSize(w, h, false);
     const cam = new THREE.PerspectiveCamera(30, w / h, 0.1, 120);
-    cam.position.set(-0.7, 0.7, 7.2); cam.lookAt(0, 0.38, 0); cam.updateProjectionMatrix();
+    cam.position.set(-0.6, 0.75, 6.7); cam.lookAt(0, 0.36, 0); cam.updateProjectionMatrix();
     bottle.rotation.set(0, 0.62, 0);
-    for (const hex of list) {
-      liquidMat.color.set(hex); U.liq.value.copy(liquidMat.color).multiplyScalar(0.55);
+    for (const it of list) {
+      const o = typeof it === 'string' ? { liq: it } : it;
+      liquidMat.color.set(o.liq); U.liq.value.copy(liquidMat.color).multiplyScalar(0.55);
+      disc.material = capVariants[o.cap] || brassMat;
+      let lt = null;
+      if (o.label) { lt = labelTextures(o.label); labelMat.map = lt.map; labelMat.roughnessMap = lt.rough; labelMat.normalMap = lt.normal; }
       renderer.render(scene, cam);
       out.push(canvas.toDataURL('image/webp', 0.9));
+      if (lt) { labelMat.map = label.map; labelMat.roughnessMap = label.rough; labelMat.normalMap = label.normal; lt.map.dispose(); lt.rough.dispose(); lt.normal.dispose(); }
     }
+    disc.material = brassMat;
     points.visible = save.pts; title.visible = save.ttl; halo.visible = save.halo; U.dis.value = save.dis;
     bottle.rotation.copy(save.rot); liquidMat.color.copy(save.col);
     renderer.setPixelRatio(save.pr); resize();
