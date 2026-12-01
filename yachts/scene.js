@@ -145,18 +145,12 @@ void main(){
   slope += slopeD;
 
   // след от курсора/пальца: высота из физической симуляции волн (iWave), наклон — центральные разности
-  float foam = 0.0, foamW = 0.0; vec2 rg = vec2(0.0);
+  float foam = 0.0, foamW = 0.0, wkH = 0.0; vec2 rg = vec2(0.0);
   if (uRipOn > 0.5){
-    // точка на экране → домен симуляции (CSS px, ось y вверх, с запасом по краям); ручная билинейная выборка с повтором
-    vec2 dp = vec2(s.x * uHost.x, (1.0 - s.y) * uHost.y) + uSimPad;
-    vec2 st = dp / uSimL * uRipSz - 0.5; vec2 i0 = floor(st); vec2 fr = st - i0;
-    ivec2 nn = ivec2(uRipSz);
-    ivec2 a0 = (ivec2(i0) % nn + nn) % nn, a1 = (a0 + 1) % nn;
-    vec2 g00 = texelFetch(uRip, a0, 0).xy, g10 = texelFetch(uRip, ivec2(a1.x, a0.y), 0).xy;
-    vec2 g01 = texelFetch(uRip, ivec2(a0.x, a1.y), 0).xy, g11 = texelFetch(uRip, a1, 0).xy;
-    vec2 gg = mix(mix(g00, g10, fr.x), mix(g01, g11, fr.x), fr.y);
+    vec4 wv = texture(uRip, vec2(s.x, 1.0 - s.y)); // буфер в GL-ориентации, экранные координаты
+    vec2 gg = uEnc > 0.5 ? (wv.xy - 0.5) * 2.0 : wv.xy;
     rg = vec2(gg.x, -gg.y) * uRipK; // ось y экрана — вниз
-    foam = texture(uFoamT, vec2(s.x, 1.0 - s.y)).r; foamW = foam * 0.5;
+    foam = wv.z; foamW = foam * 0.5; wkH = uEnc > 0.5 ? (wv.w - 0.5) * 2.0 : wv.w;
     slope += rg;
   }
 
@@ -179,7 +173,8 @@ void main(){
   float wl = dot(rg, sunDir);
   float crestL = pow(clamp(wl * 0.5, 0.0, 1.0), 1.6);
   col += vec3(0.20, 0.30, 0.31) * crestL * 0.55 * water;
-  col *= 1.0 - clamp(-wl * 0.18, 0.0, 0.14) * water;
+  col *= 1.0 - clamp(-wl * 0.12, 0.0, 0.1) * water;
+  col += vec3(0.10, 0.19, 0.20) * clamp(wkH, 0.0, 1.0) * 1.25 * water * near; // гребень волны отражает светлое небо
   col *= 1.0 - 0.035 * paw * water;
   float cau = snoise(q * 11.0 + vec2(t * 0.04, -t * 0.025)) * 0.5 + snoise(q * 23.0 - vec2(t * 0.03, t * 0.05)) * 0.5;
   col *= 1.0 + cau * 0.025 * water;
@@ -187,7 +182,7 @@ void main(){
   col = mix(col, col * vec3(0.965, 1.008, 1.035), drift * 0.5 * water);
 
   // солнечные блёстки — горячая зона справа сверху (как на фото)
-  vec3 N = normalize(vec3(-slope * 1.1, 1.0));
+  vec3 N = normalize(vec3(-(slope - rg) * 1.1, 1.0)); // блёстки — только от ветровой ряби, не от следа
   vec3 V = normalize(vec3(vec2(0.40, 0.50) - P, 1.05));
   vec3 L = normalize(vec3(vec2(0.70, 0.20) - vec2(0.40, 0.50), 1.05));
   float nh = max(dot(N, normalize(L + V)), 0.0);
@@ -226,77 +221,65 @@ void main(){
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
 
-// Физика следа — спектральная модель линейных волн на глубокой воде (J. Tessendorf, «Simulating Ocean
-// Water», SIGGRAPH course notes 2001): каждая гармоника k вращается со своей частотой ω = √(g·|k|),
-// поэтому дисперсия точная. Невидимая «лодка» (догоняет курсор с ограниченной скоростью) — бегущее
-// пятно давления: каждый шаг добавляет импульс Δḣ_k = −|k|·P̂(k)·Δt. Сумма этих импульсов сама собирается
-// в картину Кельвина — клин ~19,5°, расходящиеся «перья» и поперечные дуги (при больших числах Фруда
-// клин уже — Rabaud & Moisy 2013). Наклоны поверхности получаем обратным БПФ на видеокарте
-// (схема Стокхэма, как в WebGL-океане David Li), след пены — отдельным полем, которое тает со временем.
-const SPEC_FRAG = /* glsl */`
+// След за курсором — ОДНА волна буквой V, как за катером (просьба владельца: без ряби и наложений).
+// Принцип Гюйгенса: каждая точка пути «лодки» пускает круговой фронт, который расходится со скоростью
+// c = U·sin 19,47° (U — скорость лодки в момент прохода). Огибающая всех фронтов — два прямых крыла
+// под углом Кельвина ~19,5° к курсу. Берём только эту огибающую (расстояние до объединения растущих
+// кругов, посчитанное точно по отрезкам — «неровная капсула»), поэтому гребень один, без колец и
+// интерференции. С возрастом волна расплывается (шире и ниже) и тает. По оси курса — узкая полоса пены.
+const WMAX = 72;
+const WAKE_FRAG = /* glsl */`
 precision highp float;
 out vec4 fragColor;
-uniform sampler2D uS;
-uniform vec2 uN, uL, uX;
-uniform float uG, uDt, uDamp, uAmp, uA2;
-void main(){
-  ivec2 ic = ivec2(gl_FragCoord.xy);
-  vec4 s = texelFetch(uS, ic, 0);
-  vec2 n = vec2(ic); n -= uN * step(uN * 0.5, n);
-  vec2 k = 6.2831853 * n / uL; float K = length(k); float w = sqrt(uG * K);
-  float c = cos(w * uDt), si = sin(w * uDt), d = exp(-uDamp * uDt);
-  vec2 a = vec2(s.x * c + s.y * si, s.y * c - s.x * si) * d;   // a · e^{−iωΔt}
-  vec2 b = vec2(s.z * c - s.w * si, s.w * c + s.z * si) * d;   // b · e^{+iωΔt}
-  if (K > 0.0 && uAmp > 0.0){
-    float mag = -uAmp * uDt * K * exp(-K * K * uA2 * 0.25);
-    float ph = -dot(k, uX); vec2 S = mag * vec2(cos(ph), sin(ph));
-    vec2 dd = vec2(S.y, -S.x) / (2.0 * w);                     // S / (2iω)
-    a -= dd; b += dd;
+uniform vec2 uSz; uniform float uCell, uTime, uEnc;
+uniform int uN;
+uniform vec4 uW[${WMAX}];   // x, y (CSS px, ось y вверх), время прохода, сила (0..1)
+uniform float uR[${WMAX}];  // радиус фронта сейчас, px
+float cro(vec2 a, vec2 b){ return a.x * b.y - a.y * b.x; }
+// расстояние до «неровной капсулы» (круг ra в pa → круг rb в pb), Inigo Quilez
+float sdUC(vec2 p, vec2 pa, vec2 pb, float ra, float rb){
+  p -= pa; pb -= pa; float h = dot(pb, pb);
+  float b = ra - rb;
+  if (h <= b * b + 1e-3) return max(length(p) - ra, length(p - pb) - rb) < 0.0 ? -1.0 : min(length(p) - ra, length(p - pb) - rb);
+  vec2 q = vec2(dot(p, vec2(pb.y, -pb.x)), dot(p, pb)) / h;
+  q.x = abs(q.x);
+  vec2 c = vec2(sqrt(h - b * b), b);
+  float k = cro(c, q), m = dot(c, q), n = dot(q, q);
+  if (k < 0.0) return sqrt(h * n) - ra;
+  if (k > c.x) return sqrt(h * (n + 1.0 - 2.0 * q.y)) - rb;
+  return m - ra;
+}
+float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0); return length(pa - ba * h); }
+// высота волны в точке: один гребень на фронте + мягкая впадина за ним
+vec2 wave(vec2 p, out float foam){
+  float best = 1e9, age = 0.0, amp = 0.0, dTrack = 1e9, ageT = 0.0, ampT = 0.0; int bi = 0;
+  for (int i = 0; i < ${WMAX} - 1; i++){
+    if (i >= uN - 1) break;
+    vec4 a = uW[i], b = uW[i + 1];
+    float d = sdUC(p, a.xy, b.xy, uR[i], uR[i + 1]);
+    if (d < best){ best = d; bi = i; age = uTime - 0.5 * (a.z + b.z); amp = 0.5 * (a.w + b.w); }
+    float s = sdSeg(p, a.xy, b.xy);
+    if (s < dTrack){ dTrack = s; ageT = uTime - 0.5 * (a.z + b.z); ampT = 0.5 * (a.w + b.w); }
   }
-  fragColor = vec4(a, b);
-}`;
-// подготовка к обратному БПФ: G = i·kx·H − ky·H, H = a + b → после iFFT: (∂h/∂x, ∂h/∂y)
-const PREP_FRAG = /* glsl */`
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uS; uniform vec2 uN, uL;
+  foam = 0.0;
+  if (best > 1e8) return vec2(0.0);
+  float w = 3.5 + 3.0 * age;                       // гребень расплывается
+  float A = amp * exp(-age / 1.7) / (1.0 + 0.35 * age) * smoothstep(3.0, 2.0, age);
+  // без скруглённого «хвоста» позади начала пути: у лодки волна только по бокам и впереди-назад вдоль курса
+  // скруглённый «хвост» позади начала пути образуют самые старые круги — они плавно погашены в synth()
+  float x = best / w;
+  float h = A * (exp(-x * x) - 0.45 * exp(-(x + 1.7) * (x + 1.7)) * step(0.0, -best + w)); // гребень + впадина внутри клина
+  float wf = 2.0 + 2.2 * ageT;
+  foam = 0.55 * ampT * exp(-dTrack * dTrack / (wf * wf)) * exp(-ageT / 0.7) * smoothstep(0.0, 0.15, ageT);
+  return vec2(h, A);
+}
 void main(){
-  ivec2 ic = ivec2(gl_FragCoord.xy);
-  vec4 s = texelFetch(uS, ic, 0); vec2 h = s.xy + s.zw;
-  vec2 n = vec2(ic); n -= uN * step(uN * 0.5, n);
-  vec2 k = 6.2831853 * n / uL;
-  fragColor = vec4(vec2(-k.x * h.y, k.x * h.x) - k.y * h, 0.0, 1.0);
-}`;
-// один проход обратного БПФ Стокхэма (без перестановки), по строкам (uDir 0) или столбцам (1)
-const FFT_FRAG = /* glsl */`
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uIn; uniform int uNs, uLen, uDir;
-void main(){
-  ivec2 ic = ivec2(gl_FragCoord.xy);
-  int i = uDir == 0 ? ic.x : ic.y; int hf = uNs / 2;
-  int e = (i / uNs) * hf + (i % hf); int o = e + uLen / 2;
-  ivec2 pe = uDir == 0 ? ivec2(e, ic.y) : ivec2(ic.x, e);
-  ivec2 po = uDir == 0 ? ivec2(o, ic.y) : ivec2(ic.x, o);
-  vec2 E = texelFetch(uIn, pe, 0).xy, O = texelFetch(uIn, po, 0).xy;
-  float ang = 6.2831853 * float(i) / float(uNs); vec2 tw = vec2(cos(ang), sin(ang));
-  fragColor = vec4(E + vec2(tw.x * O.x - tw.y * O.y, tw.x * O.y + tw.y * O.x), 0.0, 1.0);
-}`;
-// пена за «лодкой»: отрезок пути от прошлого положения до текущего (без «штампов»), расплывается и тает
-const FOAM_FRAG = /* glsl */`
-precision highp float;
-out vec4 fragColor;
-uniform sampler2D uF; uniform vec2 uSz; uniform float uCell, uDt, uAdd, uW; uniform vec4 uSeg;
-void main(){
-  ivec2 ic = ivec2(gl_FragCoord.xy); ivec2 mx = ivec2(uSz) - 1;
-  float f = texelFetch(uF, ic, 0).r;
-  float nb = texelFetch(uF, clamp(ic + ivec2(1, 0), ivec2(0), mx), 0).r + texelFetch(uF, clamp(ic - ivec2(1, 0), ivec2(0), mx), 0).r
-           + texelFetch(uF, clamp(ic + ivec2(0, 1), ivec2(0), mx), 0).r + texelFetch(uF, clamp(ic - ivec2(0, 1), ivec2(0), mx), 0).r;
-  f = mix(f, nb * 0.25, 0.05) * exp(-uDt / 1.3);
-  vec2 p = gl_FragCoord.xy * uCell; vec2 a = uSeg.xy, b = uSeg.zw, ab = b - a;
-  float h = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0); float d = length(p - a - ab * h);
-  f += uAdd * exp(-d * d / (uW * uW));
-  fragColor = vec4(clamp(f, 0.0, 1.0), 0.0, 0.0, 1.0);
+  vec2 p = gl_FragCoord.xy * uCell;
+  float f0, f1, f2; float e = uCell * 0.75;
+  float h0 = wave(p, f0).x, hx = wave(p + vec2(e, 0.0), f1).x, hy = wave(p + vec2(0.0, e), f2).x;
+  vec2 g = vec2(hx - h0, hy - h0) / e; float hh = h0;
+  if (uEnc > 0.5){ g = clamp(g * 0.5 + 0.5, 0.0, 1.0); hh = clamp(hh * 0.5 + 0.5, 0.0, 1.0); } // 8-битный запасной формат
+  fragColor = vec4(g, clamp(f0, 0.0, 1.0), hh);
 }`;
 
 function createHero(host, Q) {
@@ -315,51 +298,40 @@ function createHero(host, Q) {
   tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.generateMipmaps = true;
 
-  // спектральная симуляция: нужен рендер во float (лучше 32-бит, иначе 16-бит); без него след выключен
+  // след: поле наклонов и пены считается в буфере (половина CSS-разрешения), фото читает его с фильтрацией
   const gl = renderer.getContext();
-  const f32 = !!gl.getExtension('EXT_color_buffer_float');
-  const half = f32 || !!gl.getExtension('EXT_color_buffer_half_float');
-  const simType = f32 ? THREE.FloatType : THREE.HalfFloatType;
-  const mkRT = (type, filt) => { const r = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false, type, minFilter: filt, magFilter: filt }); r.texture.generateMipmaps = false; return r; };
-  const spec = half ? [mkRT(simType, THREE.NearestFilter), mkRT(simType, THREE.NearestFilter)] : [];
-  const fft = half ? [mkRT(simType, THREE.NearestFilter), mkRT(simType, THREE.NearestFilter)] : [];
-  const foamRT = half ? [mkRT(THREE.HalfFloatType, THREE.LinearFilter), mkRT(THREE.HalfFloatType, THREE.LinearFilter)] : [];
+  const half = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+  const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, stencilBuffer: false, type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  rt.texture.generateMipmaps = false;
 
   const U = {
-    uImg: { value: tex }, uRip: { value: null }, uFoamT: { value: null },
+    uImg: { value: tex }, uRip: { value: rt.texture }, uFoamT: { value: rt.texture },
     uRes: { value: new THREE.Vector2(1, 1) }, uRipSz: { value: new THREE.Vector2(256, 256) },
     uSimL: { value: new THREE.Vector2(1, 1) }, uSimPad: { value: new THREE.Vector2() }, uHost: { value: new THREE.Vector2(1, 1) },
-    uImgA: { value: IMG_A }, uTime: { value: 0 }, uZoom: { value: 1 }, uOct: { value: 3 }, uRipOn: { value: 0 }, uPx: { value: 1 }, uRipK: { value: 1 }, uEnc: { value: 0 },
+    uImgA: { value: IMG_A }, uTime: { value: 0 }, uZoom: { value: 1 }, uOct: { value: 3 }, uRipOn: { value: 0 }, uPx: { value: 1 }, uRipK: { value: 1 }, uEnc: { value: half ? 0 : 1 },
     uBob: { value: new THREE.Vector4(0, 1, 0, 0) }, uBob2: { value: new THREE.Vector3() },
   };
   const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: HERO_FRAG, uniforms: U, depthTest: false, depthWrite: false });
   const mesh = new THREE.Mesh(quad, mat); mesh.frustumCulled = false;
   const scene = new THREE.Scene(); scene.add(mesh);
 
-  // физические параметры (CSS px, секунды): «гравитация», радиус пятна давления, затухание, скорость «лодки»
-  const PHYS = { g: 9000, a: 4, damp: 0.6, umax: 280 };
-  const pass = (frag, uni) => { const m = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: frag, uniforms: uni, depthTest: false, depthWrite: false }); const me = new THREE.Mesh(quad, m); me.frustumCulled = false; const sc = new THREE.Scene(); sc.add(me); return { m, sc, uni }; };
-  const SP = pass(SPEC_FRAG, { uS: { value: null }, uN: { value: new THREE.Vector2() }, uL: U.uSimL, uX: { value: new THREE.Vector2() }, uG: { value: PHYS.g }, uDt: { value: 1 / 60 }, uDamp: { value: PHYS.damp }, uAmp: { value: 0 }, uA2: { value: PHYS.a * PHYS.a } });
-  const PR = pass(PREP_FRAG, { uS: { value: null }, uN: SP.uni.uN, uL: U.uSimL });
-  const FF = pass(FFT_FRAG, { uIn: { value: null }, uNs: { value: 2 }, uLen: { value: 2 }, uDir: { value: 0 } });
-  const FO = pass(FOAM_FRAG, { uF: { value: null }, uSz: { value: new THREE.Vector2() }, uCell: { value: 4 }, uDt: { value: 1 / 60 }, uAdd: { value: 0 }, uW: { value: 5 }, uSeg: { value: new THREE.Vector4() } });
-  const run = (P, rt) => { renderer.setRenderTarget(rt); renderer.render(P.sc, cam); };
+  const wArr = Array.from({ length: WMAX }, () => new THREE.Vector4());
+  const rArr = new Array(WMAX).fill(0);
+  const WU = { uSz: { value: new THREE.Vector2(4, 4) }, uCell: { value: 2 }, uTime: { value: 0 }, uEnc: U.uEnc, uN: { value: 0 }, uW: { value: wArr }, uR: { value: rArr } };
+  const wmat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: WAKE_FRAG, uniforms: WU, depthTest: false, depthWrite: false });
+  const wmesh = new THREE.Mesh(quad, wmat); wmesh.frustumCulled = false;
+  const wscene = new THREE.Scene(); wscene.add(wmesh);
 
+  // «лодка» догоняет курсор с ограниченной скоростью; путь хранится точками раз в 1/24 с, ~3 с
+  const PHYS = { umax: 330, sinK: 0.3333, life: 3.0, every: 1 / 24 };
   let W = 1, H = 1, dpr = 1, ready = false, shown = false;
-  let Nx = 256, Ny = 256, simOn = false, idle = 0, acc = 0, foamCell = 4;
-  // невидимая «лодка»: догоняет курсор с ограниченной скоростью — так получается настоящий кильватер
-  const boat = { x: 0, y: 0, vx: 0, vy: 0, px: 0, py: 0, has: false };
+  let simOn = false, idle = 0, acc = 0, simT = 0, lastEmit = -1;
+  const boat = { x: 0, y: 0, vx: 0, vy: 0, has: false };
+  const path = []; // {x, y, t, u, a}
   let target = null, lastMove = 0;
 
-  function clearSim() {
-    if (!half) return;
-    const cc = new THREE.Color(); const ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
-    renderer.setClearColor(0x000000, 0);
-    for (const r of [...spec, ...foamRT]) { renderer.setRenderTarget(r); renderer.clear(true, false, false); }
-    renderer.setRenderTarget(null); renderer.setClearColor(cc, ca);
-  }
+  function clearSim() { path.length = 0; }
 
-  const pow2 = (v) => 1 << Math.max(6, Math.min(9, Math.round(Math.log2(v))));
   function resize() {
     if (dead) return;
     const r = host.getBoundingClientRect();
@@ -367,70 +339,56 @@ function createHero(host, Q) {
     dpr = Q.dpr();
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
     U.uRes.value.set(W * dpr, H * dpr); U.uPx.value = dpr;
-    if (half) {
-      // домен с запасом 20 % по краям (волны «уходят» за экран и тают), клетка ≈ 2–4 CSS px
-      const pad = 0.2, Lx = W * (1 + 2 * pad), Ly = H * (1 + 2 * pad);
-      const cpx = Q.mobile ? 3 : (Q.level >= 2 ? 2.4 : 3.2);
-      Nx = pow2(Lx / cpx); Ny = pow2(Ly / cpx);
-      for (const t of [...spec, ...fft]) t.setSize(Nx, Ny);
-      U.uRipSz.value.set(Nx, Ny); SP.uni.uN.value.set(Nx, Ny);
-      U.uSimL.value.set(Lx, Ly); U.uSimPad.value.set(W * pad, H * pad); U.uHost.value.set(W, H);
-      foamCell = Q.mobile ? 4 : 3;
-      const fw = Math.ceil(W / foamCell), fh = Math.ceil(H / foamCell);
-      for (const t of foamRT) t.setSize(fw, fh);
-      FO.uni.uSz.value.set(fw, fh); FO.uni.uCell.value = foamCell;
-      U.uRipK.value = 7.2e6 / (Nx * Ny); // нормировка обратного БПФ (1/N) + яркость следа
-      clearSim(); simOn = false; boat.has = false; U.uRipOn.value = 0;
-    }
+    const cell = Q.mobile ? 2.5 : (Q.level >= 2 ? 2 : 3);
+    const rw = Math.max(16, Math.ceil(W / cell)), rh = Math.max(16, Math.ceil(H / cell));
+    rt.setSize(rw, rh); WU.uSz.value.set(rw, rh); WU.uCell.value = cell;
+    U.uRipK.value = 32;
+    simOn = false; boat.has = false; clearSim(); U.uRipOn.value = 0;
   }
 
   function pointer(cx, cy) {
-    if (!half) return;
     const r = host.getBoundingClientRect();
     if (cx < r.left || cy < r.top || cx > r.right || cy > r.bottom) { target = null; return; }
     target = { x: cx - r.left, y: r.bottom - cy }; // CSS px, ось y вверх
     lastMove = performance.now() / 1000;
-    if (!boat.has || !simOn) { boat.x = boat.px = target.x; boat.y = boat.py = target.y; boat.vx = boat.vy = 0; boat.has = true; }
+    if (!boat.has || !simOn) { boat.x = target.x; boat.y = target.y; boat.vx = boat.vy = 0; boat.has = true; }
     simOn = true; idle = 0;
   }
 
-  // один шаг физики (Δt = 1/60 с): движение «лодки», импульс давления в спектр, пена
+  // шаг движения «лодки» (Δt = 1/60 с) и запись пути
   function step(dt) {
     const now = performance.now() / 1000;
     if (target && now - lastMove > 0.25) target = null; // курсор замер — лодка тормозит
     let ux = 0, uy = 0;
     if (target) {
-      ux = (target.x - boat.x) * 5; uy = (target.y - boat.y) * 5;
+      ux = (target.x - boat.x) * 4; uy = (target.y - boat.y) * 4;
       const m = Math.hypot(ux, uy); if (m > PHYS.umax) { ux *= PHYS.umax / m; uy *= PHYS.umax / m; }
     }
-    const k = 1 - Math.exp(-dt * 6);
+    const k = 1 - Math.exp(-dt * 5);
     boat.vx += (ux - boat.vx) * k; boat.vy += (uy - boat.vy) * k;
-    boat.px = boat.x; boat.py = boat.y;
     boat.x += boat.vx * dt; boat.y += boat.vy * dt;
+    simT += dt;
     const sp = Math.hypot(boat.vx, boat.vy);
-    const amp = sstep(10, 70, sp);
-    SP.uni.uS.value = spec[0].texture; SP.uni.uDt.value = dt; SP.uni.uAmp.value = amp;
-    SP.uni.uX.value.set(boat.x + U.uSimPad.value.x, boat.y + U.uSimPad.value.y);
-    run(SP, spec[1]); spec.reverse();
-    FO.uni.uF.value = foamRT[0].texture; FO.uni.uDt.value = dt;
-    FO.uni.uAdd.value = amp * 0.05 * sstep(60, 200, sp); FO.uni.uW.value = PHYS.a * 0.9;
-    FO.uni.uSeg.value.set(boat.px, boat.py, boat.x, boat.y);
-    run(FO, foamRT[1]); foamRT.reverse();
+    if (simT - lastEmit >= PHYS.every) {
+      lastEmit = simT;
+      path.push({ x: boat.x, y: boat.y, t: simT, u: sp, a: sstep(15, 120, sp) });
+      if (path.length > WMAX) path.shift();
+    }
+    while (path.length && simT - path[0].t > PHYS.life) path.shift();
     idle = sp > 3 ? 0 : idle + dt;
   }
 
-  // поле наклонов: подготовка + обратное БПФ по строкам и столбцам (раз в кадр)
+  // буфер следа: свежая точка — «нос» лодки (текущее положение), фронты растут со скоростью c = U·sin 19,5°
   function synth() {
-    PR.uni.uS.value = spec[0].texture; run(PR, fft[0]);
-    let src = 0;
-    for (const [dir, len] of [[0, Nx], [1, Ny]]) {
-      for (let ns = 2; ns <= len; ns *= 2) {
-        FF.uni.uIn.value = fft[src].texture; FF.uni.uNs.value = ns; FF.uni.uLen.value = len; FF.uni.uDir.value = dir;
-        run(FF, fft[1 - src]); src = 1 - src;
-      }
+    const n = path.length;
+    let j = 0;
+    for (let i = 0; i < n && j < WMAX - 1; i++, j++) {
+      const p = path[i]; const age = simT - p.t;
+      wArr[j].set(p.x, p.y, p.t, p.a * Math.min(1, i / 7)); rArr[j] = p.u * PHYS.sinK * age;
     }
-    renderer.setRenderTarget(null);
-    U.uRip.value = fft[src].texture; U.uFoamT.value = foamRT[0].texture;
+    wArr[j].set(boat.x, boat.y, simT, n ? path[n - 1].a : 0); rArr[j] = 0; j++;
+    WU.uN.value = j; WU.uTime.value = simT;
+    renderer.setRenderTarget(rt); renderer.render(wscene, cam); renderer.setRenderTarget(null);
   }
 
   async function load() {
@@ -453,11 +411,11 @@ function createHero(host, Q) {
     U.uBob2.value.set(0.03 * Math.sin(t * 0.8 + 0.5) + 0.012 * Math.sin(t * 1.7), 0.0007 * Math.sin(t * 0.45 + 1.0), 0.0006 * Math.sin(t * 0.6));
 
     // физика следа: фиксированный шаг 1/60 с, не больше трёх шагов за кадр
-    if (half && simOn) {
+    if (simOn) {
       acc = Math.min(acc + Math.max(0, dt || 0), 3 / 60);
       while (acc >= 1 / 60) { step(1 / 60); acc -= 1 / 60; }
       synth(); U.uRipOn.value = 1;
-      if (idle > 9) { simOn = false; clearSim(); U.uRipOn.value = 0; } // вода успокоилась
+      if (idle > PHYS.life + 0.5) { simOn = false; clearSim(); U.uRipOn.value = 0; } // вода успокоилась
     }
     renderer.render(scene, cam);
     if (!shown) {
@@ -476,13 +434,12 @@ function createHero(host, Q) {
   let dead = false;
   function destroy() {
     if (dead) return; dead = true;
-    try { renderer.dispose(); tex.dispose(); [...spec, ...fft, ...foamRT].forEach(r => r.dispose()); [mat, SP.m, PR.m, FF.m, FO.m].forEach(m => m.dispose()); quad.dispose(); } catch (e) { /* */ }
+    try { renderer.dispose(); tex.dispose(); rt.dispose(); mat.dispose(); wmat.dispose(); quad.dispose(); } catch (e) { /* */ }
     canvas.remove(); host.classList.remove('live');
   }
 
   // тест-хук: n шагов физики по заданному пути (CSS px от левого верхнего угла), без привязки к fps
   function simulate(n, path) {
-    if (!half) return false;
     const r = host.getBoundingClientRect();
     for (let i = 0; i < n; i++) {
       const q = path(i / 60);
