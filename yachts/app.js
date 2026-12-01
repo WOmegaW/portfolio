@@ -34,6 +34,8 @@ ru: {
   't.all': 'Все', 't.motor': 'Моторные', 't.sail': 'Парусные', 't.cat': 'Катамаран',
   'f.count': n => `${n} ${plRu(n, 'яхта', 'яхты', 'яхт')}`, 'f.empty': 'Под такие условия яхт нет — попробуйте увеличить бюджет.', 'f.reset': 'Сбросить фильтры',
   'c.from': 'от', 'c.more': 'Подробнее', 'c.book': 'Забронировать', 'c.guests': n => `${n} гост.`, 'c.cabins': n => `${n} ${plRu(n, 'каюта', 'каюты', 'кают')}`, 'c.crew': n => `экипаж ${n}`, 'm': 'м',
+  'dn.h2': 'Прогулка', 'dn.h4': 'Полдня', 'dn.h8': 'Весь день', 'dn.sunset': 'Закат', 'dn.week': 'Неделя', 'dd.h2': '2 ч', 'dd.h4': '4 ч', 'dd.h8': '8 ч', 'dd.sunset': '3 ч', 'dd.week': '7 дней',
+  'brand.tag': 'Аренда яхт · Пуэрто-Банус', 'nav.al': 'Разделы сайта', 'lang.al': 'Язык', 'nav.extras': 'Включено', 'nav.reviews': 'Отзывы',
   'd.h2': '2 ч', 'd.h4': '4 ч', 'd.h8': '8 ч', 'd.sunset': 'Закат', 'd.week': 'Неделя',
   'dl.h2': '2 часа', 'dl.h4': 'Полдня · 4 ч', 'dl.h8': 'Весь день · 8 ч', 'dl.sunset': 'Закат · 3 ч', 'dl.week': 'Неделя · 7 дней',
   'ym.len': 'Длина', 'ym.guests': 'Гостей', 'ym.cabins': 'Каюты', 'ym.crew': 'Экипаж', 'ym.speed': 'Скорость', 'ym.year': 'Год', 'kn': 'уз',
@@ -54,7 +56,7 @@ ru: {
   'bk.submit': 'Отправить заявку', 'bk.lastOpen': 'Открыть посадочный талон', 'bk.last': (r, y, d) => `Ваша последняя заявка ${r}: ${y}, ${d}.`,
   'maxG': n => `Максимум на этой яхте — ${n}`,
   'cal.prev': 'Предыдущий месяц', 'cal.next': 'Следующий месяц', 'cal.free': 'Свободно', 'cal.busy': 'Занято', 'cal.sel': 'Ваша дата',
-  'tm.sunset': (s, ss) => `Выход в <b>${s}</b>, закат в ${ss} — время выхода зависит от месяца.`,
+  'tm.sunset': (s, ss, e) => `Выход в <b>${s}</b>, закат в ${ss}, возвращение ≈ ${e} — уже в темноте, под огнями берега.`,
   'tm.week': (a, b) => `Посадка <b>${a}</b> в 17:00 · высадка <b>${b}</b> в 09:00.`, 'tm.weekNo': 'Выберите первый день — неделя подсветится в календаре.',
   'tm.back': e => `Возвращение в порт ≈ <b>${e}</b>.`, 'tm.pick': 'Выберите время выхода.',
   'e.date': 'Выберите свободную дату в календаре.', 'e.time': 'Выберите время выхода.', 'e.name': 'Как к вам обращаться?', 'e.phone': 'Телефон: минимум 9 цифр.', 'e.email': 'Проверьте e-mail.', 'e.form': 'Проверьте отмеченные поля',
@@ -73,7 +75,7 @@ ru: {
   'mbar.go': 'К заявке',
   'rev.eyebrow': 'Отзывы', 'rev.title': 'Что увозят на берег', 'rev.score': 'средняя оценка · 212 отзывов гостей',
   'faq.eyebrow': 'Вопросы', 'faq.title': 'Перед тем как отдать швартовы',
-  'foot.tag': 'Чартер яхт со шкипером из Пуэрто-Бануса. Бухты, дельфины, закаты — и ни одной забытой мелочи.', 'foot.port': 'Причал', 'foot.hours': 'Ежедневно 9:00–21:00 · апрель — октябрь; зимой — по заявке.',
+  'foot.tag': 'Чартер яхт со шкипером из Пуэрто-Бануса. Бухты, дельфины, закаты — и ни одной забытой мелочи.', 'foot.port': 'Причал', 'foot.hours': 'Ежедневно с 9:00 · закатные выходы возвращаются после заката; зимой — по заявке.',
   'foot.contact': 'Связь', 'foot.demo': 'Концепт. Компания SALITRE вымышлена: яхты, цены, отзывы и контакты придуманы для портфолио. Фото: Unsplash.', 'foot.back': '← Все работы',
   'mq': ['Дельфины', 'Золотой час', 'Звёзды']
 },
@@ -92,6 +94,8 @@ es: {
   't.all': 'Todos', 't.motor': 'A motor', 't.sail': 'Veleros', 't.cat': 'Catamarán',
   'f.count': n => `${n} ${n === 1 ? 'barco' : 'barcos'}`, 'f.empty': 'No hay barcos con estos filtros: prueba a subir el presupuesto.', 'f.reset': 'Quitar filtros',
   'c.from': 'desde', 'c.more': 'Ver detalles', 'c.book': 'Reservar', 'c.guests': n => `${n} pers.`, 'c.cabins': n => `${n} ${n === 1 ? 'camarote' : 'camarotes'}`, 'c.crew': n => `tripulación ${n}`, 'm': 'm',
+  'dn.h2': 'Paseo', 'dn.h4': 'Medio día', 'dn.h8': 'Día completo', 'dn.sunset': 'Atardecer', 'dn.week': 'Semana', 'dd.h2': '2 h', 'dd.h4': '4 h', 'dd.h8': '8 h', 'dd.sunset': '3 h', 'dd.week': '7 días',
+  'brand.tag': 'Alquiler de yates · Puerto Banús', 'nav.al': 'Secciones', 'lang.al': 'Idioma', 'nav.extras': 'Incluido', 'nav.reviews': 'Opiniones',
   'd.h2': '2 h', 'd.h4': '4 h', 'd.h8': '8 h', 'd.sunset': 'Ocaso', 'd.week': 'Semana',
   'dl.h2': '2 horas', 'dl.h4': 'Medio día · 4 h', 'dl.h8': 'Día completo · 8 h', 'dl.sunset': 'Atardecer · 3 h', 'dl.week': 'Semana · 7 días',
   'ym.len': 'Eslora', 'ym.guests': 'Invitados', 'ym.cabins': 'Camarotes', 'ym.crew': 'Tripulación', 'ym.speed': 'Velocidad', 'ym.year': 'Año', 'kn': 'nudos',
@@ -112,7 +116,7 @@ es: {
   'bk.submit': 'Enviar solicitud', 'bk.lastOpen': 'Ver tarjeta de embarque', 'bk.last': (r, y, d) => `Tu última solicitud ${r}: ${y}, ${d}.`,
   'maxG': n => `Máximo en este barco: ${n}`,
   'cal.prev': 'Mes anterior', 'cal.next': 'Mes siguiente', 'cal.free': 'Libre', 'cal.busy': 'Ocupado', 'cal.sel': 'Tu fecha',
-  'tm.sunset': (s, ss) => `Salida a las <b>${s}</b>, ocaso a las ${ss}: la hora cambia según el mes.`,
+  'tm.sunset': (s, ss, e) => `Salida a las <b>${s}</b>, ocaso a las ${ss}, regreso ≈ ${e}, ya de noche, con las luces de la costa.`,
   'tm.week': (a, b) => `Embarque el <b>${a}</b> a las 17:00 · desembarque el <b>${b}</b> a las 09:00.`, 'tm.weekNo': 'Elige el primer día: la semana se marcará en el calendario.',
   'tm.back': e => `Regreso a puerto ≈ <b>${e}</b>.`, 'tm.pick': 'Elige la hora de salida.',
   'e.date': 'Elige una fecha libre en el calendario.', 'e.time': 'Elige la hora de salida.', 'e.name': '¿Cómo te llamas?', 'e.phone': 'Teléfono: al menos 9 cifras.', 'e.email': 'Revisa el e-mail.', 'e.form': 'Revisa los campos marcados',
@@ -131,7 +135,7 @@ es: {
   'mbar.go': 'Resumen',
   'rev.eyebrow': 'Opiniones', 'rev.title': 'Lo que se llevan a tierra', 'rev.score': 'nota media · 212 opiniones de clientes',
   'faq.eyebrow': 'Preguntas', 'faq.title': 'Antes de soltar amarras',
-  'foot.tag': 'Alquiler de yates con patrón desde Puerto Banús. Calas, delfines, atardeceres y ningún detalle olvidado.', 'foot.port': 'Amarre', 'foot.hours': 'Todos los días 9:00–21:00 · abril–octubre; en invierno, bajo petición.',
+  'foot.tag': 'Alquiler de yates con patrón desde Puerto Banús. Calas, delfines, atardeceres y ningún detalle olvidado.', 'foot.port': 'Amarre', 'foot.hours': 'Todos los días desde las 9:00 · las salidas al atardecer vuelven ya de noche; en invierno, bajo petición.',
   'foot.contact': 'Contacto', 'foot.demo': 'Concepto. La empresa SALITRE es ficticia: barcos, precios, opiniones y contactos son inventados para un portafolio. Fotos: Unsplash.', 'foot.back': '← Todos los proyectos',
   'mq': ['Delfines', 'Hora dorada', 'Estrellas']
 },
@@ -150,6 +154,8 @@ en: {
   't.all': 'All', 't.motor': 'Motor', 't.sail': 'Sail', 't.cat': 'Catamaran',
   'f.count': n => `${n} ${n === 1 ? 'yacht' : 'yachts'}`, 'f.empty': 'No yachts match these filters — try a higher budget.', 'f.reset': 'Reset filters',
   'c.from': 'from', 'c.more': 'Details', 'c.book': 'Book', 'c.guests': n => `${n} guests`, 'c.cabins': n => `${n} ${n === 1 ? 'cabin' : 'cabins'}`, 'c.crew': n => `crew ${n}`, 'm': 'm',
+  'dn.h2': 'Short trip', 'dn.h4': 'Half day', 'dn.h8': 'Full day', 'dn.sunset': 'Sunset', 'dn.week': 'Week', 'dd.h2': '2 h', 'dd.h4': '4 h', 'dd.h8': '8 h', 'dd.sunset': '3 h', 'dd.week': '7 days',
+  'brand.tag': 'Yacht Charter · Puerto Banús', 'nav.al': 'Sections', 'lang.al': 'Language', 'nav.extras': 'Included', 'nav.reviews': 'Reviews',
   'd.h2': '2 h', 'd.h4': '4 h', 'd.h8': '8 h', 'd.sunset': 'Sunset', 'd.week': 'Week',
   'dl.h2': '2 hours', 'dl.h4': 'Half day · 4 h', 'dl.h8': 'Full day · 8 h', 'dl.sunset': 'Sunset · 3 h', 'dl.week': 'Week · 7 days',
   'ym.len': 'Length', 'ym.guests': 'Guests', 'ym.cabins': 'Cabins', 'ym.crew': 'Crew', 'ym.speed': 'Speed', 'ym.year': 'Year', 'kn': 'kn',
@@ -170,7 +176,7 @@ en: {
   'bk.submit': 'Send request', 'bk.lastOpen': 'Open boarding pass', 'bk.last': (r, y, d) => `Your last request ${r}: ${y}, ${d}.`,
   'maxG': n => `Maximum on this yacht: ${n}`,
   'cal.prev': 'Previous month', 'cal.next': 'Next month', 'cal.free': 'Free', 'cal.busy': 'Booked', 'cal.sel': 'Your date',
-  'tm.sunset': (s, ss) => `Depart at <b>${s}</b>, sunset at ${ss} — the time follows the month.`,
+  'tm.sunset': (s, ss, e) => `Depart at <b>${s}</b>, sunset at ${ss}, back ≈ ${e} — after dark, under the shore lights.`,
   'tm.week': (a, b) => `Embark <b>${a}</b> at 17:00 · disembark <b>${b}</b> at 09:00.`, 'tm.weekNo': 'Pick the first day — the week will be highlighted.',
   'tm.back': e => `Back in port ≈ <b>${e}</b>.`, 'tm.pick': 'Pick a departure time.',
   'e.date': 'Pick a free date in the calendar.', 'e.time': 'Pick a departure time.', 'e.name': 'What’s your name?', 'e.phone': 'Phone: at least 9 digits.', 'e.email': 'Please check the e-mail.', 'e.form': 'Please check the highlighted fields',
@@ -189,7 +195,7 @@ en: {
   'mbar.go': 'Summary',
   'rev.eyebrow': 'Reviews', 'rev.title': 'What they take ashore', 'rev.score': 'average rating · 212 guest reviews',
   'faq.eyebrow': 'FAQ', 'faq.title': 'Before we cast off',
-  'foot.tag': 'Skippered yacht charter from Puerto Banús. Coves, dolphins, sunsets — and no detail forgotten.', 'foot.port': 'Berth', 'foot.hours': 'Daily 9:00–21:00 · April–October; winter on request.',
+  'foot.tag': 'Skippered yacht charter from Puerto Banús. Coves, dolphins, sunsets — and no detail forgotten.', 'foot.port': 'Berth', 'foot.hours': 'Daily from 9:00 · sunset trips return after dark; winter on request.',
   'foot.contact': 'Contact', 'foot.demo': 'Concept. SALITRE is a fictional company: yachts, prices, reviews and contacts are made up for a portfolio. Photos: Unsplash.', 'foot.back': '← All projects',
   'mq': ['Dolphins', 'Golden hour', 'Stars']
 }
@@ -259,14 +265,15 @@ function renderSearch() {
 $('#search').addEventListener('submit', e => {
   e.preventDefault();
   const g = +$('#sGuests').value, dur = $('#sDur').value, date = $('#sDate').value;
-  state.guests = g; setDur(dur, false);
+  state.guests = g;
+  /* сначала дата, потом длительность — время заката считается от месяца выбранной даты */
   if (date && date >= MIN_DAY) {
     state.date = date; const d = parseKey(date); state.cal = { y: d.getFullYear(), m: d.getMonth() };
   }
   /* подобрать яхту, если текущая мала или занята */
-  const fits = y => y.guests >= g && (!state.date || dateOk(y.id, state.date));
+  const fits = y => y.guests >= g && (!state.date || dateOk(y.id, state.date, dur));
   if (!fits(byId(state.yacht))) { const y = YACHTS.find(fits) || YACHTS.find(y => y.guests >= g); if (y) state.yacht = y.id; }
-  if (state.date && !dateOk(state.yacht, state.date)) state.date = null;
+  setDur(dur, false);   /* пересчитает fixedTime() и проверит дату */
   state.guests = Math.min(state.guests, byId(state.yacht).guests);
   renderBooking();
   go($('#booking'));
@@ -284,6 +291,7 @@ function pricesHtml(y) {
 function renderFleet() {
   const g = $('#fleetGrid');
   const wasIn = new Set($$('.card.in', g).map(c => c.dataset.id));
+  unobserve($$('.card, .card .clip', g));
   g.innerHTML = YACHTS.map((y, i) => `<article class="card rv${wasIn.has(y.id) ? ' in' : ''}" data-id="${y.id}" style="--d:${(i % 3) * .08}s">
     <button class="ph clip${wasIn.has(y.id) ? ' in' : ''}" type="button" data-open="${y.id}" aria-label="${esc(y.name)} — ${esc(t('c.more'))}" style="--d:${(i % 3) * .08 + .1}s">
       <img src="img/${y.img}.webp" srcset="img/${y.img}.webp 800w, img/${y.img}-l.webp 1600w" sizes="(max-width:680px) 100vw, (max-width:1100px) 50vw, 33vw" alt="${esc(y.name)} — ${esc(L(y.model))}" loading="lazy">
@@ -345,7 +353,8 @@ function fillModal(y) {
   ymImg.src = `img/${y.gallery[0]}-l.webp`; ymImg.alt = `${y.name} — ${L(y.model)}`;
   $('#ymThumbs').innerHTML = y.gallery.map((g, i) => `<button type="button" data-g="${g}" aria-pressed="${i === 0}" aria-label="${i + 1}/${y.gallery.length}"><img src="img/${g}.webp" alt="" loading="lazy"></button>`).join('');
   const inc = INCLUDED.map(x => `<li>${ico(x.id === 'skipper' ? 'wheel' : x.id)}${esc(L(x).replace('{h}', y.fuelH))}</li>`).join('');
-  $('#ymInfo').innerHTML = `<p class="eyebrow">${esc(L(y.model))} · ${esc(L(y.tag))}</p>
+  const kick = L(y.model).toLowerCase().includes(L(y.tag).toLowerCase()) ? L(y.model) : `${L(y.model)} · ${L(y.tag)}`;
+  $('#ymInfo').innerHTML = `<p class="eyebrow">${esc(kick)}</p>
     <h3 id="ymName">${esc(y.name)}</h3>
     <p class="desc">${esc(L(y.desc))}</p>
     <dl class="ym-specs"><div><dt>${t('ym.len')}</dt><dd>${y.length} ${t('m')}</dd></div><div><dt>${t('ym.guests')}</dt><dd>${y.guests}</dd></div><div><dt>${t('ym.cabins')}</dt><dd>${y.cabins}</dd></div><div><dt>${t('ym.crew')}</dt><dd>${y.crew}</dd></div><div><dt>${t('ym.speed')}</dt><dd>${y.speed} ${t('kn')}</dd></div><div><dt>${t('ym.year')}</dt><dd>${y.year}</dd></div></dl>
@@ -367,7 +376,7 @@ $('#ymThumbs').addEventListener('click', e => {
 });
 $('#ymInfo').addEventListener('click', e => {
   if (e.target.closest('#ymBook')) { const id = ymId; selectYacht(id); afterClose = () => go($('#booking'), true); closeYacht(); }
-  if (e.target.closest('#ymShare')) { const u = location.href.split('#')[0] + '#yacht/' + ymId; copyText(u).then(() => toast(t('ym.copied'))); }
+  if (e.target.closest('#ymShare')) { const u = location.href.split('#')[0] + '#yacht/' + ymId; copyText(u).then(ok => { if (ok) toast(t('ym.copied')); }); }
 });
 function inView(el) { const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
 function flight(from, to, dur) {
@@ -393,7 +402,7 @@ function openYacht(id, { push = true } = {}) {
   } else ymReturn = document.activeElement;
   ymId = id;
   fillModal(y);
-  ym.hidden = false; html.classList.add('lock');
+  ym.hidden = false; setLock('ym', true);
   ymPanel.scrollTop = 0;
   if (push) { history.pushState({ ym: id }, '', '#yacht/' + id); ymPushed = true; }
   const card = $(`.card[data-id="${id}"] .ph img`);
@@ -413,7 +422,7 @@ function closeYacht(fromPop = false) {
   const tok = ++ymTok;
   const done = () => {
     if (tok !== ymTok) return;
-    ym.hidden = true; html.classList.remove('lock'); ymBusy = false; ymId = null;
+    ym.hidden = true; setLock('ym', false); ymBusy = false; ymId = null;
     if (ymReturn && ymReturn.focus && document.contains(ymReturn)) ymReturn.focus({ preventScroll: true });
     const f = afterClose; afterClose = null; if (f) f();
   };
@@ -443,13 +452,15 @@ function trapFocus(e, root) {
 document.addEventListener('keydown', e => {
   if (!$('#pass').hidden) { if (e.key === 'Escape') closePass(); else trapFocus(e, $('#passBox')); return; }
   if (!ym.hidden) { if (e.key === 'Escape') closeYacht(); else trapFocus(e, ymPanel); return; }
-  if (e.key === 'Escape' && html.classList.contains('menu-open')) toggleMenu(false);
+  if (html.classList.contains('menu-open')) { if (e.key === 'Escape') toggleMenu(false); }
 });
 
 /* ===================== Маршруты ===================== */
 function renderMap() {
-  $('#mapRoutes').innerHTML = ROUTES.map(r => `<path class="rt${state.mapRoute === r.id ? ' on' : ''}" id="rt-${r.id}" data-r="${r.id}" d="${r.path}" pathLength="1"/><path class="rt-dash${state.mapRoute === r.id ? ' on' : ''}" data-rd="${r.id}" d="${r.path}"/>`).join('');
+  const order = [...ROUTES.filter(r => r.id !== state.mapRoute), ...ROUTES.filter(r => r.id === state.mapRoute)];   /* выбранный — поверх */
+  $('#mapRoutes').innerHTML = order.map(r => `<path class="rt${state.mapRoute === r.id ? ' on' : ''}" id="rt-${r.id}" data-r="${r.id}" d="${r.path}" pathLength="1"/><path class="rt-dash${state.mapRoute === r.id ? ' on' : ''}" data-rd="${r.id}" d="${r.path}"/>`).join('');
   $('#mapPlaces').innerHTML = PLACES.map(p => `<g class="pl pl-${p.id}${p.home ? ' home' : ''}"><circle cx="${p.x}" cy="${p.y}" r="${p.home ? 7 : 4.5}"/><text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="${p.anchor}">${p.name}</text></g>`).join('');
+  mapRts = $$('#mapRoutes .rt');
   boat();
 }
 function boat() {
@@ -469,6 +480,7 @@ function pickMapRoute(id) {
   $$('#mapRoutes .rt-dash').forEach(p => p.classList.toggle('on', p.dataset.rd === id));
   const g = $('#mapRoutes'), on = $('#rt-' + id);   /* выбранный маршрут — поверх остальных */
   if (on) { g.appendChild(on); g.appendChild($(`[data-rd="${id}"]`, g)); }
+  mapRts = $$('#mapRoutes .rt'); reqScroll();
   boat();
 }
 function selectRoute(id, { quiet = false } = {}) {
@@ -489,6 +501,7 @@ $('#mapRoutes').addEventListener('click', e => { const p = e.target.closest('[da
 const unitLbl = u => t('u.' + u);
 function renderExtras() {
   $('#inclStrip').innerHTML = INCLUDED.map(x => `<div>${ico(x.id === 'skipper' ? 'wheel' : x.id)}<span>${esc(x.id === 'fuel' ? t('fuelAny') : L(x))}</span></div>`).join('');
+  unobserve($$('#xgrid .xcard'));
   $('#xgrid').innerHTML = EXTRAS.map((x, i) => `<article class="xcard rv" style="--d:${(i % 4) * .07}s">${ico(x.icon)}<h4>${esc(L(x))}</h4><p>${esc(L(x.d))}</p><div class="pr"><b>${money(x.price)}</b>${unitLbl(x.unit)}</div></article>`).join('');
   reveal($$('#xgrid .xcard, #inclStrip'));
 }
@@ -497,7 +510,8 @@ function renderExtras() {
 const isFree = (id, k) => !BUSY[id].has(k);
 function dateOk(id, k, dur = state.dur) {
   if (!k || k < MIN_DAY) return false;
-  if (dur === 'week') { for (let i = 0; i < 7; i++) if (!isFree(id, addDays(k, i))) return false; return true; }
+  /* неделя: посадка в день 0 в 17:00, высадка в день 7 в 09:00 — все 8 дней должны быть свободны */
+  if (dur === 'week') { for (let i = 0; i <= 7; i++) if (!isFree(id, addDays(k, i))) return false; return true; }
   return isFree(id, k);
 }
 function slotsFor(dur) {
@@ -553,7 +567,7 @@ const exLabel = (e, guests) => {
 const whenTxt = s => !s.date ? t('sum.noDate') : s.dur === 'week' ? `${fmtShort(s.date)} – ${fmtShort(addDays(s.date, 7))}` : fmtLong(s.date);
 
 function renderYPick() {
-  $('#ypick').innerHTML = YACHTS.map(y => `<button class="yopt" type="button" role="radio" aria-checked="${state.yacht === y.id}" data-y="${y.id}"><img src="img/${y.img}.webp" alt="" loading="lazy"><b>${esc(y.name)}</b><small>${esc(L(y.model))}<br>${t('c.guests', y.guests)} · ${t('c.from')} ${money(y.price.h2)}</small></button>`).join('');
+  $('#ypick').innerHTML = YACHTS.map(y => `<button class="yopt" type="button" aria-pressed="${state.yacht === y.id}" data-y="${y.id}"><img src="img/${y.img}.webp" alt="" loading="lazy"><b>${esc(y.name)}</b><small>${esc(L(y.model))}<br>${t('c.guests', y.guests)} · ${t('c.from')} ${money(y.price.h2)}</small></button>`).join('');
 }
 function renderCal() {
   const { y, m } = state.cal;
@@ -579,11 +593,11 @@ function renderCal() {
 }
 function renderDurs() {
   const y = byId(state.yacht);
-  $('#durs').innerHTML = DURATIONS.map(d => `<button class="dur" type="button" role="radio" data-dur="${d.id}" aria-checked="${state.dur === d.id}"><b>${t('dl.' + d.id)}</b><small>${money(y.price[d.id])}</small></button>`).join('');
+  $('#durs').innerHTML = DURATIONS.map(d => `<button class="dur" type="button" data-dur="${d.id}" aria-pressed="${state.dur === d.id}"><b>${t('dn.' + d.id)}</b><small>${t('dd.' + d.id)} · ${money(y.price[d.id])}</small></button>`).join('');
   const sl = slotsFor(state.dur), hint = $('#timeHint');
-  $('#slots').innerHTML = sl.map(s => `<button class="chip" type="button" role="radio" data-time="${s.hm}" aria-checked="${state.time === s.hm}" ${s.ok ? '' : 'disabled'}>${s.hm}</button>`).join('');
+  $('#slots').innerHTML = sl.map(s => `<button class="chip" type="button" data-time="${s.hm}" aria-pressed="${state.time === s.hm}" ${s.ok ? '' : 'disabled'}>${s.hm}</button>`).join('');
   $('#slots').hidden = !sl.length;
-  if (state.dur === 'sunset') hint.innerHTML = t('tm.sunset', state.time, sunsetOf(state.date));
+  if (state.dur === 'sunset') hint.innerHTML = t('tm.sunset', state.time, sunsetOf(state.date), addMin(state.time, 180));
   else if (state.dur === 'week') hint.innerHTML = state.date ? t('tm.week', fmtShort(state.date), fmtShort(addDays(state.date, 7))) : t('tm.weekNo');
   else hint.innerHTML = state.time ? t('tm.back', addMin(state.time, DUR(state.dur).hours * 60)) : t('tm.pick');
 }
@@ -659,16 +673,17 @@ $('#bkExtras').addEventListener('click', e => {
 const F = { name: $('#cName'), phone: $('#cPhone'), email: $('#cEmail'), wish: $('#cWish') };
 function validate() {
   const errs = [];
-  const set = (el, errEl, msg) => { el && el.setAttribute('aria-invalid', String(!!msg)); $(errEl).textContent = msg || ''; if (msg) errs.push(el || $(errEl)); };
-  set(null, '#errDate', state.date && dateOk(state.yacht, state.date) ? '' : t('e.date'));
-  set(null, '#errTime', state.time ? '' : t('e.time'));
-  set(F.name, '#eName', F.name.value.trim().length >= 2 ? '' : t('e.name'));
+  /* ключ ошибки хранится в data-k — при смене языка текст переводится заново */
+  const set = (el, errEl, key, focusEl) => { el && el.setAttribute('aria-invalid', String(!!key)); const e = $(errEl); e.dataset.k = key || ''; e.textContent = key ? t(key) : ''; if (key) errs.push(focusEl || el || e); };
+  set(null, '#errDate', state.date && dateOk(state.yacht, state.date) ? '' : 'e.date', $('#calGrid .day:not([disabled])') || $('#calNext'));
+  set(null, '#errTime', state.time ? '' : 'e.time', $('#slots .chip:not([disabled])') || $('#durs .dur'));
+  set(F.name, '#eName', F.name.value.trim().length >= 2 ? '' : 'e.name');
   const ph = F.phone.value.trim();
-  set(F.phone, '#ePhone', /^[+\d\s().-]+$/.test(ph) && ph.replace(/\D/g, '').length >= 9 ? '' : t('e.phone'));
-  set(F.email, '#eEmail', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.value.trim()) ? '' : t('e.email'));
+  set(F.phone, '#ePhone', /^[+\d\s().-]+$/.test(ph) && ph.replace(/\D/g, '').length >= 9 ? '' : 'e.phone');
+  set(F.email, '#eEmail', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(F.email.value.trim()) ? '' : 'e.email');
   return errs;
 }
-Object.entries({ name: '#eName', phone: '#ePhone', email: '#eEmail' }).forEach(([k, e]) => F[k].addEventListener('input', () => { if (F[k].getAttribute('aria-invalid') === 'true') { F[k].setAttribute('aria-invalid', 'false'); $(e).textContent = ''; } }));
+Object.entries({ name: '#eName', phone: '#ePhone', email: '#eEmail' }).forEach(([k, e]) => F[k].addEventListener('input', () => { if (F[k].getAttribute('aria-invalid') === 'true') { F[k].setAttribute('aria-invalid', 'false'); $(e).textContent = ''; $(e).dataset.k = ''; } }));
 $('#bk').addEventListener('submit', e => {
   e.preventDefault();
   const errs = validate();
@@ -676,7 +691,7 @@ $('#bk').addEventListener('submit', e => {
     toast(t('e.form'));
     const el = errs[0], box = el.closest('.step') || el;
     box.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
-    if (el.focus && el.tagName) setTimeout(() => el.focus({ preventScroll: true }), RM ? 0 : 500);
+    setTimeout(() => el.focus({ preventScroll: true }), RM ? 0 : 500);
     return;
   }
   const req = {
@@ -684,7 +699,8 @@ $('#bk').addEventListener('submit', e => {
     yacht: state.yacht, date: state.date, dur: state.dur, time: state.time, guests: state.guests, route: state.route,
     extras: { ...state.extras }, name: F.name.value.trim(), phone: F.phone.value.trim(), email: F.email.value.trim(), wish: F.wish.value.trim(), at: Date.now()
   };
-  store.set('salitre.last', req);
+  /* в браузере храним только саму заявку — без имени, телефона и e-mail */
+  store.set('salitre.last', { ref: req.ref, yacht: req.yacht, date: req.date, dur: req.dur, time: req.time, guests: req.guests, route: req.route, extras: req.extras, at: req.at });
   openPass(req);
   renderLast();
 });
@@ -704,59 +720,73 @@ function waText(req) {
     `${t('wa.route')}: ${r ? L(r) : t('bk.routeAny')}`,
     `${t('wa.extras')}: ${ex}`,
     `${t('wa.total')}: ${money(q.total)}${q.apa ? ` (${t('wa.apa')} ${money(q.apa)})` : ''}`,
-    `${t('wa.name')}: ${req.name}`,
-    `${t('wa.phone')}: ${req.phone} · ${req.email}`,
+    req.name ? `${t('wa.name')}: ${req.name}` : '',
+    req.phone ? `${t('wa.phone')}: ${req.phone} · ${req.email}` : '',
     req.wish ? `${t('wa.wish')}: ${req.wish}` : ''
   ].filter(Boolean).join('\n');
 }
 function openPass(req) {
+  if (!req || !byId(req.yacht) || !DUR(req.dur)) return;
+  if ($('#pass').hidden) passReturn = document.activeElement;
   lastReq = req;
   const y = byId(req.yacht), q = quote(req), r = ROUTES.find(x => x.id === req.route);
   const ex = q.extras.map(e => exLabel(e, req.guests)).join(', ') || t('none');
   $('#ticket').innerHTML = `<div class="tk-main">
-      <div class="tk-head"><div><b>SALITRE</b><small id="passTitle">${t('pass.title')}</small></div><div class="ref">${t('pass.ref')}<b>${req.ref}</b></div></div>
+      <div class="tk-head"><div><b>SALITRE</b><small id="passTitle">${t('pass.title')}</small></div><div class="ref">${t('pass.ref')}<b>${esc(req.ref)}</b></div></div>
       <div class="tk-route"><div><small>${t('pass.from')}</small><b>P. Banús</b></div><svg viewBox="0 0 64 24" aria-hidden="true"><path d="M2 16c6-6 12 6 18 0s12 6 18 0 12 6 18 0" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M54 6l8 6-8 6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><div><small>${t('pass.to')}</small><b>${esc(r ? L(r) : t('bk.routeAny'))}</b></div></div>
       <dl class="tk-grid">
-        <div class="w2"><dt>${t('pass.guest')}</dt><dd>${esc(req.name)}</dd></div>
+        <div class="w2"><dt>${t('pass.guest')}</dt><dd>${esc(req.name || '—')}</dd></div>
         <div><dt>${t('pass.yacht')}</dt><dd>${esc(y.name)}</dd></div>
-        <div><dt>${t('sum.guests')}</dt><dd>${req.guests}</dd></div>
+        <div><dt>${t('sum.guests')}</dt><dd>${esc(req.guests)}</dd></div>
         <div class="w2"><dt>${t('sum.date')}</dt><dd>${esc(whenTxt(req))}</dd></div>
-        <div><dt>${t('pass.board')}</dt><dd>${req.time}</dd></div>
+        <div><dt>${t('pass.board')}</dt><dd>${esc(req.time)}</dd></div>
         <div><dt>${t('sum.dur')}</dt><dd>${t('d.' + req.dur)}</dd></div>
         <div class="w4"><dt>${t('pass.extras')}</dt><dd>${esc(ex)}</dd></div>
       </dl>
       <div class="tk-foot"><div class="tot"><small>${t('pass.pay')}</small><b>${money(q.total)}</b></div><p>${t('pass.foot')}</p></div>
     </div>
-    <div class="tk-stub"><dl><div><dt>${t('pass.ref')}</dt><dd>${req.ref}</dd></div><div><dt>${t('pass.yacht')}</dt><dd>${esc(y.name)}</dd></div><div><dt>${t('pass.berth')}</dt><dd>Muelle Ribera</dd></div><div><dt>${t('pass.board')}</dt><dd>${req.date ? fmtShort(req.date) : ''} · ${req.time}</dd></div></dl><div class="bars" aria-hidden="true"></div></div>
+    <div class="tk-stub"><dl><div><dt>${t('pass.ref')}</dt><dd>${esc(req.ref)}</dd></div><div><dt>${t('pass.yacht')}</dt><dd>${esc(y.name)}</dd></div><div><dt>${t('pass.berth')}</dt><dd>Muelle Ribera</dd></div><div><dt>${t('pass.board')}</dt><dd>${req.date ? esc(fmtShort(req.date)) : ''} · ${esc(req.time)}</dd></div></dl><div class="bars" aria-hidden="true"></div></div>
     <div class="stamp" aria-hidden="true">${t('pass.stamp')}</div>`;
   $('#waBtn').href = `https://wa.me/${SITE.wa}?text=${encodeURIComponent(waText(req))}`;
   $('#toast').classList.remove('on');
-  $('#pass').hidden = false; html.classList.add('lock');
+  $('#pass').hidden = false; setLock('pass', true);
   $('#pass').scrollTop = 0;
   $('#passBox').focus({ preventScroll: true });
 }
-function closePass() { $('#pass').hidden = true; html.classList.remove('lock'); $('#bkSubmit').focus({ preventScroll: true }); }
+let passReturn = null;
+function closePass() {
+  $('#pass').hidden = true; setLock('pass', false);
+  const r = passReturn && document.contains(passReturn) ? passReturn : $('#bkSubmit'); passReturn = null;
+  r.focus({ preventScroll: true });
+}
 $('#pass').addEventListener('click', e => { if (e.target.closest('[data-pclose]')) closePass(); });
-$('#copyBtn').addEventListener('click', () => { if (lastReq) copyText(waText(lastReq)).then(() => toast(t('pass.copied'))); });
+$('#copyBtn').addEventListener('click', () => { if (lastReq) copyText(waText(lastReq)).then(ok => { if (ok) toast(t('pass.copied')); }); });
 function copyText(s) {
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).catch(() => legacyCopy(s));
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).then(() => true, () => legacyCopy(s));
   return Promise.resolve(legacyCopy(s));
 }
 function legacyCopy(s) {
   const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-  document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove();
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); return ok;
 }
 function renderLast() {
-  const r = store.get('salitre.last', null);
-  const ok = r && r.ref && byId(r.yacht) && DUR(r.dur);
-  $('#lastReq').hidden = !ok;
-  if (ok) $('#lastTxt').textContent = t('bk.last', r.ref, byId(r.yacht).name, whenTxt(r));
+  const r = validLast();
+  $('#lastReq').hidden = !r;
+  if (r) $('#lastTxt').textContent = t('bk.last', r.ref, byId(r.yacht).name, whenTxt(r).replace(/\.$/, ''));
 }
-$('#lastOpen').addEventListener('click', () => { const r = store.get('salitre.last', null); if (r) openPass(r); });
+function validLast() {
+  const r = store.get('salitre.last', null);
+  if (!r || typeof r !== 'object' || !/^SAL-[A-Z0-9]{2,6}$/.test(r.ref) || !byId(r.yacht) || !DUR(r.dur)) return null;
+  return { ref: r.ref, yacht: r.yacht, dur: r.dur, date: /^\d{4}-\d\d-\d\d$/.test(r.date) ? r.date : null, time: /^\d\d:\d\d$/.test(r.time) ? r.time : '',
+    guests: clamp(+r.guests || 1, 1, byId(r.yacht).guests), route: ROUTES.some(x => x.id === r.route) ? r.route : '',
+    extras: Object.fromEntries(EXTRAS.map(x => [x.id, clamp(+(r.extras || {})[x.id] || 0, 0, 56)])), name: '', phone: '', email: '', wish: '' };
+}
+$('#lastOpen').addEventListener('click', () => { const r = validLast(); if (r) openPass(r); });
 
 /* ===================== Отзывы, вопросы, строка ===================== */
 function renderReviews() {
-  $('#revs').innerHTML = REVIEWS.map((r, i) => `<figure class="rev rv" style="--d:${i * .07}s"><span class="q" aria-hidden="true">“</span><blockquote>${esc(L(r))}</blockquote><figcaption><span><b>${esc(r.name)}</b>${esc(r.from)}</span><span style="text-align:right"><span class="stars" aria-label="${r.stars}/5">★★★★★</span><br><span class="y">${esc(r.yacht)}</span></span></figcaption></figure>`).join('');
+  unobserve($$('#revs .rev'));
+  $('#revs').innerHTML = REVIEWS.map((r, i) => `<figure class="rev rv" style="--d:${i * .07}s"><span class="q" aria-hidden="true">“</span><blockquote>${esc(L(r))}</blockquote><figcaption><span><b>${esc(r.name)}</b>${esc(L(r.from))}</span><span style="text-align:right"><span class="stars" aria-label="${r.stars}/5">★★★★★</span><br><span class="y">${esc(r.yacht)}</span></span></figcaption></figure>`).join('');
   reveal($$('#revs .rev'));
 }
 function renderFaq() {
@@ -777,6 +807,7 @@ function renderSunTimes() {
 /* ===================== Язык ===================== */
 function renderAll() {
   applyStatic(); renderSearch(); renderFilters(); renderFleet(); renderMap(); renderRoutes(); renderExtras(); renderBooking(); renderReviews(); renderFaq(); renderMarquee(); renderSunTimes(); renderLast();
+  $$('.err[data-k]').forEach(e => { e.textContent = e.dataset.k ? t(e.dataset.k) : ''; });
   if (!ym.hidden && ymId) fillModal(byId(ymId));
   if (!$('#pass').hidden && lastReq) openPass(lastReq);
   reveal($$('.chap'));
@@ -791,12 +822,37 @@ $$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.data
 
 /* ===================== Появление, прокрутка, меню ===================== */
 const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+function unobserve(els) { if (io) els.forEach(el => io.unobserve(el)); }
 function reveal(els) { els.forEach(el => { if (!el || el.classList.contains('in')) return; if (io && !RM) io.observe(el); else el.classList.add('in'); }); }
 
 function toggleMenu(on) {
+  if (html.classList.contains('menu-open') === on) return;
   html.classList.toggle('menu-open', on);
   $('#burger').setAttribute('aria-expanded', String(on));
   $('#menu').setAttribute('aria-hidden', String(!on));
+  setLock('menu', on);
+  if (on) { const f = $('#menu a'); f && f.focus({ preventScroll: true }); } else $('#burger').focus({ preventScroll: true });
+}
+
+/* блокировка прокрутки фона (iOS < 16 игнорирует overflow:hidden — фиксируем body) и пауза сцены */
+const locks = new Set();
+let lockY = 0;
+function setLock(reason, on) {
+  const was = locks.size > 0;
+  if (on) locks.add(reason); else locks.delete(reason);
+  const now = locks.size > 0;
+  if (was === now) return;
+  const b = document.body;
+  if (now) {
+    lockY = scrollY;
+    Object.assign(b.style, { position: 'fixed', top: -lockY + 'px', left: '0', right: '0', width: '100%' });
+    html.classList.add('lock');
+  } else {
+    Object.assign(b.style, { position: '', top: '', left: '', right: '', width: '' });
+    html.classList.remove('lock');
+    window.scrollTo({ top: lockY, behavior: 'instant' });
+  }
+  try { window.__scene?.setPaused?.(now); } catch (e) { /* сцена необязательна */ }
 }
 $('#burger').addEventListener('click', () => toggleMenu(!html.classList.contains('menu-open')));
 
@@ -834,38 +890,43 @@ if (FINE && !RM) {
   document.addEventListener('pointerout', e => { const b = e.target.closest && e.target.closest('.btn.mag'); if (b && !b.contains(e.relatedTarget)) b.style.translate = ''; });
 }
 
-/* прокрутка: линия прогресса, шапка, параллакс, карта, закат */
+/* прокрутка: линия прогресса, шапка, параллакс, карта, закат — сначала все чтения, потом все записи */
 const topEl = $('#top'), heroIn = $('#heroIn'), sunset = $('#sunset'), mapEl = $('#map');
 const navLinks = $$('.nav a');
-let ticking = false, sunStep = -1;
+const chapNos = $$('.chap .no');
+const sunStepsEls = $$('#sunSteps .sun-step'), sunDots = $$('.sun-dots i');
+const navSecs = ['fleet', 'routes', 'sunset', 'booking', 'faq'].map(id => document.getElementById(id));
+let mapRts = [];
+let ticking = false, sunStep = -1, lastSp = '', lastNav = null;
 function onScroll() {
   ticking = false;
-  const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
-  html.style.setProperty('--sp', max > 0 ? (y / max).toFixed(4) : 0);
+  /* чтения */
+  const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh, wide = innerWidth > 640;
+  const noRects = !RM && wide ? chapNos.map(n => n.getBoundingClientRect()) : null;
+  const mr = mapEl.getBoundingClientRect(), sr = sunset.getBoundingClientRect();
+  const secTops = navSecs.map(el => el ? el.getBoundingClientRect().top : Infinity);
+  /* расчёты */
+  const sp = max > 0 ? (y / max).toFixed(4) : '0';
+  const mp = RM ? 1 : clamp((vh - mr.top) / (vh * .55 + mr.height * .4), 0, 1);
+  const ssp = clamp(-sr.top / Math.max(1, sr.height - vh), 0, 1);
+  const st = ssp < .34 ? 0 : ssp < .67 ? 1 : 2;
+  let cur = ''; secTops.forEach((tp, i) => { if (tp < vh * .4) cur = navSecs[i].id; });
+  /* записи */
+  if (sp !== lastSp) { lastSp = sp; html.style.setProperty('--sp', sp); }
   topEl.classList.toggle('solid', y > 40);
   if (!RM) {
     if (y < vh * 1.2) { heroIn.style.transform = `translate3d(0,${(y * .22).toFixed(1)}px,0)`; heroIn.style.opacity = String(clamp(1 - y / (vh * .75), 0, 1)); }
-    if (innerWidth > 640) $$('.chap .no').forEach(n => { const r = n.getBoundingClientRect(); if (r.bottom > -100 && r.top < vh + 100) n.style.transform = `translate3d(0,${((r.top + r.height / 2 - vh / 2) * -.12).toFixed(1)}px,0)`; });
+    if (noRects) chapNos.forEach((n, i) => { const r = noRects[i]; if (r.bottom > -100 && r.top < vh + 100) n.style.transform = `translate3d(0,${((r.top + r.height / 2 - vh / 2) * -.12).toFixed(1)}px,0)`; });
   }
-  /* маршруты рисуются по мере прокрутки */
-  const mr = mapEl.getBoundingClientRect();
-  const mp = RM ? 1 : clamp((vh - mr.top) / (vh * .55 + mr.height * .4), 0, 1);
-  $$('#mapRoutes .rt').forEach((p, i) => p.style.setProperty('--draw', clamp(mp * 1.6 - i * .12, 0, 1).toFixed(3)));
-  /* глава «Закат»: три шага */
-  const sr = sunset.getBoundingClientRect();
-  const sp = clamp(-sr.top / Math.max(1, sr.height - vh), 0, 1);
-  sunset.style.setProperty('--p', sp.toFixed(4));
-  const st = sp < .34 ? 0 : sp < .67 ? 1 : 2;
+  mapRts.forEach((p, i) => p.style.setProperty('--draw', clamp(mp * 1.6 - i * .12, 0, 1).toFixed(3)));
+  sunset.style.setProperty('--p', ssp.toFixed(4));
   if (st !== sunStep) {
     sunStep = st; sunset.dataset.step = st;
-    $$('#sunSteps .sun-step').forEach((s, i) => { s.classList.toggle('on', i === st); s.classList.toggle('off', i < st); s.setAttribute('aria-hidden', String(i !== st)); });
-    $$('.sun-dots i').forEach((d, i) => d.classList.toggle('on', i <= st));
+    sunStepsEls.forEach((s, i) => { s.classList.toggle('on', i === st); s.classList.toggle('off', i < st); s.setAttribute('aria-hidden', String(i !== st)); });
+    sunDots.forEach((d, i) => d.classList.toggle('on', i <= st));
   }
-  window.__salitreApp && (window.__salitreApp.sunset = sp);
-  /* активный пункт меню */
-  let cur = '';
-  ['fleet', 'routes', 'sunset', 'booking', 'faq'].forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < vh * .4) cur = id; });
-  navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+  if (window.__salitreApp) window.__salitreApp.sunset = ssp;
+  if (cur !== lastNav) { lastNav = cur; navLinks.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur)); }
 }
 const reqScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
 addEventListener('scroll', reqScroll, { passive: true });
@@ -886,7 +947,6 @@ function toast(msg) {
 
 /* ===================== Старт ===================== */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-{ const last = store.get('salitre.last', null); if (last && last.name) { F.name.value = last.name; F.phone.value = last.phone || ''; F.email.value = last.email || ''; } }
 renderAll();
 reveal($$('.rv, .clip, .wave, #fin'));
 onScroll();
@@ -897,5 +957,5 @@ window.__salitreApp = { openYacht, closeYacht, state, quote, setLang, selectRout
 
 /* живая вода и 3D-океан (scene.js, агент-моушн) */
 if (html.classList.contains('gl') && !html.classList.contains('rm')) {
-  import('./scene.js?v=1').then(m => { window.__scene = m.start({ hero: document.getElementById('hero-water'), ocean: document.getElementById('ocean'), lang }); }).catch(e => console.warn('scene', e));
+  import('./scene.js?v=2').then(m => { window.__scene = m.start({ hero: document.getElementById('hero-water'), ocean: document.getElementById('ocean'), lang }); }).catch(e => console.warn('scene', e));
 }

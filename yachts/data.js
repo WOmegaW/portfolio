@@ -39,10 +39,10 @@ window.SALITRE = (function () {
       }
     },
     {
-      id: 'noir', name: 'Noir', type: 'motor', img: 'noir', gallery: ['noir', 'night', 'coast'],
+      id: 'noir', name: 'Noir', type: 'motor', img: 'noir', gallery: ['noir', 'marina', 'sunset'],
       length: 42, guests: 12, cabins: 6, crew: 9, year: 2019, speed: 15, fuelH: 2, deposit: 15000,
       price: { h2: 4600, h4: 7400, h8: 12500, sunset: 6200, week: 79000 },
-      tag: { ru: 'Эксплорер', es: 'Explorer', en: 'Explorer' },
+      tag: { ru: 'Для недели', es: 'Para semanas', en: 'Week-long' },
       model: { ru: 'Эксплорер · 42 м', es: 'Explorer · 42 m', en: 'Explorer · 42 m' },
       desc: {
         ru: 'Тёмный корпус, шесть кают и экипаж из девяти человек. Для тех, кто уходит на неделю: Гибралтар, Сотогранде, а дальше — куда позовёт ветер.',
@@ -63,7 +63,7 @@ window.SALITRE = (function () {
       }
     },
     {
-      id: 'vela', name: 'Vela', type: 'sail', img: 'vela', gallery: ['vela', 'night', 'coast'],
+      id: 'vela', name: 'Vela', type: 'sail', img: 'vela', gallery: ['vela', 'night', 'sunset'],
       length: 15, guests: 8, cabins: 3, crew: 1, year: 2018, speed: 9, fuelH: 8, deposit: 2000,
       price: { h2: 520, h4: 890, h8: 1500, sunset: 690, week: 8900 },
       tag: { ru: 'Под парусом', es: 'A vela', en: 'Under sail' },
@@ -75,7 +75,7 @@ window.SALITRE = (function () {
       }
     },
     {
-      id: 'arena', name: 'Arena', type: 'cat', img: 'beach', gallery: ['beach', 'lagoon', 'sunset'],
+      id: 'arena', name: 'Arena', type: 'cat', img: 'beach', gallery: ['beach', 'sunset', 'night'],
       length: 14, guests: 12, cabins: 4, crew: 2, year: 2022, speed: 10, fuelH: 4, deposit: 2500,
       price: { h2: 690, h4: 1180, h8: 1990, sunset: 920, week: 11500 },
       tag: { ru: 'Для семьи', es: 'En familia', en: 'For families' },
@@ -186,23 +186,23 @@ window.SALITRE = (function () {
   ];
 
   const REVIEWS = [
-    { name: 'Lucía M.', from: 'Madrid', yacht: 'Brisa', stars: 5,
+    { name: 'Lucía M.', from: { ru: 'Мадрид', es: 'Madrid', en: 'Madrid' }, yacht: 'Brisa', stars: 5,
       ru: 'Дельфины подошли к самому носу. Капитан Хави заглушил моторы, и мы минут десять просто смотрели. Дети до сих пор рассказывают.',
       es: 'Los delfines llegaron hasta la proa. El capitán Javi paró motores y estuvimos diez minutos solo mirando. Los niños aún lo cuentan.',
       en: 'Dolphins came right up to the bow. Captain Javi cut the engines and we just watched for ten minutes. The kids still talk about it.' },
-    { name: 'Анна и Илья', from: 'Москва', yacht: 'Vela', stars: 5,
+    { name: 'Анна и Илья', from: { ru: 'Москва', es: 'Moscú', en: 'Moscow' }, yacht: 'Vela', stars: 5,
       ru: 'Закат под парусом — лучшее, что было за отпуск. Тихо, только вода и ветер. Шампанское было холодным, шкипер — очень деликатным.',
       es: 'El atardecer a vela fue lo mejor de las vacaciones. Silencio, solo agua y viento. El champán frío y el patrón muy discreto.',
       en: 'Sunset under sail was the best part of our holiday. Silence, just water and wind. Cold champagne and a very discreet skipper.' },
-    { name: 'James T.', from: 'London', yacht: 'Aurora', stars: 5,
+    { name: 'James T.', from: { ru: 'Лондон', es: 'Londres', en: 'London' }, yacht: 'Aurora', stars: 5,
       ru: 'Отмечали 40-летие друга. Шеф готовил дорадо прямо на борту, а дрон снял яхту так, будто это реклама. Всё — по одному сообщению в WhatsApp.',
       es: 'Celebramos los 40 de un amigo. El chef hizo dorada a bordo y el dron grabó el yate como un anuncio. Todo con un solo WhatsApp.',
       en: 'We celebrated a friend’s 40th. The chef grilled sea bream on board and the drone shot the yacht like a commercial. All arranged with one WhatsApp.' },
-    { name: 'Sophie & Marc', from: 'Lyon', yacht: 'Arena', stars: 5,
+    { name: 'Sophie & Marc', from: { ru: 'Лион', es: 'Lyon', en: 'Lyon' }, yacht: 'Arena', stars: 5,
       ru: 'С тремя детьми катамаран — спасение: не качает, сетка на носу, жилеты по размеру. Перенесли день из-за ветра бесплатно.',
       es: 'Con tres niños el catamarán fue un acierto: no se mueve, red en proa, chalecos a medida. Cambiamos el día por el viento sin coste.',
       en: 'With three kids the catamaran was perfect: steady, a net at the bow, fitted vests. We moved the day for wind at no cost.' },
-    { name: 'Dmitri K.', from: 'Dubai', yacht: 'Noir', stars: 5,
+    { name: 'Dmitri K.', from: { ru: 'Дубай', es: 'Dubái', en: 'Dubai' }, yacht: 'Noir', stars: 5,
       ru: 'Неделя до Гибралтара и обратно. Экипаж помнил, кто какой кофе пьёт. APA потратили меньше половины — остаток вернули в тот же день.',
       es: 'Una semana hasta Gibraltar y vuelta. La tripulación recordaba el café de cada uno. Del APA gastamos menos de la mitad y nos devolvieron el resto ese día.',
       en: 'A week to Gibraltar and back. The crew remembered everyone’s coffee. We used under half the APA and got the rest back the same day.' }
