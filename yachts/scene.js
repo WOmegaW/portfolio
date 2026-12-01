@@ -238,7 +238,6 @@ in vec2 vUv; out vec4 fragColor;
 uniform vec2 uRes; uniform float uImgA, uZoom, uTime, uEnc; uniform int uN;
 uniform vec4 uPts[${MAX_PTS}];   // xy, возраст, скорость (свежие — первыми)
 uniform float uArc[${MAX_PTS}];  // длина пути от «носа»
-uniform vec4 uRest;              // мягкая рябь, когда курсор замер: xy, возраст, сила
 ${SIMPLEX}
 vec2 coverUV(vec2 s){
   float A = uRes.x / uRes.y; vec2 u = s - 0.5;
@@ -252,17 +251,18 @@ float kelvin(float x, float y, float a, float u, float amp){
   float W = min(0.3536 * x, 0.0025 + 0.36 * a * max(u, 0.12)); // клин 19.5°, но не шире, чем успели разойтись волны
   float A = amp * exp(-a / 1.8) / sqrt(1.0 + 12.0 * x);    // затухание и расплывание
   // расходящиеся волны: короткие косые гребни у линии каспа
-  float lamD = 0.0055 + 0.0035 * a;
+  float lamD = 0.0045 + 0.003 * a;
   float kd = 6.2831853 / lamD;
-  float pd = kd * (0.578 * x + 0.816 * ay) - 7.0 * a;
+  float pd = kd * (0.578 * x + 0.816 * ay + 0.18 * ay * ay / (W + 0.003)) - 7.0 * a; // гребни чуть изогнуты
   float edge = (ay - 0.9 * W) / (0.3 * W + 0.0015);
-  float eD = exp(-edge * edge) + 0.3 * smoothstep(W, 0.25 * W, ay);
+  float eD = exp(-edge * edge) + 0.12 * smoothstep(W, 0.25 * W, ay);
   eD *= 0.65 + 0.35 * snoise(vec2(x * 160.0, ay * 60.0));   // короткогребнистость
   // поперечные волны внутри клина — длина растёт со скоростью
   float lamT = clamp(0.012 * u, 0.006, 0.022);
   float pt = 6.2831853 / lamT * (x + 1.2 * ay * ay / (x + 0.004)) - 5.0 * a;
   float eT = smoothstep(W, 0.35 * W, ay) * smoothstep(0.0, 0.012, x) * 0.4;
-  return A * (eD * sin(pd) * 0.0019 + eT * sin(pt) * 0.0014);
+  float cD = pow(0.5 + 0.5 * sin(pd), 3.0) * 2.0 - 0.62;   // острые узкие гребни, пологие подошвы
+  return A * (eD * cD * 0.0019 + eT * sin(pt) * 0.0012);
 }
 void main(){
   vec2 s = vec2(vUv.x, 1.0 - vUv.y);
@@ -292,24 +292,15 @@ void main(){
     float hy = kelvin(X + e * T.y, Y + e * Nn.y, AG, UU, amp);
     g = vec2(hx - h0, hy - h0) / e;
     // турбулентная пена по оси следа: расплывается, рвётся и тает за 3–5 с
-    float wf = 0.0016 + 0.0035 * min(AG, 4.0) + 0.012 * min(max(X, 0.0), 0.25);
+    float wf = 0.0013 + 0.003 * min(AG, 4.0) + 0.02 * min(max(X, 0.0), 0.25);
     float core = exp(-(Y * Y) / (wf * wf)) * smoothstep(-0.003, 0.002, X);
     // рваная пена: вытянутые вдоль следа клочья + мелкая рябь, с возрастом рвётся сильнее
-    float brk = snoise(vec2(X * 55.0, Y * 240.0) + vec2(0.0, AG * 0.4)) * 0.6 + snoise(P * 210.0 + vec2(uTime * 0.04, 0.0)) * 0.4;
-    foam = 1.4 * core * amp * exp(-AG / 1.6) * (0.55 + 0.45 * exp(-X * 18.0)) * smoothstep(-0.25, 0.6, brk + 0.35 - AG * 0.18);
+    float brk = snoise(vec2(X * 31.0, Y * 170.0) + vec2(0.0, AG * 0.4)) * 0.45 + snoise(P * 260.0 + vec2(uTime * 0.04, 0.0)) * 0.55;
+    foam = 1.4 * core * amp * exp(-AG / 1.6) * (0.3 + 0.7 * exp(-X * 9.0)) * smoothstep(-0.35, 0.65, brk + 0.3 - AG * 0.18 - X * 0.4);
     float W = min(0.3536 * max(X, 0.0), 0.0025 + 0.36 * AG * max(UU, 0.12));
     float cusp = exp(-pow((abs(Y) - 0.9 * W) / (0.25 * W + 0.0012), 2.0)) * step(0.0, X);
     foam += cusp * amp * exp(-AG / 0.7) * 0.35 * smoothstep(0.4, 0.8, brk);
     whip = core * amp * exp(-AG / 2.5) * 0.6;
-  }
-  // курсор замер — одна мягкая расходящаяся рябь
-  if (uRest.w > 0.0){
-    vec2 dv = P - uRest.xy; float r = length(dv) + 1e-5; float a = uRest.z;
-    float r0 = 0.002 + 0.045 * a; float w = 0.003 + 0.005 * a; float x = r - r0;
-    float k = 6.2831853 / (0.0055 + 0.002 * a);
-    float env = exp(-x * x / (w * w)) * exp(-a * 1.3) * uRest.w / (1.0 + 30.0 * r0) * 0.0007;
-    float dh = env * (k * cos(x * k) - 2.0 * x / (w * w) * sin(x * k));
-    g += dv / r * dh;
   }
   vec4 o = vec4(g, clamp(foam, 0.0, 1.0), clamp(whip, 0.0, 1.0));
   if (uEnc > 0.5) o.xy = clamp(o.xy * 0.5 + 0.5, 0.0, 1.0); // 8-битный запасной формат
@@ -350,14 +341,14 @@ function createHero(host, Q) {
 
   const ptsArr = Array.from({ length: MAX_PTS }, () => new THREE.Vector4());
   const arcArr = new Array(MAX_PTS).fill(0);
-  const RU = { uRes: U.uRes, uImgA: U.uImgA, uZoom: U.uZoom, uTime: U.uTime, uEnc: { value: half ? 0 : 1 }, uN: { value: 0 }, uPts: { value: ptsArr }, uArc: { value: arcArr }, uRest: { value: new THREE.Vector4() } };
+  const RU = { uRes: U.uRes, uImgA: U.uImgA, uZoom: U.uZoom, uTime: U.uTime, uEnc: { value: half ? 0 : 1 }, uN: { value: 0 }, uPts: { value: ptsArr }, uArc: { value: arcArr } };
   const rmat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: RIP_FRAG, uniforms: RU, depthTest: false, depthWrite: false });
   const rmesh = new THREE.Mesh(quad, rmat); rmesh.frustumCulled = false;
   const rscene = new THREE.Scene(); rscene.add(rmesh);
 
   let W = 1, H = 1, dpr = 1, ready = false, shown = false, ripClear = false;
   const pts = []; // {x, y, t0, u} — старые в начале
-  let lastP = null, rest = null, lastMove = 0, restDone = true;
+  let lastP = null;
 
   function resize() {
     if (dead) return;
@@ -385,17 +376,16 @@ function createHero(host, Q) {
     return { x: (ux / z + 0.5) * IMG_A, y: uy / z + 0.5 };
   }
 
-  function pointer(cx, cy, tap) {
+  function pointer(cx, cy) {
     const p = toP(cx, cy); const now = performance.now() / 1000; const t = U.uTime.value;
     if (!p) { lastP = null; return; }
-    if (tap) { rest = { x: p.x, y: p.y, t0: t, a: 0.7 }; }
     if (!lastP || now - lastP.t > 0.6) { lastP = { ...p, t: now, u: 0 }; return; }
     const dt = now - lastP.t; const d = Math.hypot(p.x - lastP.x, p.y - lastP.y);
     if (d < 0.006) return;
     const u = lerp(lastP.u, d / Math.max(dt, 1e-3), 0.5); // сглаженная скорость, долей высоты фото в секунду
     pts.push({ x: p.x, y: p.y, t0: t, u });
     if (pts.length > MAX_PTS) pts.shift();
-    lastP = { ...p, t: now, u }; lastMove = now; restDone = false;
+    lastP = { ...p, t: now, u };
   }
 
   async function load() {
@@ -417,12 +407,6 @@ function createHero(host, Q) {
     U.uBob.value.set(0.0045 * Math.sin(t * 0.52) + 0.0018 * Math.sin(t * 1.13 + 1.0), 1 + 0.0022 * Math.sin(t * 0.7 + 0.4), 0.00035 * Math.sin(t * 0.31), 0.00045 * Math.sin(t * 0.43 + 2.0));
     U.uBob2.value.set(0.03 * Math.sin(t * 0.8 + 0.5) + 0.012 * Math.sin(t * 1.7), 0.0007 * Math.sin(t * 0.45 + 1.0), 0.0006 * Math.sin(t * 0.6));
 
-    // курсор замер после движения → одна мягкая рябь
-    const now = performance.now() / 1000;
-    if (!restDone && lastP && now - lastMove > 0.35) { rest = { x: lastP.x, y: lastP.y, t0: t, a: 0.55 }; restDone = true; }
-    if (rest && t - rest.t0 > 3.5) rest = null;
-    RU.uRest.value.set(rest ? rest.x : 0, rest ? rest.y : 0, rest ? t - rest.t0 : 0, rest ? rest.a : 0);
-
     // путь следа: свежие точки первыми, длина пути от «носа»
     while (pts.length && t - pts[0].t0 > 5.0) pts.shift();
     const n = pts.length; RU.uN.value = n;
@@ -432,7 +416,7 @@ function createHero(host, Q) {
       if (j > 0) { const q = pts[n - j]; arc += Math.hypot(q.x - p.x, q.y - p.y); }
       ptsArr[j].set(p.x, p.y, Math.max(0, t - p.t0), p.u); arcArr[j] = arc;
     }
-    const active = n > 1 || !!rest;
+    const active = n > 1;
     if (active || !ripClear) {
       renderer.setRenderTarget(rt); renderer.render(rscene, cam); renderer.setRenderTarget(null);
       ripClear = !active;
@@ -459,7 +443,7 @@ function createHero(host, Q) {
     canvas.remove(); host.classList.remove('live');
   }
 
-  return { canvas, renderer, resize, render, load, pointer, get trail() { return pts.length; }, release() { lastP = null; }, setQuality, destroy, get ready() { return ready; }, _dbg: { pts, U } };
+  return { canvas, renderer, resize, render, load, pointer, get trail() { return pts.length; }, release() { lastP = null; }, setQuality, destroy, get ready() { return ready; } };
 }
 
 // =====================================================================
@@ -876,7 +860,7 @@ export function start({ hero, ocean } = {}) {
 
   if (hero) {
     try {
-      H = createHero(hero, Q); window.__H = H; //DBG
+      H = createHero(hero, Q);
       guard('hero', hero, H);
       const h = H;
       h.load().then(() => { if (!h._killed) state.hero = 'gl'; }).catch(e => { warn('hero', e && e.message); kill(h); });
@@ -889,7 +873,7 @@ export function start({ hero, ocean } = {}) {
 
   // курсор / палец → след на воде (пассивно, прокрутку не блокируем)
   const onMove = (e) => { if (!H || e.pointerType === 'touch') return; H.pointer(e.clientX, e.clientY); };
-  const onTouch = (e) => { if (!H) return; const t = e.touches && e.touches[0]; if (t) H.pointer(t.clientX, t.clientY, e.type === 'touchstart'); };
+  const onTouch = (e) => { if (!H) return; const t = e.touches && e.touches[0]; if (t) H.pointer(t.clientX, t.clientY); };
   const onEnd = () => { if (H) H.release(); };
   window.addEventListener('pointermove', onMove, { passive: true });
   window.addEventListener('touchstart', onTouch, { passive: true });
