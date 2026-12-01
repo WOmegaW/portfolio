@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports.
 ---
 

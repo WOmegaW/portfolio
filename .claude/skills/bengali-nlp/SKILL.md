@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: bengali-nlp
 description: Bengali (Bangla) text processing patterns including Unicode normalization, script detection, tokenization, conjunct handling, and Bangla-specific NLP best practices for AI applications.
 metadata:

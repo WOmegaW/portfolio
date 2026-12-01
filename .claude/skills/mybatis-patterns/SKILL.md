@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: mybatis-patterns
 description: MyBatis and MyBatis-Spring patterns for mapper design, XML and annotation SQL, result mapping, dynamic SQL safety, transactions, batching, pagination, and query performance. Use when building or reviewing Java persistence code with MyBatis, Spring Boot, MyBatis-Spring, or MyBatis-based legacy applications.
 metadata:

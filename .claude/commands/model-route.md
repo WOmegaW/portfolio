@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Recommend the best model tier for the current task based on complexity, risk, and budget.
 ---
 

@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 name: prompt-caching-strategy
 description: >-
   Optimize LLM prompt caching hit rate to reduce API costs and improve latency.

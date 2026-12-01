@@ -1,4 +1,5 @@
 ---
+disable-model-invocation: true
 description: Run the ECC formatter quality gate for a single file and report remediation steps.
 ---
 
