@@ -957,5 +957,5 @@ window.__salitreApp = { openYacht, closeYacht, state, quote, setLang, selectRout
 
 /* живая вода и 3D-океан (scene.js, агент-моушн) */
 if (html.classList.contains('gl') && !html.classList.contains('rm')) {
-  import('./scene.js?v=3').then(m => { window.__scene = m.start({ hero: document.getElementById('hero-water'), ocean: document.getElementById('ocean'), lang }); }).catch(e => console.warn('scene', e));
+  import('./scene.js?v=4').then(m => { window.__scene = m.start({ hero: document.getElementById('hero-water'), ocean: document.getElementById('ocean'), lang }); }).catch(e => console.warn('scene', e));
 }
