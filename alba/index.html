@@ -66,17 +66,11 @@ img{display:block;max-width:100%}
 @keyframes introOut{to{clip-path:inset(0 0 100% 0);visibility:hidden}}
 .intro-screen{clip-path:inset(0 0 0 0)}
 
-/* ---------- курсор ---------- */
+/* ---------- курсор: только тихая точка ---------- */
 .cursor{display:none}
 .fine:not(.rm) .cursor{display:block;position:fixed;left:0;top:0;z-index:90;pointer-events:none}
-.cursor-dot,.cursor-ring{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform}
-.cursor-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--ivory)}
-.cursor-ring{width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid rgba(243,232,218,.55);display:grid;place-items:center;
-  transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background-color .35s,border-color .35s}
-.cursor-ring span{font:400 11px/1 var(--text);letter-spacing:.04em;opacity:0;transition:opacity .25s;white-space:nowrap;color:var(--ink)}
-.cursor.is-link .cursor-ring{width:58px;height:58px;margin:-29px 0 0 -29px;border-color:var(--amber)}
-.cursor.is-label .cursor-ring{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--ivory);border-color:var(--ivory)}
-.cursor.is-label .cursor-ring span{opacity:1}
+.cursor-dot{position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--ivory);opacity:.85;will-change:transform;transition:width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),opacity .3s}
+.cursor.is-link .cursor-dot{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--amber)}
 .cursor.is-hidden{opacity:0}
 
 /* ---------- шапка ---------- */
@@ -130,7 +124,7 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 .gl .hero-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .no-gl .hero-title{position:absolute;left:0;right:0;top:18vh;text-align:center;font:400 clamp(96px,22vw,300px)/1 var(--display);letter-spacing:.12em;padding-left:.12em;
   background:linear-gradient(180deg,#F8EBDA,#F1D2AE 62%,#E39C62);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px;max-width:var(--max);width:100%;margin:0 auto}
+.hero-row{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;max-width:var(--max);width:100%;margin:0 auto}
 .hero-sub{font:400 clamp(20px,2vw,28px)/1.25 var(--display);margin:0;max-width:22ch;text-wrap:balance}
 .hero-drag{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;justify-self:center;padding-bottom:16px}
 .hero-drag svg{width:44px;height:12px}
@@ -148,7 +142,7 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 }
 
 /* ---------- главы-ноты ---------- */
-.chapter{position:relative;min-height:165vh;padding:0 var(--gutter)}
+.chapter{position:relative;min-height:118vh;padding:0 var(--gutter)}
 .panel{position:sticky;top:26vh;max-width:var(--max);margin:0 auto;padding-top:6vh}
 .panel-in{max-width:31rem}
 .panel .meta{display:flex;gap:26px;margin-top:30px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:31rem;flex-wrap:wrap}
@@ -156,8 +150,8 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 .no-gl .chapter{min-height:auto;padding-block:16vh}
 .no-gl .panel{position:static}
 @media (max-width:760px){
-  .chapter{min-height:150svh;padding-top:93svh}
-  .panel{top:48svh;padding-top:0}
+  .chapter{min-height:122svh;padding-top:72svh}
+  .panel{top:44svh;padding-top:0}
   .panel-in{text-shadow:0 1px 2px rgba(6,6,16,.5),0 2px 22px rgba(6,6,16,.75)}
   .no-gl .chapter{padding-top:16vh}
 }
@@ -281,6 +275,93 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 .toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));z-index:70;transform:translate(-50%,220%);visibility:hidden;padding:14px 20px;border-radius:999px;
   background:var(--ivory);color:var(--ink);font-size:14px;box-shadow:0 18px 40px -14px rgba(0,0,0,.6);transition:transform .55s var(--ease),visibility .55s;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0);visibility:visible}
+
+/* ---------- подсказка вращения — прямо на флаконе ---------- */
+.rot-hint{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);z-index:3;display:flex;align-items:center;gap:10px;padding:10px 18px 10px 14px;border-radius:999px;
+  background:rgba(250,243,233,.94);color:var(--ink);font-size:14px;font-weight:400;pointer-events:none;box-shadow:0 10px 34px -10px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.4) inset;
+  opacity:0;transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.rot-hint svg{width:30px;height:12px;color:var(--amber-d)}
+.anim .rot-hint{animation:hintIn .8s var(--ease) 1.6s forwards, hintPulse 2.6s ease-in-out 2.6s infinite}
+.rm .rot-hint{opacity:1;animation:none}
+.rot-hint svg{animation:hintArrows 2.6s ease-in-out 2.6s infinite}
+.rot-hint.gone{animation:none!important;opacity:0!important;transform:translate(-50%,-30%) scale(.96)!important;visibility:hidden;transition:opacity .4s,transform .4s,visibility 0s .4s}
+@keyframes hintIn{to{opacity:1}}
+@keyframes hintPulse{0%,100%{box-shadow:0 10px 34px -10px rgba(0,0,0,.55),0 0 0 0 rgba(231,168,102,.0)}50%{box-shadow:0 10px 34px -10px rgba(0,0,0,.55),0 0 0 8px rgba(231,168,102,.18)}}
+@keyframes hintArrows{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.no-gl .rot-hint{display:none}
+@media (max-width:760px){.rot-hint{top:47%;font-size:13px;padding:9px 15px 9px 12px}}
+
+/* ---------- ароматы с этой нотой (в главах) ---------- */
+.picks{margin-top:26px;max-width:40rem}
+.picks-k{font-size:13px;color:var(--muted);margin:0 0 10px}
+.picks-row{display:flex;gap:10px;flex-wrap:wrap}
+.pick{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:7px 8px 7px 7px;border-radius:16px;min-width:0;flex:0 1 268px;
+  background:rgba(14,11,24,.5);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-shadow:none}
+.pick-ph{width:40px;height:50px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#15111D,#2B1F31);display:block}
+.pick-ph img{width:100%;height:100%;object-fit:cover;transform:scale(1.35) translateY(6%)}
+.pick-ph svg{width:100%;height:100%;padding:4px}
+.pick-tx{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.pick-tx b{font:400 17px/1.2 var(--display);text-wrap:balance}
+@media (max-width:760px){.pick-tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.pick-tx span{font-size:13px;color:var(--ivory-2);font-variant-numeric:tabular-nums}
+.pick-add{min-height:36px;padding:0 14px;border-radius:999px;border:0;cursor:pointer;background:var(--ivory);color:var(--ink);font-size:13px;white-space:nowrap;
+  transition:background-color .25s,transform .2s var(--ease)}
+.pick-add:hover{background:#fff}.pick-add:active{transform:scale(.95)}
+.pick-add.done{background:var(--amber)}
+@media (max-width:760px){
+  .picks{margin-top:16px;margin-right:calc(-1*var(--gutter))}
+  .picks-k{margin-bottom:8px}
+  .picks-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:var(--gutter);scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+  .picks-row::-webkit-scrollbar{display:none}
+  .pick{flex:0 0 248px;scroll-snap-align:start}
+  .chapter .lead{font-size:15px;line-height:1.6}
+  .chapter h2{margin-bottom:14px}
+  .panel .meta{display:none}
+}
+@media (max-width:760px) and (max-height:700px){.chapter .lead{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+
+/* «Похоже на …» в составе */
+.match{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0;padding:9px 9px 9px 14px;border-radius:14px;background:rgba(231,168,102,.12);border:1px solid rgba(231,168,102,.35);font-size:14px}
+.match[hidden]{display:none}
+.match .m-t{color:var(--ivory)}
+
+/* ---------- навигатор по разделам ---------- */
+.dots{position:fixed;right:max(14px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);z-index:45;--prog:0}
+.dots ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;position:relative}
+.dots-line{position:absolute;right:13px;top:14px;bottom:14px;width:1px;background:rgba(243,232,218,.22)}
+.dots-line i{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--amber);transform:scaleY(var(--prog));transform-origin:top}
+.dots button{position:relative;display:flex;align-items:center;justify-content:flex-end;width:28px;height:28px;border:0;background:none;cursor:pointer;padding:0}
+.dots button::after{content:"";width:7px;height:7px;margin-right:10px;border-radius:50%;background:rgba(243,232,218,.45);box-shadow:0 0 0 3px rgba(10,8,18,.35);transition:transform .35s var(--ease),background-color .35s}
+.dots button:hover::after{background:var(--ivory)}
+.dots button.on::after{background:var(--amber);transform:scale(1.55)}
+.dots .dl{position:absolute;right:34px;white-space:nowrap;font-size:12px;letter-spacing:.02em;padding:5px 10px;border-radius:999px;background:rgba(16,12,26,.72);color:var(--ivory);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateX(6px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none}
+.fine .dots button:hover .dl,.dots button:focus-visible .dl{opacity:1;transform:none}
+.dots.light .dots-line{background:rgba(28,27,41,.2)}
+.dots.light button::after{background:rgba(28,27,41,.35);box-shadow:none}
+.dots.light button.on::after{background:var(--sea)}
+@media (max-width:760px){
+  .dots{right:2px}
+  .dots ol{gap:0}
+  .dots button{width:18px;height:22px}
+  .dots button::after{width:5px;height:5px;margin-right:6px;box-shadow:none}
+  .dots-line{right:8px}
+  .dots .dl{display:none}
+}
+
+/* ---------- постоянная кнопка покупки ---------- */
+.buybar{position:fixed;right:max(56px,calc(env(safe-area-inset-right) + 56px));bottom:max(22px,env(safe-area-inset-bottom));z-index:46;display:flex;align-items:center;gap:10px;
+  height:48px;padding:0 8px 0 20px;border-radius:999px;text-decoration:none;font-size:14px;white-space:nowrap;color:var(--ink);background:rgba(250,243,233,.95);
+  box-shadow:0 14px 40px -14px rgba(0,0,0,.6);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .45s var(--ease),transform .45s var(--ease)}
+.buybar.on{opacity:1;transform:none;pointer-events:auto}
+.buybar .bb-p{color:rgba(23,19,32,.62);font-variant-numeric:tabular-nums}
+.buybar .bb-n{display:grid;place-items:center;min-width:32px;height:32px;border-radius:999px;background:var(--ink);color:var(--ivory);font-size:13px;font-variant-numeric:tabular-nums;padding:0 8px}
+.buybar:not(.has) .bb-n{background:transparent;color:transparent;min-width:12px;padding:0}
+@media (max-width:760px){
+  .buybar{left:50%;right:auto;transform:translate(-50%,16px);bottom:max(14px,env(safe-area-inset-bottom));height:44px;font-size:13px}
+  .buybar.on{transform:translate(-50%,0)}
+  .toast{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}
+}
 .rm *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 </style>
 </head>
@@ -289,7 +370,7 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 <canvas id="gl" aria-hidden="true"></canvas>
 <div class="backdrop" aria-hidden="true"></div>
 <div class="grain" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true"><div class="cursor-ring"><span></span></div><div class="cursor-dot"></div></div>
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -325,13 +406,12 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
 
 <main>
   <div class="gl-zone">
-  <section class="hero" id="top" data-k="0" data-cursor="drag">
+  <section class="hero" id="top" data-k="0">
     <h1 class="hero-title">ALBA</h1>
     <svg class="fallback-bottle" viewBox="0 0 200 300" aria-hidden="true"><use href="#bottle"/></svg>
-    <span class="hero-geo">36°30′ N  4°53′ W</span>
+    <div class="rot-hint" id="rot-hint" aria-hidden="true"><svg viewBox="0 0 40 16"><path d="M7 3 2 8l5 5M33 3l5 5-5 5M2 8h36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="hero.hint">Gira el frasco</span></div>
     <div class="hero-row">
       <p class="hero-sub split" data-i="hero.sub" data-reveal>Casa de perfumes de autor. Marbella, al amanecer.</p>
-      <div class="hero-drag fade" data-reveal style="--d:500ms"><svg viewBox="0 0 44 12" aria-hidden="true"><path d="M5 1 1 6l4 5M39 1l4 5-4 5M1 6h42" fill="none" stroke="currentColor" stroke-width="1"/></svg><span data-i="hero.drag">Arrastra para girar el frasco</span></div>
       <div class="hero-cta fade" data-reveal style="--d:650ms">
         <a class="btn magnet" href="#notas" data-i="hero.cta">Descubrir las notas</a>
       </div>
@@ -343,33 +423,37 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
       <p class="k fade" data-reveal data-i="c1.k">El frasco</p>
       <h2 class="split" data-reveal data-i="c1.t">Doce milímetros de vidrio, ámbar dentro</h2>
       <p class="lead fade" data-reveal style="--d:250ms" data-i="c1.p"></p>
+      <div class="picks fade" data-reveal style="--d:450ms" data-tags="icon"></div>
       <div class="meta fade" data-reveal style="--d:400ms">
         <div><span data-i="c1.m1">Vidrio</span><b>12 mm</b></div><div><span data-i="c1.m2">Peso</span><b>480 g</b></div><div><span data-i="c1.m3">Volumen</span><b>50 ml</b></div>
       </div>
     </div></div>
   </section>
 
-  <section class="chapter" data-k="2">
+  <section class="chapter" id="flor" data-k="2">
     <div class="panel"><div class="panel-in">
       <p class="k fade" data-reveal data-i="c2.k">Nota de salida</p>
       <h2 class="split" data-reveal data-i="c2.t">Azahar del casco antiguo</h2>
       <p class="lead fade" data-reveal style="--d:250ms" data-i="c2.p"></p>
+      <div class="picks fade" data-reveal style="--d:450ms" data-tags="azahar,citrus"></div>
     </div></div>
   </section>
 
-  <section class="chapter" data-k="3">
+  <section class="chapter" id="mar" data-k="3">
     <div class="panel"><div class="panel-in">
       <p class="k fade" data-reveal data-i="c3.k">Nota de corazón</p>
       <h2 class="split" data-reveal data-i="c3.t">Sal, espuma y piedra mojada</h2>
       <p class="lead fade" data-reveal style="--d:250ms" data-i="c3.p"></p>
+      <div class="picks fade" data-reveal style="--d:450ms" data-tags="sea"></div>
     </div></div>
   </section>
 
-  <section class="chapter" data-k="4">
+  <section class="chapter" id="madera" data-k="4">
     <div class="panel"><div class="panel-in">
       <p class="k fade" data-reveal data-i="c4.k">Nota de fondo</p>
       <h2 class="split" data-reveal data-i="c4.t">Cedro, jara y un hilo de humo</h2>
       <p class="lead fade" data-reveal style="--d:250ms" data-i="c4.p"></p>
+      <div class="picks fade" data-reveal style="--d:450ms" data-tags="wood,smoke"></div>
     </div></div>
   </section>
 
@@ -383,6 +467,7 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
         <div class="scent" aria-live="polite">
           <span class="scent-name" id="scent-name">Azahar 07:18</span>
           <p class="scent-desc" id="scent-desc"></p>
+          <p class="match" id="match" hidden><span class="m-t"></span><button type="button" class="pick-add"></button></p>
         </div>
         <fieldset class="notes">
           <legend class="sr" data-i="mix.legend">Notas</legend>
@@ -447,9 +532,11 @@ h2{font:400 clamp(40px,5.6vw,82px)/1.02 var(--display);letter-spacing:-.005em;ma
     </footer>
   </div>
 </main>
+<nav class="dots" id="dots"><span class="dots-line" aria-hidden="true"><i></i></span><ol></ol></nav>
+<a class="buybar" id="buybar" href="#coleccion"><span class="bb-t">Colección</span><span class="bb-p"></span><span class="bb-n" aria-hidden="true">0</span></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

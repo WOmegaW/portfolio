@@ -164,8 +164,11 @@ const PARTICLE_VS = /* glsl */`
 attribute vec3 aP1; attribute vec3 aP2; attribute vec3 aP3; attribute vec3 aP4; attribute vec3 aP5;
 attribute vec4 aRnd; attribute vec3 aT0; attribute vec3 aT1;
 uniform int uFrom; uniform int uTo; uniform float uT;
-uniform float uTime, uPR, uSize, uAspect, uTanHalf, uPush, uRad, uBurst, uDrift, uAlpha;
-uniform vec2 uPtr; uniform vec4 uMix;
+uniform float uTime, uPR, uSize, uAspect, uTanHalf, uBurst, uDrift, uAlpha;
+uniform vec4 uMix;
+#define WAKE_N 12
+uniform vec4 uWakeA[WAKE_N]; // xy — точка следа (NDC), zw — направление движения (единичный, в долях высоты)
+uniform vec2 uWakeB[WAKE_N]; // x — сила (∝ скорости, гаснет со временем), y — ширина (растёт с возрастом → V-образный след)
 uniform vec3 uC[18]; uniform vec3 uNote[4]; uniform float uBright[6];
 varying vec3 vCol; varying float vA;
 
@@ -229,16 +232,27 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vec4 cp = projectionMatrix * mv;
   vec2 nd = cp.xy / cp.w;
-  vec2 d = nd - uPtr; d.x *= uAspect;
-  float r = length(d);
-  float f = uPush * smoothstep(uRad, 0.0, r);
-  vec2 dir = d / max(r, 1e-4);
-  mv.xy += (dir + vec2(-dir.y, dir.x)*0.45) * f * 0.2 * (-mv.z) * uTanHalf * (0.6 + aRnd.x*0.8);
+  // след катера: частицы расходятся в стороны от пути указателя и чуть увлекаются вперёд,
+  // затем плавно возвращаются (сила следа гаснет). Неподвижный указатель ничего не делает.
+  vec2 off = vec2(0.0);
+  for (int i = 0; i < WAKE_N; i++) {
+    vec2 b = uWakeB[i];
+    if (b.x < 0.002) continue;
+    vec4 a = uWakeA[i];
+    vec2 d = (nd - a.xy) * vec2(uAspect, 1.0);
+    float w = b.y;
+    float e = exp(-dot(d, d) / (w * w));
+    vec2 perp = vec2(-a.w, a.z);
+    float side = dot(d, perp) / w;          // производная гауссианы: 0 на линии пути, максимум по бокам
+    off += (perp * side * 1.8 + a.zw * 0.55) * e * b.x * w;
+  }
+  float f = clamp(length(off) * 9.0, 0.0, 1.0);
+  mv.xy += off * (-mv.z) * uTanHalf * (0.75 + aRnd.x * 0.5);
   gl_Position = projectionMatrix * mv;
 
   float sz = 0.55 + aRnd.y*0.9;
-  gl_PointSize = clamp(uSize * sz * uPR * (1.0 + f*1.2) / -mv.z, 1.0, 48.0);
-  vCol = mix(c0, c1, t) * (1.0 + f*0.8);
+  gl_PointSize = clamp(uSize * sz * uPR * (1.0 + f*0.35) / -mv.z, 1.0, 48.0);
+  vCol = mix(c0, c1, t) * (1.0 + f*0.45);
   float tw = 0.72 + 0.28*sin(uTime*1.7 + aRnd.w*40.0);
   vA = mix(a0, a1, t) * tw * uAlpha * smoothstep(0.7, 2.4, -mv.z);
 }`;
@@ -623,9 +637,10 @@ export function createScene(canvas, opt = {}) {
   const PU = {
     uFrom: { value: 0 }, uTo: { value: 0 }, uT: { value: 0 }, uTime: { value: 0 }, uPR: { value: dpr },
     uSize: { value: (Q.mobile ? 15 : 17) * Math.min(1.6, densityK) }, uAspect: { value: 1 }, uTanHalf: { value: Math.tan(THREE.MathUtils.degToRad(17.5)) },
-    uPush: { value: 0 }, uRad: { value: Q.mobile ? 0.34 : 0.26 }, uBurst: { value: 0 }, uDrift: { value: reduced ? 0.4 : 1 },
+    uBurst: { value: 0 }, uDrift: { value: reduced ? 0.4 : 1 },
     uAlpha: { value: 0.5 * Math.min(1.8, densityK) },
-    uPtr: { value: new THREE.Vector2(9, 9) }, uMix: { value: new THREE.Vector4(0.25, 0.25, 0.25, 0.25) },
+    uWakeA: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uWakeB: { value: Array.from({ length: 12 }, () => new THREE.Vector2()) },
+    uMix: { value: new THREE.Vector4(0.25, 0.25, 0.25, 0.25) },
     uC: { value: SHAPE_COLORS.flat().map(h => new THREE.Color(h)) }, uNote: { value: NOTE_PART.map(h => new THREE.Color(h)) },
     uBright: { value: [0.38, 1.0, 0.8, 0.85, 0.95, 0.55] },
   };
@@ -639,7 +654,11 @@ export function createScene(canvas, opt = {}) {
   // ---- состояние ----
   let W = 1, H = 1, narrow = false, distK = 1;
   let sTarget = 0, sCur = 0, time = 0, intro = reduced ? 1 : 0, introOn = reduced, introAt = 0;
-  const ptr = new THREE.Vector2(9, 9), ptrS = new THREE.Vector2(9, 9); let pushT = 0, parX = 0, parY = 0, parXs = 0, parYs = 0;
+  let parX = 0, parY = 0, parXs = 0, parYs = 0;
+  // след указателя: короткая история точек со сглаженной скоростью
+  const wake = []; let wLast = null, wVx = 0, wVy = 0, wakeE = 0;
+  const WAKE_LIFE = 1.15;
+  const wakeAmp = (smp, now) => { const age = now - smp.t; if (age > WAKE_LIFE) return 0; const k = 1 - age / WAKE_LIFE; return Math.min(1, smp.sp * 0.6) * k * k * (3 - 2 * k) * Math.min(1, age * 14 + 0.25); };
   let rotIdle = 0.5, rotUser = 0, rotVel = 0, dragging = false, burst = 0;
   const mixT = new THREE.Vector4(0.25, 0.25, 0.25, 0.25); const liqT = new THREE.Color('#d98a2b');
   let running = false, raf = 0, last = 0, dirty = true;
@@ -717,9 +736,18 @@ export function createScene(canvas, opt = {}) {
     liquidMat.color.lerp(liqT, reduced ? 1 : k);
     U.liq.value.copy(liquidMat.color).multiplyScalar(0.55);
 
-    ptrS.lerp(ptr, reduced ? 1 : 1 - Math.exp(-dt * 14));
-    PU.uPtr.value.copy(ptrS);
-    PU.uPush.value = reduced ? 0 : damp(PU.uPush.value, pushT, pushT > PU.uPush.value ? 6 : 2.2, dt);
+    // след: сила ∝ скорости, плавное затухание (кривая «вода успокаивается»), ширина растёт с возрастом
+    const now = performance.now() / 1000;
+    while (wake.length && now - wake[0].t > WAKE_LIFE) wake.shift();
+    wakeE = 0;
+    for (let i = 0; i < 12; i++) {
+      const smp = wake[wake.length - 1 - i];
+      const A = PU.uWakeA.value[i], B = PU.uWakeB.value[i];
+      if (!smp || reduced) { B.set(0, 0.1); continue; }
+      const age = now - smp.t, amp = wakeAmp(smp, now);
+      A.set(smp.x, smp.y, smp.dx, smp.dy); B.set(amp, 0.07 + age * 0.3);
+      wakeE += amp;
+    }
     burst = damp(burst, 0, 2.2, dt); PU.uBurst.value = reduced ? 0 : Math.sin(Math.min(1, burst) * Math.PI) * 0.9 * (burst > 0.001 ? 1 : 0);
     PU.uTime.value = time;
   }
@@ -790,8 +818,22 @@ export function createScene(canvas, opt = {}) {
     get running() { return running; },
     setScroll(s) { sTarget = s; dirty = true; },
     playIntro() { if (!introOn) { introOn = true; introAt = performance.now(); } },
-    setPointer(nx, ny, active) { ptr.set(nx, ny); pushT = active ? 1 : 0; if (!Q.mobile) { parX = nx; parY = ny; } dirty = true; },
-    release() { pushT = 0; },
+    setPointer(nx, ny) {
+      if (!Q.mobile) { parX = nx; parY = ny; }
+      const t = performance.now() / 1000;
+      if (wLast) {
+        const dt = Math.max(1e-3, t - wLast.t);
+        if (dt < 0.028) return; // не чаще ~35 раз в секунду — след ровнее
+        const vx = (nx - wLast.x) * camera.aspect / dt, vy = (ny - wLast.y) / dt;
+        const k = dt > 0.2 ? 1 : 0.45; // после паузы старая скорость не тянется в новое движение
+        wVx = lerp(wVx, vx, k); wVy = lerp(wVy, vy, k);
+        const sp = Math.hypot(wVx, wVy);
+        if (sp > 0.05) wake.push({ x: nx, y: ny, dx: wVx / sp, dy: wVy / sp, sp, t });
+        if (wake.length > 12) wake.shift();
+      }
+      wLast = { x: nx, y: ny, t }; dirty = true;
+    },
+    release() { wLast = null; },
     dragStart() { dragging = true; rotVel = 0; },
     dragBy(dxPx, dtS) { const d = dxPx * 0.009; rotUser += d; rotVel = dtS > 0 ? clamp(d / dtS, -8, 8) : rotVel; dirty = true; },
     dragEnd() { dragging = false; },
@@ -810,6 +852,6 @@ export function createScene(canvas, opt = {}) {
     burst() { burst = 1; },
     jump() { sCur = sTarget; dirty = true; }, // для автотестов: без плавного догона
     snapshots,
-    info() { return { count: N, drawN, dpr, narrow, s: sCur, rot: bottle.rotation.y, push: PU.uPush.value, liq: "#" + liquidMat.color.getHexString(), title: title.visible, reveal: titleU.uReveal.value, map: !!titleU.uMap.value, dis: U.dis.value, from: PU.uFrom.value, to: PU.uTo.value, t: PU.uT.value }; },
+    info() { return { count: N, drawN, dpr, narrow, s: sCur, rot: bottle.rotation.y, wake: reduced ? 0 : wake.slice(-12).reduce((a, w) => a + wakeAmp(w, performance.now() / 1000), 0), liq: "#" + liquidMat.color.getHexString(), title: title.visible, reveal: titleU.uReveal.value, map: !!titleU.uMap.value, dis: U.dis.value, from: PU.uFrom.value, to: PU.uTo.value, t: PU.uT.value }; },
   };
 }

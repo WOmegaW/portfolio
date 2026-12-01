@@ -14,7 +14,9 @@ const T = {
     'nav.notes': 'Notas', 'nav.compose': 'Compón', 'nav.coll': 'Colección', 'nav.atelier': 'Taller', bag: 'Muestras',
     'hero.sub': 'Casa de perfumes de Marbella. Hechos al amanecer.',
     'hero.drag': 'Arrastra para girar el frasco', 'hero.dragT': 'Desliza de lado para girar el frasco', 'hero.cta': 'Descubrir las notas',
-    'cur.drag': 'Girar',
+    'hero.hint': 'Gira el frasco', 'picks.icon': 'Los más queridos', 'picks.note': 'Con esta nota', 'pick.add': 'Añadir', 'pick.added': 'Añadido',
+    'buy.t': 'Colección', 'buy.from': 'desde {p} €', 'mix.match': 'Se parece a {name} — {price} €', 'mix.matchAdd': 'Añadir',
+    'dot.0': 'Inicio', 'dot.1': 'El frasco', 'dot.2': 'Azahar', 'dot.3': 'Mar', 'dot.4': 'Madera', 'dot.5': 'Compón', 'dot.6': 'Colección', 'dot.7': 'Taller', 'dots': 'Secciones de la página',
     'c1.k': 'El frasco', 'c1.t': 'Doce milímetros de vidrio, ámbar dentro',
     'c1.p': 'Tallamos cada frasco en vidrio macizo y lo llenamos a mano. Pesa como un canto de playa y guarda la luz de las seis de la mañana.',
     'c1.m1': 'Vidrio', 'c1.m2': 'Peso', 'c1.m3': 'Volumen',
@@ -31,7 +33,7 @@ const T = {
     'mix.toast': 'Muestra reservada: {name}. Te esperamos en el taller.',
     'mix.desc': 'Abre con {a}, late con {b} y se queda en {c}.',
     'ph.citrus': 'bergamota y piel de limón', 'ph.flor': 'azahar recién abierto', 'ph.wood': 'cedro y jara', 'ph.sea': 'sal y piedra mojada',
-    'coll.t': 'La colección', 'coll.p': 'Cuatro extractos de 50 ml en vidrio macizo. Tapones de latón, alabastro, ónice y vidrio ahumado.',
+    'coll.t': 'La colección', 'coll.p': 'Seis extractos de 50 ml en vidrio macizo. Tapones de latón, alabastro, ónice y vidrio ahumado.',
     'coll.add': 'Añadir', 'coll.added': 'Añadido', 'coll.toast': '{name} está en tu bolsa.',
     'at.k': 'El taller', 'at.t': 'Cuarenta metros cuadrados en el casco antiguo',
     'at.p': 'Somos dos perfumistas y un soplador de vidrio. Hacemos 300 frascos al mes y numeramos cada uno a mano.',
@@ -48,7 +50,9 @@ const T = {
     'nav.notes': 'Ноты', 'nav.compose': 'Состав', 'nav.coll': 'Коллекция', 'nav.atelier': 'Мастерская', bag: 'Пробники',
     'hero.sub': 'Парфюмерный дом из Марбельи. Ароматы, рождённые на рассвете.',
     'hero.drag': 'Потяните, чтобы повернуть флакон', 'hero.dragT': 'Проведите вбок, чтобы повернуть флакон', 'hero.cta': 'Открыть ноты',
-    'cur.drag': 'Вращать',
+    'hero.hint': 'Поверните флакон', 'picks.icon': 'Самые любимые', 'picks.note': 'С этой нотой', 'pick.add': 'Добавить', 'pick.added': 'Добавлено',
+    'buy.t': 'Коллекция', 'buy.from': 'от {p} €', 'mix.match': 'Похоже на {name} — {price} €', 'mix.matchAdd': 'Добавить',
+    'dot.0': 'Начало', 'dot.1': 'Флакон', 'dot.2': 'Цветы апельсина', 'dot.3': 'Море', 'dot.4': 'Дерево', 'dot.5': 'Состав', 'dot.6': 'Коллекция', 'dot.7': 'Мастерская', 'dots': 'Разделы страницы',
     'c1.k': 'Флакон', 'c1.t': 'Двенадцать миллиметров стекла и янтарь внутри',
     'c1.p': 'Каждый флакон мы вытачиваем из цельного стекла и наполняем вручную. Он тяжёлый, как морская галька, и держит свет шести утра.',
     'c1.m1': 'Стекло', 'c1.m2': 'Вес', 'c1.m3': 'Объём',
@@ -65,7 +69,7 @@ const T = {
     'mix.toast': 'Пробник «{name}» забронирован. Ждём вас в мастерской.',
     'mix.desc': 'Начало — {a}. Сердце — {b}. Шлейф — {c}.',
     'ph.citrus': 'бергамот и лимонная цедра', 'ph.flor': 'только что раскрывшиеся цветы апельсина', 'ph.wood': 'кедр и ладанник', 'ph.sea': 'морская соль и мокрый камень',
-    'coll.t': 'Коллекция', 'coll.p': 'Четыре экстракта по 50 мл в цельном стекле. Крышки из латуни, алебастра, оникса и дымчатого стекла.',
+    'coll.t': 'Коллекция', 'coll.p': 'Шесть экстрактов по 50 мл в цельном стекле. Крышки из латуни, алебастра, оникса и дымчатого стекла.',
     'coll.add': 'Добавить', 'coll.added': 'Добавлено', 'coll.toast': '«{name}» — в вашей корзине.',
     'at.k': 'Мастерская', 'at.t': 'Сорок квадратных метров в старом городе',
     'at.p': 'Нас трое: два парфюмера и стеклодув. Мы делаем 300 флаконов в месяц и нумеруем каждый вручную.',
@@ -82,7 +86,9 @@ const T = {
     'nav.notes': 'Notes', 'nav.compose': 'Compose', 'nav.coll': 'Collection', 'nav.atelier': 'Atelier', bag: 'Samples',
     'hero.sub': 'A perfume house from Marbella. Made at first light.',
     'hero.drag': 'Drag to turn the bottle', 'hero.dragT': 'Swipe sideways to turn the bottle', 'hero.cta': 'Discover the notes',
-    'cur.drag': 'Turn',
+    'hero.hint': 'Turn the bottle', 'picks.icon': 'Most loved', 'picks.note': 'With this note', 'pick.add': 'Add', 'pick.added': 'Added',
+    'buy.t': 'Collection', 'buy.from': 'from {p} €', 'mix.match': 'Close to {name} — {price} €', 'mix.matchAdd': 'Add',
+    'dot.0': 'Start', 'dot.1': 'The bottle', 'dot.2': 'Orange blossom', 'dot.3': 'Sea', 'dot.4': 'Wood', 'dot.5': 'Compose', 'dot.6': 'Collection', 'dot.7': 'Atelier', 'dots': 'Page sections',
     'c1.k': 'The bottle', 'c1.t': 'Twelve millimetres of glass, amber within',
     'c1.p': 'Each bottle is cut from solid glass and filled by hand. It weighs like a beach pebble and holds the light of six in the morning.',
     'c1.m1': 'Glass', 'c1.m2': 'Weight', 'c1.m3': 'Volume',
@@ -99,7 +105,7 @@ const T = {
     'mix.toast': 'Sample of {name} reserved. See you at the atelier.',
     'mix.desc': 'Opens with {a}, settles into {b}, lingers as {c}.',
     'ph.citrus': 'bergamot and lemon peel', 'ph.flor': 'fresh orange blossom', 'ph.wood': 'cedar and rockrose', 'ph.sea': 'sea salt and wet stone',
-    'coll.t': 'The collection', 'coll.p': 'Four 50 ml extraits in solid glass. Caps in brass, alabaster, onyx and smoked glass.',
+    'coll.t': 'The collection', 'coll.p': 'Six 50 ml extraits in solid glass. Caps in brass, alabaster, onyx and smoked glass.',
     'coll.add': 'Add', 'coll.added': 'Added', 'coll.toast': '{name} is in your bag.',
     'at.k': 'The atelier', 'at.t': 'Forty square metres in the old town',
     'at.p': 'Two perfumers and a glassblower. We make 300 bottles a month and number each one by hand.',
@@ -116,19 +122,28 @@ const T = {
 
 // коллекция (названия — на испанском во всех языках, как у бренда)
 const PERFUMES = [
-  { id: 'alba', name: 'Alba 06:42', liq: '#E7B54C', price: 165, cap: 'brass', label: ['ALBA', 'EXTRAIT DE PARFUM', '06:42', 'MARBELLA — 50 ML'],
+  { id: 'alba', name: 'Alba 06:42', liq: '#E7B54C', price: 165, cap: 'brass', tags: ['icon', 'azahar', 'citrus'], mix: [0.45, 0.4, 0.1, 0.05],
     notes: { es: 'Bergamota, azahar, almizcle blanco', ru: 'Бергамот, цветы апельсина, белый мускус', en: 'Bergamot, orange blossom, white musk' },
     desc: { es: 'La primera luz sobre el paseo marítimo.', ru: 'Первый свет над набережной.', en: 'First light over the seafront.' } },
-  { id: 'marea', name: 'Marea Baja', liq: '#7DB8B0', price: 165, cap: 'alabaster', label: ['ALBA', 'EXTRAIT DE PARFUM', 'MAREA BAJA', 'MARBELLA — 50 ML'],
+  { id: 'abril', name: 'Azahar de Abril', liq: '#F2CF7E', price: 155, cap: 'alabaster', tags: ['azahar', 'flor'], mix: [0.25, 0.65, 0.05, 0.05],
+    notes: { es: 'Azahar, neroli, miel de romero', ru: 'Цветы апельсина, нероли, розмариновый мёд', en: 'Orange blossom, neroli, rosemary honey' },
+    desc: { es: 'La plaza de los Naranjos una mañana de abril.', ru: 'Площадь Наранхос апрельским утром.', en: 'Plaza de los Naranjos on an April morning.' } },
+  { id: 'marea', name: 'Marea Baja', liq: '#7DB8B0', price: 165, cap: 'alabaster', tags: ['sea', 'flor'], mix: [0.1, 0.15, 0.1, 0.65],
     notes: { es: 'Sal marina, algas, iris', ru: 'Морская соль, водоросли, ирис', en: 'Sea salt, seaweed, iris' },
     desc: { es: 'La orilla cuando el agua se retira.', ru: 'Берег, когда вода отступает.', en: 'The shore as the water pulls back.' } },
-  { id: 'cedro', name: 'Cedro Negro', liq: '#6E3414', price: 185, cap: 'onyx', label: ['ALBA', 'EXTRAIT DE PARFUM', 'CEDRO NEGRO', 'MARBELLA — 50 ML'],
+  { id: 'piedra', name: 'Piedra Mojada', liq: '#A9CDBF', price: 170, cap: 'smoke', tags: ['sea', 'citrus', 'wood'], mix: [0.35, 0.05, 0.2, 0.4],
+    notes: { es: 'Sal, limón verde, vetiver', ru: 'Соль, зелёный лимон, ветивер', en: 'Salt, green lemon, vetiver' },
+    desc: { es: 'Las rocas de la orilla después de la ola.', ru: 'Камни у берега после волны.', en: 'Shore rocks after the wave.' } },
+  { id: 'cedro', name: 'Cedro Negro', liq: '#6E3414', price: 185, cap: 'onyx', tags: ['icon', 'wood', 'smoke'], mix: [0.05, 0.05, 0.8, 0.1],
     notes: { es: 'Cedro, jara, humo de abedul', ru: 'Кедр, ладанник, берёзовый дым', en: 'Cedar, rockrose, birch smoke' },
     desc: { es: 'Una hoguera apagada en la sierra.', ru: 'Погасший костёр в горах.', en: 'A burnt-out fire in the hills.' } },
-  { id: 'jara', name: 'Jara', liq: '#A5481E', price: 175, cap: 'smoke', label: ['ALBA', 'EXTRAIT DE PARFUM', 'JARA', 'MARBELLA — 50 ML'],
+  { id: 'jara', name: 'Jara', liq: '#A5481E', price: 175, cap: 'smoke', tags: ['wood', 'amber'], mix: [0.15, 0.25, 0.55, 0.05],
     notes: { es: 'Láudano, ámbar, higuera', ru: 'Лабданум, амбра, инжир', en: 'Labdanum, amber, fig leaf' },
     desc: { es: 'Resina caliente en el camino de Istán.', ru: 'Горячая смола на дороге в Истан.', en: 'Warm resin on the road to Istán.' } },
 ];
+PERFUMES.forEach(p => { p.label = ['ALBA', 'EXTRAIT DE PARFUM', p.id === 'alba' ? '06:42' : p.name.toUpperCase(), 'MARBELLA — 50 ML']; });
+const MIN_PRICE = Math.min(...PERFUMES.map(p => p.price));
+
 
 let lang = (() => {
   try { const s = localStorage.getItem('alba.lang'); if (s && T[s]) return s; } catch (e) {}
@@ -155,8 +170,10 @@ function applyLang() {
     if (el.classList.contains('split')) split(el);
   });
   $all('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('.cursor-ring span').textContent = t('cur.drag');
   renderCards();
+  renderPicks();
+  renderDots();
+  renderBuybar();
   updateScent(true);
 }
 $all('.lang button').forEach(b => b.addEventListener('click', () => {
@@ -185,6 +202,7 @@ function addToBag() {
   bagN++; $('#bag-n').textContent = bagN;
   try { sessionStorage.setItem('alba.bag', String(bagN)); } catch (e) {}
   const b = $('.bag'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  if (typeof updateBuybar === 'function') updateBuybar();
 }
 let toastT = 0;
 function toast(msg) {
@@ -228,6 +246,15 @@ function updateScent(instant) {
       nameTimer = setTimeout(() => { nm.textContent = name; nm.classList.remove('swap'); }, 180);
     }
   }
+  // похоже на аромат из коллекции? — предлагаем купить
+  let best = null, bd = 9;
+  PERFUMES.forEach(p => { const d = p.mix.reduce((a, v, i) => a + Math.abs(v - w[i]), 0); if (d < bd) { bd = d; best = p; } });
+  const m = $('#match');
+  if (best && bd < 0.42) {
+    m.hidden = false; m.dataset.id = best.id;
+    m.querySelector('.m-t').textContent = fill(t('mix.match'), { name: best.name, price: best.price });
+    const mb = m.querySelector('button'); if (!mb.classList.contains('done')) mb.textContent = t('mix.matchAdd');
+  } else m.hidden = true;
   // цвет жидкости в запасной картинке (без WebGL)
   const liq = mixHex(w);
   doc.style.setProperty('--liq', liq);
@@ -267,11 +294,7 @@ function renderCards() {
       </div>
     </article>`).join('');
   $all('.card', box).forEach((card, i) => {
-    $('.add', card).addEventListener('click', (e) => {
-      const b = e.currentTarget; addToBag(); b.textContent = t('coll.added');
-      toast(fill(t('coll.toast'), { name: PERFUMES[i].name }));
-      setTimeout(() => { b.textContent = t('coll.add'); }, 2000);
-    });
+    $('.add', card).addEventListener('click', (e) => buy(PERFUMES[i], e.currentTarget, 'coll'));
     if (FINE && !RM) {
       card.addEventListener('pointermove', (e) => {
         const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -300,25 +323,21 @@ function bindMagnets(root = document) {
     el.addEventListener('pointerleave', () => { el.style.setProperty('--mx', '0px'); el.style.setProperty('--my', '0px'); el.style.transform = ''; });
   });
 }
-function initCursor() {
+function initCursor() { // спокойная точка-спутник (только мышь); над флаконом — обычная «рука»
   if (!FINE || RM) return;
-  const cur = $('.cursor'), dot = $('.cursor-dot'), ring = $('.cursor-ring');
-  let x = -100, y = -100, rx = -100, ry = -100;
+  const cur = $('.cursor'), dot = $('.cursor-dot');
+  let x = -100, y = -100, dx = -100, dy = -100;
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     x = e.clientX; y = e.clientY;
     const tg = e.target;
-    const drag = tg.closest && tg.closest('[data-cursor="drag"]') && !tg.closest('a,button');
-    const link = tg.closest && tg.closest('a,button,input,label');
-    cur.classList.toggle('is-label', !!drag);
-    cur.classList.toggle('is-link', !drag && !!link);
+    cur.classList.toggle('is-link', !!(tg.closest && tg.closest('a,button,input,label')));
   }, { passive: true });
   document.addEventListener('pointerleave', () => cur.classList.add('is-hidden'));
   document.addEventListener('pointerenter', () => cur.classList.remove('is-hidden'));
   (function loop() {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    dx += (x - dx) * 0.35; dy += (y - dy) * 0.35;
+    dot.style.transform = `translate3d(${dx}px,${dy}px,0)`;
     requestAnimationFrame(loop);
   })();
 }
@@ -333,7 +352,7 @@ function measure() {
     const k = +el.dataset.k;
     let a;
     if (k === 0) a = 0;
-    else if (el.classList.contains('chapter')) a = narrowLayout() ? top + vh * 0.45 : top + Math.min(r.height, vh * 1.65) * 0.5 - vh * 0.5 + vh * 0.12;
+    else if (el.classList.contains('chapter')) a = narrowLayout() ? top + vh * 0.26 : top + r.height * 0.5 - vh * 0.5 + vh * 0.12;
     else if (el.id === 'compose') a = narrowLayout() ? top : top + r.height * 0.5 - vh * 0.5;
     else a = top - vh * 0.1;
     return { k, a };
@@ -352,6 +371,95 @@ function scrollS() {
 function onScroll() {
   bar.classList.toggle('is-solid', scrollY > 40);
   if (scene) scene.setScroll(scrollS());
+  updateDots();
+  updateBuybar();
+}
+
+// ---------------- навигатор справа: точка на каждый раздел ----------------
+const DOT_SECTIONS = ['#top', '#notas', '#flor', '#mar', '#madera', '#compose', '#coleccion', '#taller'];
+function dotTarget(i) {
+  const el = $(DOT_SECTIONS[i]); if (!el) return 0;
+  const k = el.dataset.k !== undefined ? +el.dataset.k : -1;
+  const a = anchors.find(x => x.k === k);
+  if (a && k <= 5) return Math.max(0, a.a);
+  return el.getBoundingClientRect().top + scrollY - 70;
+}
+function renderDots() {
+  const nav = $('#dots'); nav.setAttribute('aria-label', t('dots'));
+  nav.querySelector('ol').innerHTML = DOT_SECTIONS.map((sel, i) =>
+    `<li><button type="button" data-dot="${i}" aria-label="${esc(t('dot.' + i))}"><span class="dl">${esc(t('dot.' + i))}</span></button></li>`).join('');
+  $all('[data-dot]', nav).forEach(b => b.addEventListener('click', () => {
+    measure();
+    scrollTo({ top: dotTarget(+b.dataset.dot), behavior: RM ? 'auto' : 'smooth' });
+  }));
+  updateDots();
+}
+let activeDot = -1;
+function updateDots() {
+  const nav = $('#dots'); if (!nav) return;
+  const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  nav.style.setProperty('--prog', Math.min(1, scrollY / max).toFixed(4));
+  const mid = scrollY + innerHeight * 0.5;
+  let a = 0;
+  DOT_SECTIONS.forEach((sel, i) => { const el = $(sel); if (el && el.getBoundingClientRect().top + scrollY <= mid) a = i; });
+  if (a !== activeDot) {
+    activeDot = a;
+    $all('[data-dot]', nav).forEach(b => { const on = +b.dataset.dot === a; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  nav.classList.toggle('light', $('#taller').getBoundingClientRect().top < innerHeight * 0.5 && $('#taller').getBoundingClientRect().bottom > innerHeight * 0.5);
+}
+
+// ---------------- постоянная кнопка покупки ----------------
+function renderBuybar() {
+  const b = $('#buybar');
+  b.querySelector('.bb-t').textContent = t('buy.t');
+  b.querySelector('.bb-p').textContent = fill(t('buy.from'), { p: MIN_PRICE });
+  updateBuybar();
+}
+function updateBuybar() {
+  const b = $('#buybar'); if (!b) return;
+  const coll = $('#coleccion').getBoundingClientRect();
+  // на телефоне не закрываем ароматы в главе — купить можно прямо там
+  const picksOnScreen = narrowLayout() && $all('.picks').some(el => { const r = el.getBoundingClientRect(); return r.bottom > innerHeight * 0.55 && r.top < innerHeight; });
+  const mix = $('#mixer').getBoundingClientRect();
+  const mixerOnScreen = narrowLayout() && mix.top < innerHeight && mix.bottom > 0;
+  const show = scrollY > innerHeight * 0.6 && !picksOnScreen && !mixerOnScreen && !(coll.top < innerHeight * 0.85 && coll.bottom > innerHeight * 0.3);
+  b.classList.toggle('on', show);
+  b.querySelector('.bb-n').textContent = bagN;
+  b.classList.toggle('has', bagN > 0);
+}
+
+// ---------------- покупка прямо в главах-нотах ----------------
+function thumb(p) {
+  const i = PERFUMES.indexOf(p);
+  return snaps && snaps[i] ? `<img src="${snaps[i]}" alt="" width="60" height="75">`
+    : `<svg viewBox="0 0 200 300" style="--liq:${p.liq}" aria-hidden="true"><use href="#bottle"/></svg>`;
+}
+function renderPicks() {
+  $all('.picks').forEach(box => {
+    const tags = box.dataset.tags.split(',');
+    const list = PERFUMES.filter(p => p.tags.some(tg => tags.includes(tg)));
+    box.innerHTML = `<p class="picks-k">${esc(t(tags.includes('icon') ? 'picks.icon' : 'picks.note'))}</p><div class="picks-row">` + list.map(p => `
+      <div class="pick" data-id="${p.id}">
+        <span class="pick-ph">${thumb(p)}</span>
+        <span class="pick-tx"><b>${esc(p.name)}</b><span>${p.price} €</span></span>
+        <button type="button" class="pick-add">${esc(t('pick.add'))}</button>
+      </div>`).join('') + '</div>';
+    $all('.pick-add', box).forEach(btn => btn.addEventListener('click', () => {
+      const p = PERFUMES.find(x => x.id === btn.closest('.pick').dataset.id);
+      buy(p, btn, 'pick');
+    }));
+  });
+}
+function buy(p, btn, kind) {
+  addToBag();
+  toast(fill(t('coll.toast'), { name: p.name }));
+  if (scene) scene.burst();
+  if (btn) {
+    btn.classList.add('done'); btn.textContent = t(kind === 'pick' ? 'pick.added' : kind === 'match' ? 'pick.added' : 'coll.added');
+    setTimeout(() => { btn.classList.remove('done'); btn.textContent = t(kind === 'pick' ? 'pick.add' : kind === 'match' ? 'mix.matchAdd' : 'coll.add'); }, 2000);
+  }
+  updateBuybar();
 }
 
 // ---------------- 3D ----------------
@@ -369,7 +477,7 @@ function quality() {
 async function initGL() {
   if (!HAS_GL) return;
   let mod;
-  try { mod = await import('./scene.js?v=5'); }
+  try { mod = await import('./scene.js?v=6'); }
   catch (e) { fallback(); return; }
   try { scene = mod.createScene($('#gl'), quality()); }
   catch (e) { fallback(); return; }
@@ -389,11 +497,12 @@ async function initGL() {
   });
 
   // указатель: отталкивание частиц (мышь и палец) + параллакс
-  const setP = (cx, cy, on) => scene.setPointer(cx / innerWidth * 2 - 1, -(cy / innerHeight * 2 - 1), on);
-  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') setP(e.clientX, e.clientY, true); }, { passive: true });
+  // указатель: «след катера» в частицах (мышь и палец) + лёгкий параллакс
+  const setP = (cx, cy) => scene.setPointer(cx / innerWidth * 2 - 1, -(cy / innerHeight * 2 - 1));
+  addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') setP(e.clientX, e.clientY); }, { passive: true });
   document.addEventListener('pointerleave', () => scene.release());
-  addEventListener('touchstart', (e) => { const p = e.touches[0]; if (p) setP(p.clientX, p.clientY, true); }, { passive: true });
-  addEventListener('touchmove', (e) => { const p = e.touches[0]; if (p) setP(p.clientX, p.clientY, true); }, { passive: true });
+  addEventListener('touchstart', (e) => { scene.release(); const p = e.touches[0]; if (p) setP(p.clientX, p.clientY); }, { passive: true });
+  addEventListener('touchmove', (e) => { const p = e.touches[0]; if (p) setP(p.clientX, p.clientY); }, { passive: true });
   addEventListener('touchend', () => scene.release(), { passive: true });
 
   // вращение флакона: горизонтальное перетаскивание в первом экране (вертикаль остаётся прокрутке)
@@ -408,7 +517,7 @@ async function initGL() {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (mode === 0 && Math.hypot(dx, dy) > 6) {
       mode = Math.abs(dx) > Math.abs(dy) * 1.1 ? 1 : 2;
-      if (mode === 1) { scene.dragStart(); hero.classList.add('dragging'); try { hero.setPointerCapture(pid); } catch (er) {} }
+      if (mode === 1) { scene.dragStart(); hero.classList.add('dragging'); hideHint(); try { hero.setPointerCapture(pid); } catch (er) {} }
     }
     if (mode === 1) { const now = performance.now(); scene.dragBy(e.clientX - lx, (now - lt) / 1000); lx = e.clientX; lt = now; }
   });
@@ -420,7 +529,7 @@ async function initGL() {
     try {
       const w = COARSE ? 480 : 600;
       snaps = scene.snapshots(PERFUMES.map(p => ({ liq: p.liq, cap: p.cap, label: p.label })), w, Math.round(w * 1.25));
-      renderCards();
+      renderCards(); renderPicks();
     } catch (e) { /* остаются SVG-флаконы */ }
   };
   const fontsOk = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
@@ -431,6 +540,13 @@ function fallback() {
 }
 
 // ---------------- запуск ----------------
+function hideHint() {
+  const h = $('#rot-hint'); if (h) h.classList.add('gone');
+  try { localStorage.setItem('alba.rotated', '1'); } catch (e) {}
+}
+(() => { let seen = false; try { seen = localStorage.getItem('alba.rotated') === '1'; } catch (e) {}
+  if (seen || !HAS_GL) $('#rot-hint').classList.add('gone'); })();
+$('#match button').addEventListener('click', (e) => buy(PERFUMES.find(p => p.id === $('#match').dataset.id), e.currentTarget, 'match'));
 applyLang();
 observeReveals();
 bindMagnets();
