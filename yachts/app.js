@@ -280,7 +280,7 @@ $('#search').addEventListener('submit', e => {
 });
 
 /* ===================== Флот ===================== */
-const GUEST_CHIPS = [0, 8, 10, 12];
+const GUEST_CHIPS = [8, 10, 12]; // «сколько вас»: до 8, 9–10, 11–12; ничего не выбрано — все яхты
 const TYPES = ['all', 'motor', 'sail', 'cat'];
 function specsHtml(y) {
   return `<ul class="specs"><li>${ico('ruler')}${y.length} ${t('m')}</li><li>${ico('users')}${t('c.guests', y.guests)}</li><li>${ico('bed')}${t('c.cabins', y.cabins)}</li><li>${ico('crew')}${t('c.crew', y.crew)}</li></ul>`;
@@ -307,7 +307,7 @@ function renderFleet() {
 }
 function renderFilters() {
   const f = state.filter;
-  $('#fGuests').innerHTML = GUEST_CHIPS.map(n => `<button class="chip" type="button" data-g="${n}" aria-pressed="${f.guests === n}">${n ? (n === 12 ? '12' : n + '+') : t('f.all')}</button>`).join('');
+  $('#fGuests').innerHTML = GUEST_CHIPS.map(n => `<button class="chip" type="button" data-g="${n}" aria-pressed="${f.guests === n}">${n === 8 ? t('f.upto', 8) : (n - 1) + '–' + n}</button>`).join('');
   $('#fType').innerHTML = TYPES.map(k => `<button class="chip" type="button" data-t="${k}" aria-pressed="${f.type === k}">${t('t.' + k)}</button>`).join('');
   const r = $('#fBudget'); r.min = BMIN; r.max = BMAX; r.value = f.budget; budgetOut();
 }
@@ -332,7 +332,7 @@ function applyFilters(animate = true) {
     else c.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)' });
   });
 }
-$('#fGuests').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; state.filter.guests = +b.dataset.g; $$('#fGuests .chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); applyFilters(); });
+$('#fGuests').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b) return; const g = +b.dataset.g; state.filter.guests = state.filter.guests === g ? 0 : g; $$('#fGuests .chip').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.g === state.filter.guests))); applyFilters(); });
 $('#fType').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; state.filter.type = b.dataset.t; $$('#fType .chip').forEach(x => x.setAttribute('aria-pressed', String(x === b))); applyFilters(); });
 let budgetT = 0;
 $('#fBudget').addEventListener('input', e => { state.filter.budget = +e.target.value; budgetOut(); clearTimeout(budgetT); budgetT = setTimeout(applyFilters, 90); });
