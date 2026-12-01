@@ -369,7 +369,7 @@ function quality() {
 async function initGL() {
   if (!HAS_GL) return;
   let mod;
-  try { mod = await import('./scene.js?v=1'); }
+  try { mod = await import('./scene.js?v=3'); }
   catch (e) { fallback(); return; }
   try { scene = mod.createScene($('#gl'), quality()); }
   catch (e) { fallback(); return; }

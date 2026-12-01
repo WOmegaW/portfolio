@@ -24,7 +24,7 @@ const PAL = {
 // Ключевые кадры = разделы страницы (data-k в разметке)
 // cam/tgt — камера и точка взгляда; shift — сдвиг объекта в кадре (широкий / узкий экран, в долях NDC)
 const KEYS = [
-  { cam: [0, 0.22, 6.4],   tgt: [0, 0.22, 0],     shift: [0, 0],     shiftN: [0, 0.06], shape: 0, dis: 0, pal: 'night' },
+  { cam: [0, 0.22, 6.4],   tgt: [0, 0.22, 0],     shift: [0, 0],     shiftN: [0, 0.16], zN: 1.12, shape: 0, dis: 0, pal: 'night' },
   { cam: [2.3, 1.0, 4.7],  tgt: [0, 0.3, 0],      shift: [0.36, 0],  shiftN: [0, 0.42], zN: 1.3, shape: 1, dis: 1, pal: 'violet' },
   { cam: [0.35, 4.3, 4.3], tgt: [0, -0.3, 0],    shift: [0.34, 0],  shiftN: [0, 0.44], zN: 1.45, shape: 2, dis: 1, pal: 'rose' },
   { cam: [-3.1, 0.55, 4.9], tgt: [0.4, -0.55, -0.6], shift: [0.3, 0], shiftN: [0, 0.36], zN: 1.15, shape: 3, dis: 1, pal: 'sea' },
@@ -292,7 +292,7 @@ void main(){
 // ---------- Окружение: студия с длинными софтбоксами ----------
 function makeEnvironment(renderer, front = false) {
   const env = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(30, 16, 30), new THREE.MeshBasicMaterial({ color: front ? new THREE.Color('#7a6650').multiplyScalar(0.2) : '#0c0e18', side: THREE.BackSide }));
+  const room = new THREE.Mesh(new THREE.BoxGeometry(30, 16, 30), new THREE.MeshBasicMaterial({ color: front ? new THREE.Color('#8a7050').multiplyScalar(0.3) : '#0c0e18', side: THREE.BackSide }));
   env.add(room);
   const box = (w, h, d, x, y, z, color, k) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k) }));
@@ -304,10 +304,11 @@ function makeEnvironment(renderer, front = false) {
   box(10, 0.3, 4, 0, 7.6, 0, '#ffffff', 1.4);      // верхний софтбокс
   box(16, 3, 0.4, 0, -1.5, -12, '#ff9a5a', 2.4);   // рассвет за спиной
   box(9, 0.4, 0.4, 0, -3.2, 9, '#a9c4ff', 1.2);    // холодная подсветка снизу
-  if (front) { // только для латуни: плоский диск иначе отражает тёмную стену и выглядит чёрным
-    box(10, 6, 0.4, -3, 3.5, 13, '#ffd8a8', 2.4);
-    box(0.4, 10, 2.2, 14, 2, 1, '#ffe6c8', 3.2);
-    box(0.4, 10, 2.5, -14, 0, 6, '#ffcfa0', 1.4);
+  if (front) { // только для латуни: кольцо вертикальных софтбоксов — при любом повороте диск ловит полосу блика
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * TAU + 0.2, k = i % 2 ? 1.1 : 3.4;
+      box(1.4, 12, 1.4, Math.sin(a) * 12.5, 0.5, Math.cos(a) * 12.5, i % 3 ? '#ffe0b8' : '#ffffff', k);
+    }
     box(8, 0.4, 8, 2, 7.6, 6, '#ffffff', 1.6);
   }
   const pm = new THREE.PMREMGenerator(renderer);
@@ -317,18 +318,22 @@ function makeEnvironment(renderer, front = false) {
   return rt.texture;
 }
 
-function roundedRectShape(w, d, r) {
-  const s = new THREE.Shape(); const x = -w / 2, y = -d / 2;
-  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
-  s.lineTo(x + w, y + d - r); s.absarc(x + w - r, y + d - r, r, 0, Math.PI / 2);
-  s.lineTo(x + r, y + d); s.absarc(x + r, y + d - r, r, Math.PI / 2, Math.PI);
-  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
-  return s;
+function roundedRectShape(w, d, r, seg = 24) {
+  // контур строим сами, без почти совпадающих точек: на них ExtrudeGeometry ломает направление фаски
+  // и по всей высоте флакона появляется тёмный «шов»
+  const pts = [];
+  const corners = [[w / 2 - r, -d / 2 + r, -Math.PI / 2], [w / 2 - r, d / 2 - r, 0], [-w / 2 + r, d / 2 - r, Math.PI / 2], [-w / 2 + r, -d / 2 + r, Math.PI]];
+  for (const [cx, cy, a0] of corners) for (let i = 0; i <= seg; i++) {
+    const a = a0 + (Math.PI / 2) * i / seg, p = new THREE.Vector2(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    if (!pts.length || pts[pts.length - 1].distanceTo(p) > 1e-5) pts.push(p);
+  }
+  if (pts[0].distanceTo(pts[pts.length - 1]) < 1e-5) pts.pop();
+  return new THREE.Shape(pts);
 }
 // Толстое скруглённое тело: ширина W, глубина D, высота H, низ на y0
 function slab(W, D, H, y0, bevel, corner) {
   const g = new THREE.ExtrudeGeometry(roundedRectShape(W - 2 * bevel, D - 2 * bevel, corner), {
-    depth: H - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 10, curveSegments: 28,
+    depth: H - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 10, curveSegments: 1,
   });
   g.rotateX(-Math.PI / 2);
   g.translate(0, y0 + bevel, 0);
@@ -428,7 +433,7 @@ export function createScene(canvas, opt = {}) {
     totalEmissiveRadiance += uLiq * (0.18 + 0.9*pow(facing, 1.4)) * (0.75 + 0.35*smoothstep(-0.8, 0.5, vDP.y));`);
   const rough = brushedTexture();
   const brassMat = new THREE.MeshPhysicalMaterial({
-    color: '#e2b46a', metalness: 1, roughness: 0.4, roughnessMap: rough, envMap: brassEnv, envMapIntensity: 2.0, clearcoat: 0.25, clearcoatRoughness: 0.2,
+    color: '#e2b46a', metalness: 1, roughness: 0.26, roughnessMap: rough, envMap: brassEnv, envMapIntensity: 2.0, clearcoat: 0.25, clearcoatRoughness: 0.2,
   });
   addDissolve(brassMat, 'brass');
 
@@ -440,7 +445,20 @@ export function createScene(canvas, opt = {}) {
   const collarG = new THREE.CylinderGeometry(0.27, 0.27, 0.09, 64, 1); collarG.translate(0, 1.12, 0);
   const collar = new THREE.Mesh(collarG, brassMat);
   // диск-«солнце»: латунь с концентрической шлифовкой
-  const discG = new THREE.CylinderGeometry(0.55, 0.55, 0.2, 96, 1); discG.rotateX(Math.PI / 2); discG.translate(0, 1.64, 0);
+  const discG = (() => {
+    // токарный профиль: выпуклый торец (как линза) → скруглённое ребро → выпуклый торец.
+    // Плоское зеркало отражает одно направление и выглядит пятном; купол ловит полосы софтбоксов
+    const R = 0.47, t = 0.075, d = 0.09, prof = [];
+    for (let i = 0; i <= 24; i++) { const r = R * i / 24; prof.push(new THREE.Vector2(Math.max(r, 1e-4), -(t + d * (1 - (r / R) ** 2)))); }
+    for (let i = 1; i < 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; prof.push(new THREE.Vector2(R + Math.cos(a) * t * 1.05, Math.sin(a) * t)); }
+    for (let i = 24; i >= 0; i--) { const r = R * i / 24; prof.push(new THREE.Vector2(Math.max(r, 1e-4), t + d * (1 - (r / R) ** 2))); }
+    const g = new THREE.LatheGeometry(prof, 128);
+    g.rotateX(Math.PI / 2);
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 1.12 + 0.5, pos.getY(i) / 1.12 + 0.5);
+    g.translate(0, 1.64, 0);
+    return g;
+  })();
   const disc = new THREE.Mesh(discG, brassMat);
   bottle.add(liquid, body, neck, collar, disc);
   bottle.scale.setScalar(0.82); bottle.position.y = -0.2;
