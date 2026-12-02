@@ -511,23 +511,29 @@ vec3 skyBase(vec3 d){
   c += vec3(0.55, 0.62, 0.78) * uMoonI * (pow(md, 24.0) * 0.02 + pow(md, 900.0) * 0.08);
   return c;
 }
-vec3 sky(vec3 d, bool detail){
-  vec3 c = skyBase(d);
+// тонкие перистые облака у горизонта, подсвеченные солнцем (amt — плотность)
+vec3 clouds(vec3 c, vec3 d, float amt){
   float y = d.y;
-  float sd = dot(d, uSun);
-  // солнечный диск
-  c += uSunCol * uSunI * smoothstep(0.99994, 0.999965, sd) * mix(3.5, 14.0, smoothstep(0.0, 0.14, uSun.y));
-  // тонкие перистые облака у горизонта, подсвеченные солнцем
   if (y > 0.0){
+    float sd = dot(d, uSun);
     vec2 cp = d.xz / (y + 0.06);
     float n = fbm(cp * vec2(0.55, 1.9) + vec2(uTime * 0.004, 0.0));
-    float cl = smoothstep(0.52, 0.82, n) * smoothstep(0.005, 0.05, y) * (1.0 - smoothstep(0.18, 0.45, y)) * uCloud;
+    float cl = smoothstep(0.52, 0.82, n) * smoothstep(0.005, 0.05, y) * (1.0 - smoothstep(0.18, 0.45, y)) * amt;
     float lit = pow(max(sd, 0.0), 6.0);
     vec3 shade = uZen * 0.75 + uHor * 0.12;
     vec3 litC = uSunCol * (1.7 * uSunI) + uGlow * uGlowAmt * 0.5 + vec3(0.06, 0.07, 0.09) * uMoonI;
     vec3 cc = mix(shade, litC, clamp(lit * 0.85 + 0.12 * uSunI + 0.08, 0.0, 1.0));
     c = mix(c, cc, cl * 0.7);
   }
+  return c;
+}
+vec3 sky(vec3 d, bool detail){
+  vec3 c = skyBase(d);
+  float y = d.y;
+  float sd = dot(d, uSun);
+  // солнечный диск
+  c += uSunCol * uSunI * smoothstep(0.99994, 0.999965, sd) * mix(3.5, 14.0, smoothstep(0.0, 0.14, uSun.y));
+  c = clouds(c, d, uCloud);
   // луна
   float md = dot(d, uMoon);
   float disc = smoothstep(0.999945, 0.999965, md);
@@ -554,8 +560,9 @@ vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59)
 vec3 finish(vec3 c, vec2 fc){
   c = aces(c * uExp);
   c = pow(c, vec3(1.0 / 2.2));
-  float gr = hash12(fc + fract(uTime * 7.31) * 100.0) - 0.5;
-  return c + gr * (1.6 / 255.0) + gr * 0.003 * (1.0 - dot(c, vec3(0.33))); // дизеринг + едва заметное зерно
+  // только неподвижный дизеринг ±1/255 против полос — никакого «зерна», которое мерцает по пикселям
+  float gr = hash12(fc) + hash12(fc + 71.3) - 1.0;
+  return c + gr * (1.0 / 255.0);
 }`;
 
 const SKY_VERT = /* glsl */`
@@ -570,19 +577,42 @@ in vec3 vDir; out vec4 fragColor;
 ${SKY_GLSL}
 void main(){ vec3 d = normalize(vDir); fragColor = vec4(finish(sky(d, true), gl_FragCoord.xy), 1.0); }`;
 
-const NW = 6, ND = 30;
+const NW = 6;
+// Мелкая рябь — не 30 синусов в каждом пикселе (они давали «пиксельный» шум и муар), а две бесшовные карты
+// наклонов, которые каждый кадр считает видеокарта: 4 канала = (наклон x, наклон z, x², z²) — моменты LEAN mapping.
+// У карт есть mip-уровни и анизотропная фильтрация: вдали рябь честно усредняется, а её разброс уходит
+// в шероховатость блика — солнечная дорожка становится мягкой полосой искр, а не солью из пикселей.
+const NK = 48;
+const TILE_A = 8.5, TILE_B = 31; // метров на плитку: A — рябь 2,8 м…15 см, B — волны 15…1,5 м
+const GEN_FRAG = /* glsl */`
+precision highp float;
+in vec2 vUv; out vec4 o;
+uniform vec4 uK[${NK}]; uniform float uN, uRes;
+void main(){
+  vec2 p = gl_FragCoord.xy / uRes;
+  vec2 s = vec2(0.0);
+  for (int i = 0; i < ${NK}; i++){
+    if (float(i) >= uN) break;
+    vec4 w = uK[i]; // (m, n) — целые числа волн на плитку (бесшовно), z — амплитуда наклона, w — фаза
+    s += normalize(w.xy) * (w.z * cos(6.2831853 * dot(w.xy, p) + w.w));
+  }
+  o = vec4(s * 0.5 + 0.5, s * s);
+}`;
 const WATER_VERT = /* glsl */`
 precision highp float;
 in vec3 position;
 uniform mat4 modelMatrix, viewMatrix, projectionMatrix;
-uniform vec4 uW[${NW}]; uniform float uT;
+uniform vec4 uW[${NW}]; uniform float uT, uGridN;
 out vec3 vWp; out vec2 vG;
+float gridStep(float x){ return 2200.0 * 2.4 * pow(max(abs(x), 0.01) / 2200.0, 1.4 / 2.4) * 2.0 / uGridN; }
 void main(){
   vec3 p = (modelMatrix * vec4(position, 1.0)).xyz;
   vec2 g = p.xz; vec3 o = vec3(0.0);
+  // вдали вершины редкие: волны короче пары шагов сетки не двигают вершины (иначе «зубцы» и мерцание)
+  float st = max(gridStep(g.x), gridStep(g.y));
   for (int i = 0; i < ${NW}; i++){
     vec4 w = uW[i]; float k = 6.28318 / w.w; float c = sqrt(9.8 / k);
-    float f = k * (dot(w.xy, g) - c * uT); float a = w.z / k;
+    float f = k * (dot(w.xy, g) - c * uT); float a = w.z / k * (1.0 - smoothstep(w.w * 0.25, w.w * 0.5, st));
     o.x += w.x * a * cos(f); o.z += w.y * a * cos(f); o.y += a * sin(f);
   }
   p += o; vWp = p; vG = g;
@@ -591,42 +621,69 @@ void main(){
 const WATER_FRAG = /* glsl */`
 precision highp float;
 in vec3 vWp; in vec2 vG; out vec4 fragColor;
-uniform vec4 uW[${NW}]; uniform vec4 uD[${ND}]; uniform float uT, uDet, uFog;
+uniform vec4 uW[${NW}]; uniform float uT, uFog, uRough, uRipK, uBias, uAn;
+uniform sampler2D uNA, uNB;
 uniform vec3 uCam, uBoat; uniform float uBoatL;
 ${SKY_GLSL}
+// один слой карты: средний наклон и дисперсия (из mip-уровня) в мировых осях.
+// Градиенты задаём сами: у горизонта пиксель вытянут в 30–100 раз, а железо фильтрует максимум 16× —
+// остаток превращался в шум. Поэтому вытянутость ограничена 8× (дальше — честное размытие), bias — запас.
+void layer(sampler2D t, vec2 g, vec2 gx, vec2 gy, float ang, float sc, vec2 off, float gain, float bias, inout vec2 m, inout vec2 v){
+  float c = cos(ang), s = sin(ang);
+  mat2 M = mat2(c, s, -s, c) * sc;
+  vec2 dx = M * gx * bias, dy = M * gy * bias;
+  float lx = length(dx), ly = length(dy);
+  if (ly > uAn * lx) dx *= ly / (uAn * max(lx, 1e-8)); else if (lx > uAn * ly) dy *= lx / (uAn * max(ly, 1e-8));
+  vec4 e = textureGrad(t, M * g + off, dx, dy);
+  vec2 mt = e.xy * 2.0 - 1.0; vec2 vt = max(e.zw - mt * mt, 0.0);
+  m += gain * vec2(c * mt.x + s * mt.y, -s * mt.x + c * mt.y);
+  v += gain * gain * vec2(c * c * vt.x + s * s * vt.y, s * s * vt.x + c * c * vt.y);
+}
+// Бекман в пространстве наклонов (LEAN): ширина блика = разброс наклонов внутри пикселя
+float beck(vec3 V, vec3 L, vec2 m, vec2 v){
+  vec3 H = normalize(V + L); if (H.y <= 0.0) return 0.0;
+  vec2 d = -H.xz / H.y - m;
+  float h2 = H.y * H.y;
+  return exp(-0.5 * (d.x * d.x / v.x + d.y * d.y / v.y)) / (6.28318 * sqrt(v.x * v.y) * h2 * h2);
+}
+vec3 envR(vec3 V, vec2 s){ vec3 r = reflect(-V, normalize(vec3(-s.x, 1.0, -s.y))); r.y = abs(r.y); return skyBase(r); }
 void main(){
   vec2 g = vG;
   vec3 dp = vWp - uCam; float dist = length(dp);
   vec3 V = -dp / dist;
-  // крупные волны Герстнера: нормаль
-  vec3 n = vec3(0.0, 1.0, 0.0); float crest = 0.0;
+  vec2 gx = dFdx(g), gy = dFdy(g);
+  vec2 fwv = abs(gx) + abs(gy); float fw = max(fwv.x, fwv.y);
+  // крупные волны Герстнера: средний наклон; те, что мельче пикселя, — только в шероховатость
+  vec3 n = vec3(0.0, 1.0, 0.0); float crest = 0.0; vec2 var = vec2(uRough);
   for (int i = 0; i < ${NW}; i++){
     vec4 w = uW[i]; float k = 6.28318 / w.w; float c = sqrt(9.8 / k);
     float f = k * (dot(w.xy, g) - c * uT);
-    n.x -= w.x * w.z * cos(f); n.z -= w.y * w.z * cos(f); n.y -= w.z * sin(f) * 0.6;
-    crest += w.z * sin(f);
+    float fade = 1.0 - smoothstep(0.12, 0.4, fw / w.w);
+    n.x -= w.x * w.z * cos(f) * fade; n.z -= w.y * w.z * cos(f) * fade; n.y -= w.z * sin(f) * 0.6 * fade;
+    crest += w.z * sin(f) * fade;
+    float r = w.z * w.z * 0.5 * (1.0 - fade); var += r * w.xy * w.xy;
   }
-  // мелкая рябь — много направленных волн; неразрешённые пикселем уходят в шероховатость
-  vec2 fwv = fwidth(g); float fw = max(fwv.x, fwv.y);
-  float m2 = 0.0012;
-  for (int i = 0; i < ${ND}; i++){
-    if (float(i) >= uDet) break;
-    vec4 w = uD[i]; float k = 6.28318 / w.w; float c = sqrt(9.8 / k);
-    float f = k * (dot(w.xy, g) - c * uT) + float(i) * 2.399;
-    float fade = 1.0 - smoothstep(0.1, 0.38, fw / w.w);
-    n.xz -= w.xy * (w.z * cos(f) * fade);
-    m2 += w.z * w.z * 0.5 * (1.0 - fade);
-  }
-  for (int i = 0; i < ${ND}; i++){ if (float(i) < uDet) continue; m2 += uD[i].z * uD[i].z * 0.5; }
-  n = normalize(n);
-  // геометрический антиалиасинг бликов: чем сильнее нормаль меняется внутри пикселя, тем шире блик (без «пиксельных» искр)
-  vec3 dnx = dFdx(n), dny = dFdy(n);
-  m2 += min(0.6 * (dot(dnx, dnx) + dot(dny, dny)), 0.14);
+  vec2 m = -n.xz / n.y;
+  // рябь: три выборки двух карт (разные масштабы, повороты, лёгкое искажение — без заметного повтора)
+  float near = 1.0 - smoothstep(150.0, 400.0, dist);
+  vec2 gw = g + near * vec2(sin(g.y * 0.11 + uT * 0.05) + 0.5 * sin(g.x * 0.07 - g.y * 0.05), cos(g.x * 0.09 - uT * 0.04) + 0.5 * cos(g.y * 0.06 + g.x * 0.04)) * 0.9;
+  float gust = mix(1.0, 0.65 + 0.7 * vnoise(g * 0.022 + vec2(uT * 0.025, -uT * 0.01)), near);
+  layer(uNB, g, gx, gy, 0.0, 1.0 / ${TILE_B.toFixed(1)}, vec2(0.0), 1.0, sqrt(uBias), m, var);
+  layer(uNA, gw, gx, gy, 0.35, 1.0 / ${TILE_A.toFixed(1)}, vec2(0.31, 0.77), uRipK * 0.75 * gust, uBias, m, var);
+  layer(uNA, gw, gx, gy, -1.15, 0.73 / ${TILE_A.toFixed(1)}, vec2(0.62, 0.13), uRipK * 0.6 * gust, uBias, m, var);
+  var += 0.0016 * smoothstep(0.03, 0.6, fw); // вдали искры солнца мягче пикселя
+  var = min(var, vec2(0.2));
+  n = normalize(vec3(-m.x, 1.0, -m.y));
+  vec2 sd = sqrt(var);
 
-  vec3 Rv = reflect(-V, n); Rv.y = abs(Rv.y);
   float ndv = max(dot(n, V), 0.0);
   float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-  vec3 refl = sky(Rv, false);
+  // отражение неба размыто по разбросу наклонов (4 выборки), облака — по центру
+  vec2 sdc = min(sd, vec2(0.3));
+  vec3 refl = 0.25 * (envR(V, m + vec2(sdc.x, 0.0)) + envR(V, m - vec2(sdc.x, 0.0)) + envR(V, m + vec2(0.0, sdc.y)) + envR(V, m - vec2(0.0, sdc.y)));
+  // облака — по зеркалу гладкой воды (их шум, отражённый рябью, давал «соль» из пикселей)
+  vec3 Rf = vec3(-V.x, abs(V.y), -V.z);
+  refl = mix(refl, clouds(refl, Rf, uCloud), 0.45);
   // тело воды: почти чёрная глубина + свет сквозь гребни
   vec3 amb = uZen * 0.6 + uHor * 0.4;
   vec3 body = amb * vec3(0.03, 0.075, 0.085);
@@ -634,18 +691,15 @@ void main(){
   body += uSunCol * uSunI * max(crest, 0.0) * back * vec3(0.10, 0.22, 0.20) * 0.25;
   vec3 col = mix(body, refl, fres);
 
-  // солнечная дорожка (Бекман): у камеры — искры, к горизонту — сплошной золотой след
+  // солнечная дорожка: у камеры — мягкие искры, к горизонту — сплошной золотой след
   float vis = smoothstep(-0.015, 0.006, uSun.y);
-  vec3 Hs = normalize(V + uSun); float nh = max(dot(n, Hs), 1e-3); float nh2 = nh * nh;
-  float D = exp((nh2 - 1.0) / (m2 * nh2)) / (3.14159 * m2 * nh2 * nh2);
+  vec3 Hs = normalize(V + uSun);
   float Fs = 0.02 + 0.98 * pow(1.0 - max(dot(Hs, V), 0.0), 5.0);
-  col += uSunCol * uSunI * vis * D * Fs / (4.0 * max(ndv, 0.08)) * 2.2;
+  col += uSunCol * uSunI * vis * beck(V, uSun, m, var) * Fs / (4.0 * max(ndv, 0.08)) * 2.2;
   // лунная дорожка
-  float md = max(dot(Rv, uMoon), 0.0);
-  vec3 Hm = normalize(V + uMoon); float nm = max(dot(n, Hm), 1e-3); float nm2 = nm * nm;
-  float Dm = exp((nm2 - 1.0) / (m2 * nm2)) / (3.14159 * m2 * nm2 * nm2);
+  vec3 Hm = normalize(V + uMoon);
   float Fm = 0.02 + 0.98 * pow(1.0 - max(dot(Hm, V), 0.0), 5.0);
-  col += vec3(0.75, 0.8, 0.92) * uMoonI * uMoonI * smoothstep(-0.02, 0.02, uMoon.y) * Dm * Fm / (4.0 * max(ndv, 0.08)) * 0.16;
+  col += vec3(0.75, 0.8, 0.92) * uMoonI * uMoonI * smoothstep(-0.02, 0.02, uMoon.y) * beck(V, uMoon, m, var) * Fm / (4.0 * max(ndv, 0.08)) * 0.16;
 
   // отражение огней далёкой яхты
   if (uBoatL > 0.0){
@@ -655,6 +709,7 @@ void main(){
     float lat = abs(dp.x * bdir.y - dp.z * bdir.x) * (bd / max(along, 1.0));
     float streak = exp(-lat * lat / 9.0) * smoothstep(bd * 0.55, bd * 0.97, along) * (1.0 - smoothstep(bd * 0.995, bd * 1.002, along));
     float flick = 0.4 + 0.6 * smoothstep(0.3, 0.8, vnoise(vec2(along * 0.9, uT * 2.0 + lat)));
+    flick = mix(flick, 0.7, smoothstep(0.4, 1.2, fwidth(along) * 0.9)); // мерцание мельче пикселя — усреднить
     col += vec3(1.0, 0.62, 0.3) * streak * flick * uBoatL * 0.6;
   }
 
@@ -754,20 +809,56 @@ function createOcean(host, Q) {
   const waves = [];
   const wdef = [[18, 0.085, 34], [-14, 0.075, 21], [31, 0.065, 13.5], [-36, 0.055, 9.2], [8, 0.05, 6.1], [-24, 0.045, 4.2]];
   wdef.forEach(([deg, st, L]) => { const a = (deg + 180) * Math.PI / 180; waves.push(new THREE.Vector4(Math.sin(a), Math.cos(a), st, L)); });
-  // мелкие волны: длина 8 м → 0.3 м, направления всё шире вокруг ветра (детерминированно)
-  const det = [];
+  // бесшовные карты ряби: целые волновые векторы на плитку, направления всё шире вокруг ветра (детерминированно)
   let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  for (let i = 0; i < ND; i++) {
-    const L = 8 * Math.pow(0.87, i); const spread = 25 + i * 2.8;
-    const a = ((rnd() * 2 - 1) * spread + 180 + 10) * Math.PI / 180;
-    det.push(new THREE.Vector4(Math.sin(a), Math.cos(a), 0.05 + 0.02 * rnd(), L));
+  function tileWaves(tile, cmin, cmax, rms, spread0, spread1) {
+    const out = [], used = new Set();
+    for (let tries = 0; out.length < NK && tries < 4000; tries++) {
+      const u = rnd(); const c = cmin * Math.pow(cmax / cmin, u);
+      const a = (190 + (rnd() * 2 - 1) * (spread0 + (spread1 - spread0) * u)) * Math.PI / 180;
+      const m = Math.round(Math.sin(a) * c), n = Math.round(Math.cos(a) * c);
+      const key = m + ',' + n; if ((!m && !n) || used.has(key)) continue; used.add(key);
+      const k = TAU * Math.hypot(m, n) / tile;
+      out.push({ m, n, amp: 0.6 + 0.8 * rnd(), ph: rnd() * TAU, om: Math.sqrt(9.8 * k + 0.074 * k * k * k / 1000) });
+    }
+    const s = Math.sqrt(out.reduce((q, w) => q + w.amp * w.amp / 2, 0)); out.forEach(w => { w.amp *= rms / s; });
+    return out;
   }
+  const genCam = new THREE.Camera(), quad = new THREE.PlaneGeometry(2, 2);
+  const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  const aniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+  function makeTile(tile, cmin, cmax, rms, spread0, spread1) {
+    const waves = tileWaves(tile, cmin, cmax, rms, spread0, spread1);
+    const U = { uK: { value: Array.from({ length: NK }, () => new THREE.Vector4()) }, uN: { value: waves.length }, uRes: { value: 512 } };
+    const mat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: GEN_FRAG, uniforms: U, depthTest: false, depthWrite: false });
+    const sc = new THREE.Scene(); const me = new THREE.Mesh(quad, mat); me.frustumCulled = false; sc.add(me);
+    const rt = new THREE.WebGLRenderTarget(512, 512, {
+      type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, format: THREE.RGBAFormat, depthBuffer: false, stencilBuffer: false,
+      wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter,
+      generateMipmaps: true, anisotropy: aniso, colorSpace: THREE.NoColorSpace,
+    });
+    let n = waves.length;
+    return {
+      rt, mat,
+      setQuality(size, count) { n = Math.min(count, waves.length); U.uN.value = n; U.uRes.value = size; if (rt.width !== size) rt.setSize(size, size); },
+      update(t) {
+        const f = Math.sqrt(waves.length / n); // меньше волн — та же общая «рябь»
+        for (let i = 0; i < n; i++) { const w = waves[i]; let ph = (w.ph - w.om * t) % TAU; U.uK.value[i].set(w.m, w.n, w.amp * f, ph); }
+        renderer.setRenderTarget(rt); renderer.render(sc, genCam);
+      },
+      dispose() { rt.dispose(); mat.dispose(); },
+    };
+  }
+  const tileA = makeTile(TILE_A, 3, 56, 0.21, 50, 100);
+  const tileB = makeTile(TILE_B, 2, 20, 0.11, 35, 70);
+  let genT = -1, genSkip = 0;
 
   const S = {
     uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
     uSun: { value: new THREE.Vector3(0, 0.1, -1) }, uMoon: { value: new THREE.Vector3(0, -0.1, -1) },
     uGlowAmt: { value: 1 }, uSunI: { value: 1 }, uMoonI: { value: 0 }, uStars: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 1 }, uExp: { value: 1 },
-    uW: { value: waves }, uD: { value: det }, uT: { value: 0 }, uDet: { value: ND }, uFog: { value: 0.0016 },
+    uW: { value: waves }, uT: { value: 0 }, uFog: { value: 0.0016 }, uGridN: { value: 1 }, uRough: { value: 0.0007 }, uRipK: { value: 1 }, uBias: { value: 1.6 }, uAn: { value: 4 },
+    uNA: { value: tileA.rt.texture }, uNB: { value: tileB.rt.texture },
     uCam: { value: new THREE.Vector3() }, uBoat: { value: new THREE.Vector3() }, uBoatL: { value: 0 },
   };
 
@@ -776,7 +867,8 @@ function createOcean(host, Q) {
   const skyMesh = new THREE.Mesh(skyGeo, skyMat); skyMesh.scale.setScalar(1500); skyMesh.renderOrder = -1; skyMesh.frustumCulled = false;
   scene.add(skyMesh);
 
-  let waterGeo = waterGeometry(Q.mobile ? 150 : 220);
+  const gridN = Q.mobile ? 180 : 300;
+  let waterGeo = waterGeometry(gridN); S.uGridN.value = gridN;
   const waterMat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, uniforms: S });
   const water = new THREE.Mesh(waterGeo, waterMat); water.frustumCulled = false;
   scene.add(water);
@@ -840,20 +932,24 @@ function createOcean(host, Q) {
     boat.position.set(x, 0.25 + Math.sin(t * 0.8) * 0.12, BOAT_Z);
     boat.rotation.set(0, 0, Math.sin(t * 0.7) * 0.01);
     S.uBoat.value.set(x - 2, 3, BOAT_Z);
+    // карты ряби: пересчёт на видеокарте (на слабом качестве — через кадр)
+    if (t !== genT && !(Q.level === 0 && (genSkip++ & 1))) { genT = t; tileA.update(t); tileB.update(t); renderer.setRenderTarget(null); }
     renderer.render(scene, camera);
     if (!shown) { shown = true; requestAnimationFrame(() => { canvas.style.opacity = '1'; host.classList.add('live'); }); }
     return true;
   }
 
   function setQuality(q) {
-    S.uDet.value = q >= 2 ? ND : q === 1 ? 20 : 12;
+    const size = q >= 1 ? 512 : 256;
+    tileA.setQuality(size, q >= 2 ? NK : q === 1 ? 32 : 20); tileB.setQuality(size, q >= 2 ? NK : q === 1 ? 28 : 16);
+    genT = -1;
     resize();
   }
 
   let dead = false;
   function destroy() {
     if (dead) return; dead = true;
-    try { renderer.dispose(); skyGeo.dispose(); waterGeo.dispose(); boatGeo.dispose(); skyMat.dispose(); waterMat.dispose(); boatMat.dispose(); } catch (e) { /* */ }
+    try { tileA.dispose(); tileB.dispose(); quad.dispose(); renderer.dispose(); skyGeo.dispose(); waterGeo.dispose(); boatGeo.dispose(); skyMat.dispose(); waterMat.dispose(); boatMat.dispose(); } catch (e) { /* */ }
     canvas.remove(); host.classList.remove('live');
   }
 
