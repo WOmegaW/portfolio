@@ -555,7 +555,7 @@ vec3 finish(vec3 c, vec2 fc){
   c = aces(c * uExp);
   c = pow(c, vec3(1.0 / 2.2));
   float gr = hash12(fc + fract(uTime * 7.31) * 100.0) - 0.5;
-  return c + gr * (1.6 / 255.0) + gr * 0.012 * (1.0 - dot(c, vec3(0.33))); // дизеринг + лёгкое зерно
+  return c + gr * (1.6 / 255.0) + gr * 0.003 * (1.0 - dot(c, vec3(0.33))); // дизеринг + едва заметное зерно
 }`;
 
 const SKY_VERT = /* glsl */`
@@ -613,12 +613,15 @@ void main(){
     if (float(i) >= uDet) break;
     vec4 w = uD[i]; float k = 6.28318 / w.w; float c = sqrt(9.8 / k);
     float f = k * (dot(w.xy, g) - c * uT) + float(i) * 2.399;
-    float fade = 1.0 - smoothstep(0.18, 0.6, fw / w.w);
+    float fade = 1.0 - smoothstep(0.1, 0.38, fw / w.w);
     n.xz -= w.xy * (w.z * cos(f) * fade);
     m2 += w.z * w.z * 0.5 * (1.0 - fade);
   }
   for (int i = 0; i < ${ND}; i++){ if (float(i) < uDet) continue; m2 += uD[i].z * uD[i].z * 0.5; }
   n = normalize(n);
+  // геометрический антиалиасинг бликов: чем сильнее нормаль меняется внутри пикселя, тем шире блик (без «пиксельных» искр)
+  vec3 dnx = dFdx(n), dny = dFdy(n);
+  m2 += min(0.6 * (dot(dnx, dnx) + dot(dny, dny)), 0.14);
 
   vec3 Rv = reflect(-V, n); Rv.y = abs(Rv.y);
   float ndv = max(dot(n, V), 0.0);
@@ -740,10 +743,12 @@ function createOcean(host, Q) {
   const canvas = makeCanvas(host);
   canvas.style.opacity = '0';
   const section = host.closest('section') || host.parentElement;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, powerPreference: 'high-performance' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, stencil: false, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 4000);
+  // вода не должна быть «пиксельной»: не ниже реального разрешения экрана (до 2× на чётких экранах)
+  const oceanDpr = () => { const d = window.devicePixelRatio || 1; return Math.min(d, Math.max(1, Q.level >= 2 ? 2 : Q.level === 1 ? 1.5 : 1)); };
   camera.rotation.order = 'YXZ';
 
   const waves = [];
@@ -789,7 +794,7 @@ function createOcean(host, Q) {
     if (dead) return;
     const r = host.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    renderer.setPixelRatio(Q.dpr()); renderer.setSize(W, H, false);
+    renderer.setPixelRatio(oceanDpr()); renderer.setSize(W, H, false);
     camera.aspect = W / H; narrow = camera.aspect < 0.9;
     camera.fov = narrow ? 58 : clamp(44 - (camera.aspect - 1.3) * 6, 34, 46);
     camera.updateProjectionMatrix();
@@ -931,7 +936,7 @@ export function start({ hero, ocean } = {}) {
   }
   setQ(2);
 
-  let raf = 0, alive = true, paused = false, pausedAt = 0, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fpsAcc = 0, fpsN = 0, cool = 0;
+  let raf = 0, alive = true, paused = false, pausedAt = 0, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fast = 0, fpsAcc = 0, fpsN = 0, cool = 0;
   function frame(now) {
     if (!alive || paused) return;
     raf = requestAnimationFrame(frame);
@@ -955,8 +960,8 @@ export function start({ hero, ocean } = {}) {
     acc += rdt; frames++;
     if (acc > 1.5 && frames >= 6) {
       const avg = acc / frames; acc = 0; frames = 0;
-      if (avg > 1 / 40) { slow++; if (slow >= 2 && q > 0) { setQ(q - 1); slow = 0; cool = 20; } }
-      else slow = 0;
+      if (avg > 1 / 40) { slow++; fast = 0; if (slow >= 2 && q > 0) { setQ(q - 1); slow = 0; cool = 20; } }
+      else { slow = 0; if (avg < 1 / 54) { fast++; if (fast >= 3 && q < 2) { setQ(q + 1); fast = 0; cool = 20; } } else fast = 0; }
     }
   }
   raf = requestAnimationFrame(frame);
