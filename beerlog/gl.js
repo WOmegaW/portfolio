@@ -3,6 +3,7 @@
      init({embers: canvas, smoke: canvas}) -> true/false  (ошибка в BeerGL.lastError)
      setScroll(p) · setPointer(x, y, down) · setIntensity(v) · resize()
      pause() · resume() · setReducedMotion(bool) · destroy()
+     setTrail(bool) — пивной след за мышью/пальцем (по умолчанию включён; init({trail:false}) — без него)
 */
 (function (root) {
   'use strict';
@@ -428,6 +429,374 @@
     } else { L.visible = true; }
   }
 
+  /* ───── пивной след за курсором / пальцем (свой canvas, поверх контента, pointer-events:none) ───── */
+  var VS_RIB = [
+    'attribute vec2 aP;attribute vec4 aQ;uniform vec2 uRes;varying float vV,vA,vL,vW;',
+    'void main(){gl_Position=vec4(aP.x/uRes.x*2.-1.,1.-aP.y/uRes.y*2.,0.,1.);vV=aQ.x;vA=aQ.y;vL=aQ.z;vW=aQ.w;}'
+  ].join('\n');
+  var FS_RIB = PREC + 'uniform float uT;varying float vV,vA,vL,vW;\n' + COMMON + '\n' + [
+    'void main(){',
+    ' float e=abs(vV)*1.35;',                                   // 1.0 = край жидкости, дальше — мягкое свечение
+    ' float body=smoothstep(1.,.74,e);float glow=exp(-max(e-.8,0.)*4.2)*.16;',
+    ' float fade=pow(max(1.-vA,0.),.8);',
+    ' float flow=vn(vec2(vL*.045-uT*2.4,vV*2.2+vA*3.));',
+    ' vec3 lite=vec3(1.,.824,.478),amb=vec3(.89,.604,.231),dk=vec3(.45,.2,.04);',
+    ' vec3 c=mix(lite,amb,smoothstep(.05,.7,e));c=mix(c,dk,smoothstep(.55,1.,e)*.85);',
+    ' c*=.88+.24*flow;',
+    // блик вдоль верхней кромки
+    ' float hl=smoothstep(.17,0.,abs(vV+.36))*smoothstep(.02,.3,1.-e)*(.5+.5*flow);',
+    ' c=mix(c,vec3(1.,.96,.85),clamp(hl*.8,0.,1.));',
+    // пена по краям — гуще к хвосту
+    ' float fn=vn(vec2(vL*.11+uT*.6,vV*3.4))*.65+vn(vec2(vL*.27,vV*7.+uT))*.35;',
+    ' float foam=smoothstep(.58,.96,e)*smoothstep(.36,.62,fn+vA*.28)*smoothstep(1.12,.9,e);',
+    ' c=mix(c,vec3(1.,.957,.863),foam);',
+    // прозрачнее у краёв, ярче в центре
+    ' float a=max(body*(.46+.54*(1.-e*e)),glow)*fade;a=max(a,foam*fade*.9);a=min(a,.94);',
+    ' gl_FragColor=vec4(c*a,a);}'
+  ].join('\n');
+  var VS_PT = [
+    'attribute vec2 aP;attribute vec4 aA;uniform vec2 uRes;uniform float uK;varying float vAl,vTy,vSd;',
+    'void main(){gl_Position=vec4(aP.x/uRes.x*2.-1.,1.-aP.y/uRes.y*2.,0.,1.);gl_PointSize=max(1.,aA.x*uK);vAl=aA.y;vTy=aA.z;vSd=aA.w;}'
+  ].join('\n');
+  var FS_PT = PREC + 'varying float vAl,vTy,vSd;\n' + COMMON + '\n' + [
+    'void main(){vec2 c=gl_PointCoord-.5;float d=length(c)*2.;if(d>1.)discard;',
+    ' vec3 col;float a;',
+    ' if(vTy<.5){',                                              // пузырь: кольцо + блик
+    '  float ring=smoothstep(.2,0.,abs(d-.82));float fill=.14*smoothstep(1.,.5,d);',
+    '  float sp=smoothstep(.3,0.,length(c*2.+vec2(.34,.4)));',
+    '  col=mix(vec3(1.,.8,.45),vec3(1.,.96,.86),ring+sp);a=(ring*.8+fill+sp*.9)*vAl;',
+    ' }else if(vTy<1.5){',                                       // капля
+    '  float body=smoothstep(1.,.86,d);float sh=d;',
+    '  col=mix(vec3(1.,.82,.46),vec3(.78,.4,.08),smoothstep(.1,.95,sh));',
+    '  float sp=smoothstep(.36,0.,length(c*2.+vec2(.3,.34)));col=mix(col,vec3(1.,.97,.88),sp*.85);',
+    '  a=body*vAl;',
+    ' }else if(vTy<2.5){',                                       // пена: мягкий комок
+    '  float n=vn(c*5.+vSd*40.);float r=.62+.38*n;',
+    '  float body=smoothstep(r,r*.45,d);',
+    '  col=mix(vec3(1.,.957,.863),vec3(1.,.86,.62),smoothstep(.1,.9,d)*.7);a=body*vAl;',
+    ' }else if(vTy<3.5){',                                       // лопнувший пузырь: тонкое кольцо
+    '  float ring=smoothstep(.1,0.,abs(d-.9));col=vec3(1.,.95,.84);a=ring*vAl*.8;',
+    ' }else{',                                                    // головка струи: капля с ореолом
+    '  float body=smoothstep(.66,.56,d);float glow=exp(-d*d*3.4)*.35;',
+    '  col=mix(vec3(1.,.84,.5),vec3(.89,.58,.2),smoothstep(0.,.62,d));',
+    '  float sp=smoothstep(.24,0.,length(c*2.+vec2(.2,.26)));col=mix(col,vec3(1.,.97,.88),sp*.8);',
+    '  a=max(body*.97,glow)*vAl;',
+    ' }',
+    ' gl_FragColor=vec4(col*a,a);}'
+  ].join('\n');
+
+  var T = {
+    on: true, ok: false, canvas: null, gl: null, lost: false, raf: 0, last: 0, t: 0, scale: 1, k: 1, cssW: 1, cssH: 1,
+    strokes: [], cur: null, hx: 0, hy: 0, tx: 0, ty: 0, hasT: false, sp: 0, pdx: 0, pdy: 0, lastMove: -9, acc: 0, cum: 0,
+    N: isMobile ? 130 : 300, q: isMobile ? 0.6 : 1, ema: 16.7, frames: 0, listeners: [], tap: null, mqRM: null
+  };
+  var LIFE = 1.15, SAG = 120, MAXPTS = 200;
+  function tOn() { return T.ok && T.on && !S.reduced && !S.userPaused && !T.lost && !(T.mqRM && T.mqRM.matches); }
+
+  T.init = function () {
+    var cv = root.document.createElement('canvas');
+    cv.setAttribute('aria-hidden', 'true');
+    cv.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;z-index:60;pointer-events:none;visibility:hidden;background:transparent';
+    var gl = getGL(cv, { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
+    if (!gl) return false;
+    T.canvas = cv; T.gl = gl;
+    T.build();
+    root.document.body.appendChild(cv);
+    T.size();
+    T.N = Math.max(60, T.N);
+    var n = T.N;
+    T.pp = new Float32Array(n * 9);               // x,y,vx,vy,life,max,size,kind,seed
+    T.pl = 0;
+    T.pbuf = new Float32Array((n + 4) * 6);
+    T.rbuf = new Float32Array(4200 * 6);
+    gl.bindBuffer(gl.ARRAY_BUFFER, T.pb); gl.bufferData(gl.ARRAY_BUFFER, T.pbuf, gl.DYNAMIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, T.rb); gl.bufferData(gl.ARRAY_BUFFER, T.rbuf, gl.DYNAMIC_DRAW);
+    try { T.mqRM = root.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) { T.mqRM = null; }
+    T.hook();
+    T.ok = true;
+    return true;
+  };
+  T.build = function () {
+    var gl = T.gl;
+    T.rp = makeProgram(gl, VS_RIB, FS_RIB, ['uRes', 'uT'], ['aP', 'aQ']);
+    T.pr = makeProgram(gl, VS_PT, FS_PT, ['uRes', 'uK'], ['aP', 'aA']);
+    T.rb = gl.createBuffer(); T.pb = gl.createBuffer();
+    gl.disable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  };
+  T.size = function () {
+    var cv = T.canvas, dpr = Math.min(root.devicePixelRatio || 1, 1.5);
+    var cw = root.innerWidth || cv.clientWidth || 1, ch = root.innerHeight || cv.clientHeight || 1;
+    T.cssW = cw; T.cssH = ch;
+    T.k = dpr * T.scale;
+    var w = Math.max(2, Math.round(cw * T.k)), h = Math.max(2, Math.round(ch * T.k));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  };
+  T.hook = function () {
+    function L(tg, ev, fn) { tg.addEventListener(ev, fn, { passive: true }); T.listeners.push([tg, ev, fn]); }
+    var d = root.document;
+    L(root, 'pointermove', function (e) { if (e.pointerType === 'touch') return; T.move(e.clientX, e.clientY, false); });
+    L(root, 'pointerdown', function (e) { if (e.pointerType === 'touch') return; T.splash(e.clientX, e.clientY, 1); });
+    L(d.documentElement, 'mouseleave', function () { T.end(); });
+    L(root, 'touchstart', function (e) {
+      var t0 = e.touches[0]; if (!t0) return;
+      T.tap = { x: t0.clientX, y: t0.clientY, t: root.performance.now(), moved: 0 };
+      T.move(t0.clientX, t0.clientY, true);
+    });
+    L(root, 'touchmove', function (e) {
+      var t0 = e.touches[0]; if (!t0) return;
+      if (T.tap) T.tap.moved = Math.max(T.tap.moved, Math.abs(t0.clientX - T.tap.x) + Math.abs(t0.clientY - T.tap.y));
+      T.move(t0.clientX, t0.clientY, false);
+    });
+    var tend = function (e) {
+      T.end();
+      var tp = T.tap; T.tap = null;
+      if (tp && e.type === 'touchend' && tp.moved < 12 && root.performance.now() - tp.t < 450) T.splash(tp.x, tp.y, 1);
+    };
+    L(root, 'touchend', tend); L(root, 'touchcancel', tend);
+    L(root, 'resize', function () { if (T.ok) T.size(); });
+    T.canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); T.lost = true; T.clear(); });
+    T.canvas.addEventListener('webglcontextrestored', function () {
+      try { T.lost = false; T.build(); T.size(); } catch (err) { T.lost = true; }
+    });
+  };
+  T.move = function (x, y, fresh) {
+    if (!tOn()) return;
+    T.tx = x; T.ty = y;
+    if (fresh || !T.cur) {
+      var s = { pts: [], live: true, n: 0 };
+      T.strokes.push(s); T.cur = s;
+      T.hx = x; T.hy = y; T.sp = 0; T.acc = 0; T.pdx = 0; T.pdy = 0;
+    }
+    T.lastMove = T.t;
+    T.start();
+  };
+  T.end = function () { if (T.cur) { T.cur.live = false; T.cur = null; } };
+  T.clear = function () {
+    T.strokes = []; T.cur = null; T.pl = 0;
+    if (T.gl && !T.lost) { T.gl.clearColor(0, 0, 0, 0); T.gl.clear(T.gl.COLOR_BUFFER_BIT); }
+    if (T.canvas) T.canvas.style.visibility = 'hidden';
+  };
+  T.start = function () {
+    if (T.raf || !T.ok || !tOn() || root.document.hidden) return;
+    T.last = 0; T.canvas.style.visibility = 'visible';
+    T.raf = root.requestAnimationFrame(T.frame);
+  };
+  T.stop = function () { if (T.raf) { root.cancelAnimationFrame(T.raf); T.raf = 0; } };
+  T.add = function (x, y, vx, vy, life, size, kind) {
+    var n = T.N, P = T.pp, i, o;
+    // ищем свободный слот (сжатый список живых: [0..pl)); если полно — затираем самый старый
+    if (T.pl < n) { i = T.pl++; } else { i = (T.over = ((T.over | 0) + 1) % n); }
+    o = i * 9;
+    P[o] = x; P[o + 1] = y; P[o + 2] = vx; P[o + 3] = vy; P[o + 4] = 0; P[o + 5] = life; P[o + 6] = size; P[o + 7] = kind; P[o + 8] = Math.random();
+  };
+  T.splash = function (x, y, f) {
+    if (!tOn()) return;
+    var q = T.q * f, i, a, s;
+    var nf = Math.round(26 * q), nd = Math.round(40 * q), nb = Math.round(18 * q);
+    for (i = 0; i < nf; i++) {          // пена: венчик
+      a = rnd(0, 6.283); s = rnd(220, 820);
+      T.add(x + Math.cos(a) * 6, y + Math.sin(a) * 6, Math.cos(a) * s, Math.sin(a) * s * 0.8 - 90, rnd(0.6, 1.2), rnd(18, 44), 2);
+    }
+    for (i = 0; i < nd; i++) {          // брызги вверх и в стороны
+      a = rnd(-3.2, 0.06); s = rnd(380, 1250);
+      T.add(x, y, Math.cos(a) * s * 0.9, Math.sin(a) * s, rnd(0.8, 1.5), rnd(4.5, 12), 1);
+    }
+    for (i = 0; i < nb; i++) {
+      a = rnd(0, 6.283); s = rnd(60, 380);
+      T.add(x + Math.cos(a) * 10, y + Math.sin(a) * 10, Math.cos(a) * s, Math.sin(a) * s - 60, rnd(0.7, 1.7), rnd(6, 20), 0);
+    }
+    // короткая «капля-кольцо»: плотная пена по кругу
+    for (i = 0; i < Math.round(10 * q); i++) {
+      a = i / 10 * 6.283;
+      T.add(x + Math.cos(a) * 14, y + Math.sin(a) * 14, Math.cos(a) * 300, Math.sin(a) * 300, 0.55, 30, 2);
+    }
+    T.lastBurst = T.t; T.start();
+  };
+
+  T.frame = function (now) {
+    T.raf = 0;
+    if (!tOn() || root.document.hidden) { T.clear(); return; }
+    var raw = T.last ? now - T.last : 16.7; T.last = now;
+    var dt = Math.min(0.05, raw / 1000);
+    T.t += dt;
+    T.step(dt);
+    T.draw();
+    // адаптивность: сначала меньше разрешение, потом меньше частиц
+    T.ema += (raw - T.ema) * 0.08;
+    if (++T.frames % 40 === 0 && T.frames > 80 && T.ema > 22) {
+      if (T.scale > 0.55) { T.scale *= 0.85; T.size(); } else if (T.q > 0.35) { T.q *= 0.8; }
+      T.ema = 16.7;
+    }
+    var busy = T.pl > 0, i;
+    for (i = 0; i < T.strokes.length && !busy; i++) if (T.strokes[i].pts.length) busy = true;
+    if (T.cur && T.t - T.lastMove < 0.7) busy = true;
+    if (busy) { T.raf = root.requestAnimationFrame(T.frame); } else { T.clear(); }
+  };
+
+  T.step = function (dt) {
+    var i, s, P = T.pp, cur = T.cur;
+    // голова догоняет цель
+    if (cur) {
+      var kk = 1 - Math.exp(-dt * 20), nx = T.hx + (T.tx - T.hx) * kk, ny = T.hy + (T.ty - T.hy) * kk;
+      var dx = nx - T.hx, dy = ny - T.hy, seg = Math.sqrt(dx * dx + dy * dy);
+      var inst = seg / Math.max(dt, 0.001);
+      T.sp += (inst - T.sp) * (1 - Math.exp(-dt * 9));
+      var sp = T.sp;
+      if (seg > 0.05) {
+        var ux = dx / seg, uy = dy / seg;
+        var wBase = (5.6 + 9 * clamp(sp / 800, 0, 1)) * (isMobile ? 0.92 : 1);
+        var stepPx = 5 + sp * 0.012;
+        var d0 = stepPx - T.acc, dd = d0, tt0 = T.t - dt;
+        while (dd <= seg) {
+          var f = dd / seg, px = T.hx + dx * f, py = T.hy + dy * f;
+          var w = wBase * Math.min(1, 0.3 + 0.18 * cur.n);
+          cur.pts.push({ x: px, y: py, t: tt0 + dt * f, w: w, L: T.cum += stepPx });
+          if (T.cum > 2048) T.cum -= 2048;
+          cur.n++;
+          if (cur.pts.length > MAXPTS) cur.pts.shift();
+          // пена и пузырьки по краям струи
+          var nrx = -uy, nry = ux, side = Math.random() < 0.5 ? -1 : 1;
+          if (Math.random() < 0.8 * T.q) T.add(px + nrx * side * w * rnd(0.7, 1.2), py + nry * side * w * rnd(0.7, 1.2), rnd(-16, 16), rnd(-14, 6), rnd(0.5, 1.05), rnd(9, 20) * (0.75 + sp / 1500), 2);
+          if (Math.random() < 0.45 * T.q) T.add(px + nrx * side * w * rnd(0.2, 1.1), py + nry * side * w * rnd(0.2, 1.1), rnd(-8, 8), rnd(-30, -8), rnd(0.6, 1.5), rnd(3, 11), 0);
+          dd += stepPx;
+        }
+        T.acc = seg - (dd - stepPx);
+        // капли по инерции: на скорости и на резких поворотах
+        var turn = Math.abs(T.pdx * uy - T.pdy * ux);
+        var nd = 0;
+        if (sp > 420) nd += (sp - 420) / 800 * T.q;
+        if (turn > 0.22 && sp > 280) nd += (turn * 3 + sp / 900) * T.q;
+        while (nd > 0) {
+          if (Math.random() < nd) {
+            var pvx = T.pdx || ux, pvy = T.pdy || uy, m = Math.random() < 0.5 ? 1 : 0;
+            var vx = (ux * (1 - m) + pvx * m) * sp * 0.5 + -uy * rnd(-1, 1) * sp * 0.22;
+            var vy = (uy * (1 - m) + pvy * m) * sp * 0.5 + ux * rnd(-1, 1) * sp * 0.22 - rnd(0, 140);
+            var vm = Math.sqrt(vx * vx + vy * vy); if (vm > 1500) { vx *= 1500 / vm; vy *= 1500 / vm; }
+            T.add(T.hx + rnd(-4, 4), T.hy + rnd(-4, 4), vx, vy, rnd(0.7, 1.3), rnd(3, 8.5), 1);
+          }
+          nd -= 1;
+        }
+        T.pdx = ux; T.pdy = uy;
+        T.hx = nx; T.hy = ny; T.lastMove = T.t;
+      }
+      // остановились — с головки капает
+      var idle = T.t - T.lastMove;
+      if (idle > 0.12 && idle < 0.7 && Math.random() < dt * 8 * T.q) T.add(T.hx + rnd(-3, 3), T.hy + 4, rnd(-12, 12), 0, 1, rnd(3.5, 6), 1);
+    }
+    // сгорание старых точек
+    for (i = T.strokes.length - 1; i >= 0; i--) {
+      s = T.strokes[i];
+      while (s.pts.length && T.t - s.pts[0].t > LIFE) s.pts.shift();
+      if (!s.pts.length && !s.live) T.strokes.splice(i, 1);
+    }
+    // частицы
+    for (i = 0; i < T.pl; i++) {
+      var o = i * 9, k, life;
+      P[o + 4] += dt; life = P[o + 4];
+      if (life >= P[o + 5] || P[o + 1] > T.cssH + 40) {
+        // удаляем: заменяем последней живой
+        var lo = (--T.pl) * 9, j;
+        for (j = 0; j < 9; j++) P[o + j] = P[lo + j];
+        i--; continue;
+      }
+      var kind = P[o + 7];
+      if (kind === 1) {             // капля: гравитация
+        P[o + 3] += 1750 * dt; var dg = Math.exp(-dt * 0.5); P[o + 2] *= dg;
+      } else if (kind === 2) {      // пена: тормозит, чуть всплывает
+        var dm = Math.exp(-dt * 3.2); P[o + 2] *= dm; P[o + 3] = P[o + 3] * dm - 10 * dt;
+      } else {                      // пузырь: всплывает, виляет
+        var dm2 = Math.exp(-dt * 2.2); P[o + 2] = P[o + 2] * dm2 + Math.sin(life * 7 + P[o + 8] * 30) * 26 * dt;
+        P[o + 3] = P[o + 3] * dm2 - 62 * dt;
+      }
+      P[o] += P[o + 2] * dt; P[o + 1] += P[o + 3] * dt;
+    }
+  };
+
+  T.draw = function () {
+    var gl = T.gl, i, v = T.rbuf, n = 0, P = T.pp, B = T.pbuf, m = 0;
+    gl.viewport(0, 0, T.canvas.width, T.canvas.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    // лента
+    var si, pi, last = -1, first;
+    for (si = 0; si < T.strokes.length; si++) {
+      var s = T.strokes[si], list = s.pts, cnt = list.length;
+      var headV = s.live && cnt > 0 && T.t - T.lastMove < 0.5;
+      var tot = cnt + (headV ? 1 : 0);
+      if (tot < 2 || n + tot * 2 + 2 > 4180) continue;
+      if (n > 0) { // вырожденные треугольники между лентами
+        var lo = (n - 1) * 6; for (i = 0; i < 6; i++) v[n * 6 + i] = v[lo + i]; n++; first = true;
+      } else first = false;
+      var hw = headV ? T.pw || 0 : 0;
+      for (pi = 0; pi < tot; pi++) {
+        var p = pi < cnt ? list[pi] : { x: T.hx, y: T.hy, t: T.t, w: list[cnt - 1].w, L: list[cnt - 1].L + 3 };
+        var pa = list[Math.max(0, Math.min(pi, cnt - 1) - 1)], pb = pi + 1 < cnt ? list[pi + 1] : { x: T.hx, y: T.hy };
+        if (pi >= cnt) pa = list[cnt - 1], pb = p;
+        var tx = pb.x - pa.x, ty = pb.y - pa.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        var nx = -ty / tl, ny = tx / tl;
+        var age = T.t - p.t, a = clamp(age / LIFE, 0, 1);
+        var wt = p.w * Math.pow(1 - a, 0.5) * 1.35, sag = age * age * SAG;
+        var x = p.x, y = p.y + sag, o;
+        for (var sd = -1; sd <= 1; sd += 2) {
+          o = n * 6;
+          v[o] = x + nx * wt * sd; v[o + 1] = y + ny * wt * sd; v[o + 2] = sd; v[o + 3] = a; v[o + 4] = p.L; v[o + 5] = wt;
+          n++;
+          if (first) { for (i = 0; i < 6; i++) v[o + 6 + i] = v[o + i]; n++; first = false; }
+        }
+      }
+    }
+    if (n > 2) {
+      var R = T.rp;
+      gl.useProgram(R.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, T.rb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, v.subarray(0, n * 6));
+      gl.enableVertexAttribArray(R.a.aP); gl.vertexAttribPointer(R.a.aP, 2, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(R.a.aQ); gl.vertexAttribPointer(R.a.aQ, 4, gl.FLOAT, false, 24, 8);
+      gl.uniform2f(R.u.uRes, T.cssW, T.cssH); gl.uniform1f(R.u.uT, T.t);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, n);
+      gl.disableVertexAttribArray(R.a.aP); gl.disableVertexAttribArray(R.a.aQ);
+    }
+    // частицы + головка струи
+    var cur = T.cur;
+    if (cur && cur.pts.length > 1) {
+      var idle = T.t - T.lastMove, hk = 1 - clamp((idle - 0.1) / 0.45, 0, 1);
+      if (hk > 0.01) {
+        var hwid = cur.pts[cur.pts.length - 1].w;
+        B[0] = T.hx; B[1] = T.hy; B[2] = hwid * 2.9 * (0.55 + 0.45 * hk); B[3] = hk; B[4] = 4; B[5] = 0; m = 1;
+      }
+    }
+    for (i = 0; i < T.pl; i++) {
+      var o2 = i * 9, k = P[o2 + 4] / P[o2 + 5], kind = P[o2 + 7], sz = P[o2 + 6], al = 1, ty2 = kind;
+      if (kind === 0) {                 // пузырь: в конце лопается кольцом
+        if (k > 0.86) { ty2 = 3; var pk = (k - 0.86) / 0.14; sz *= 1 + pk * 0.7; al = 1 - pk; } else al = Math.min(1, k * 10);
+      } else if (kind === 1) { al = k > 0.8 ? (1 - k) / 0.2 : 1; sz *= k > 0.8 ? 0.5 + 0.5 * (1 - k) / 0.2 : 1; }
+      else { al = Math.min(1, k * 9) * Math.pow(1 - k, 1.0); sz *= 0.85 + 0.5 * k; }
+      var ob = m * 6; B[ob] = P[o2]; B[ob + 1] = P[o2 + 1]; B[ob + 2] = sz; B[ob + 3] = al; B[ob + 4] = ty2; B[ob + 5] = P[o2 + 8]; m++;
+    }
+    if (m) {
+      var Q = T.pr;
+      gl.useProgram(Q.p);
+      gl.bindBuffer(gl.ARRAY_BUFFER, T.pb);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, B.subarray(0, m * 6));
+      gl.enableVertexAttribArray(Q.a.aP); gl.vertexAttribPointer(Q.a.aP, 2, gl.FLOAT, false, 24, 0);
+      gl.enableVertexAttribArray(Q.a.aA); gl.vertexAttribPointer(Q.a.aA, 4, gl.FLOAT, false, 24, 8);
+      gl.uniform2f(Q.u.uRes, T.cssW, T.cssH); gl.uniform1f(Q.u.uK, T.k);
+      gl.drawArrays(gl.POINTS, 0, m);
+      gl.disableVertexAttribArray(Q.a.aP); gl.disableVertexAttribArray(Q.a.aA);
+    }
+  };
+  T.destroy = function () {
+    T.stop();
+    T.listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], { passive: true }); });
+    T.listeners = [];
+    if (T.canvas) {
+      var gl = T.gl, ext = gl && !T.lost && gl.getExtension('WEBGL_lose_context');
+      if (ext) ext.loseContext();
+      if (T.canvas.parentNode) T.canvas.parentNode.removeChild(T.canvas);
+    }
+    T.canvas = T.gl = null; T.ok = false; T.strokes = []; T.cur = null; T.pl = 0;
+  };
+
   /* ───── API ───── */
   var API = {
     init: function (opts) {
@@ -461,6 +830,7 @@
         doResize();
         S.inited = true;
         start();
+        if (opts.trail !== false) { try { T.init(); } catch (e3) { S.lastError = String(e3 && e3.message || e3); try { T.destroy(); } catch (e4) { /* ignore */ } } }
         return true;
       } catch (e) {
         S.lastError = String(e && e.message || e);
@@ -486,11 +856,12 @@
       if (immediate) S.inten = S.intensity;
     },
     resize: function () { S.needResize = true; if (S.inited && !S.raf) doResize(); },
-    pause: function () { S.userPaused = true; stop(); },
+    pause: function () { S.userPaused = true; stop(); T.stop(); T.clear(); },
     resume: function () { S.userPaused = false; start(); },
-    setReducedMotion: function (b) { S.reduced = !!b; S.lastDraw = 0; start(); },
+    setReducedMotion: function (b) { S.reduced = !!b; S.lastDraw = 0; start(); if (S.reduced) T.clear(); },
+    setTrail: function (b) { T.on = !!b; if (!T.on) T.clear(); },
     destroy: function () {
-      stop();
+      stop(); T.destroy();
       S.listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2], l[3]); });
       S.listeners = [];
       S.observers.forEach(function (o) { o.disconnect(); });
@@ -503,7 +874,8 @@
       S.embers = S.smoke = null; S.inited = false;
     },
     get lastError() { return S.lastError; },
-    _state: S
+    _state: S,
+    _trail: T
   };
 
   root.BeerGL = API;

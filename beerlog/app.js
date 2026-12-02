@@ -14,6 +14,8 @@
   var RM = rmQuery.matches;
   var FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
   var vw = window.innerWidth, vh = window.innerHeight;
+  /* интро (intro.js): hero-анимации стартуют после раскрытия заставки */
+  var revealed = (window.BeerIntro && window.BeerIntro.revealed) || Promise.resolve();
 
   /* ---------- переводы ---------- */
   var T = {
@@ -199,7 +201,9 @@
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         var el = e.target; cio.unobserve(el);
-        countTo(el, +el.getAttribute('data-count'), 1600, el.closest('.hero') ? 1900 : 150);
+        var isHero = !!el.closest('.hero');
+        if (isHero) revealed.then(function () { countTo(el, +el.getAttribute('data-count'), 1600, 1900); });
+        else countTo(el, +el.getAttribute('data-count'), 1600, 150);
       });
     }, { threshold: .4 });
     $$('[data-count]').forEach(function (e) { cio.observe(e); });
@@ -304,7 +308,7 @@
   function renderScreens() {
     var h = '';
     D.screens.forEach(function (s) {
-      h += '<article class="scr" data-reveal><div class="scr-bg" style="background-image:url(img/wide3-1600.webp)" data-s="' + s.id + '"></div><span class="lv"><i></i>' + esc(t('scr.live')) + '</span><div><h3>' + esc(t('scr.' + s.id)) + '</h3><p>' + esc(t('scr.' + s.id + '.d')) + '</p></div><div class="num">' + s.n + '<small>' + esc(t('scr.n')) + '</small></div></article>';
+      h += '<article class="scr" data-reveal><div class="scr-bg" style="background-image:url(img/wide3-3200.webp)" data-s="' + s.id + '"></div><span class="lv"><i></i>' + esc(t('scr.live')) + '</span><div><h3>' + esc(t('scr.' + s.id)) + '</h3><p>' + esc(t('scr.' + s.id + '.d')) + '</p></div><div class="num">' + s.n + '<small>' + esc(t('scr.n')) + '</small></div></article>';
     });
     var box = $('#screens'); box.innerHTML = h;
     $$('.scr', box).forEach(function (e, i) { e.style.setProperty('--rd', (i * 120) + 'ms'); observe(e); });
@@ -431,7 +435,7 @@
     var img = zimgs[id];
     if (!img) {
       img = zimgs[id] = doc.createElement('img');
-      img.src = 'img/' + zoneById(id).img + '-800.webp'; img.alt = ''; img.decoding = 'async'; img.setAttribute('data-z', id);
+      img.src = 'img/' + zoneById(id).img + '-z.webp'; img.alt = ''; img.decoding = 'async'; img.setAttribute('data-z', id);
       zph.appendChild(img);
     }
     img.classList.remove('old'); img.style.animation = 'none'; void img.offsetWidth; img.style.animation = ''; img.classList.add('cur');
@@ -464,7 +468,7 @@
     var h = '', wf = new Intl.DateTimeFormat(LOC[lang], { weekday: 'short' }), mf = new Intl.DateTimeFormat(LOC[lang], { month: 'short' });
     D.events.forEach(function (e) {
       var d = evDate(e);
-      h += '<article class="ec' + (e.k === 'ps' ? ' ps' : '') + '"><div class="ec-img"><div class="bg" data-ev="' + e.id + '"' + (e.k === 'ps' ? ' style="background-image:url(img/vip-800.webp);background-size:cover;background-position:50% 40%"' : ' style="background-image:url(img/wide3-1600.webp)"') + '></div><div class="ec-date"><b>' + String(d.getDate()).padStart(2, '0') + '</b><span>' + esc(mf.format(d).replace('.', '')) + '</span></div><span class="ec-k">' + esc(t('ev.k.' + e.k)) + '</span></div><div class="ec-b"><div class="ec-time">' + esc(wf.format(d).replace('.', '')).toUpperCase() + ' · ' + e.t + '</div><h3>' + esc(L(e.ti)) + '</h3><p>' + esc(L(e.d)) + '</p><button class="btn btn-ghost btn-sm mag" type="button" data-ev="' + e.id + '">' + esc(t('ev.book')) + '</button></div></article>';
+      h += '<article class="ec' + (e.k === 'ps' ? ' ps' : '') + '"><div class="ec-img"><div class="bg" data-ev="' + e.id + '"' + (e.k === 'ps' ? ' style="background-image:url(img/vip-1600.webp);background-size:cover;background-position:50% 40%"' : ' style="background-image:url(img/wide3-3200.webp)"') + '></div><div class="ec-date"><b>' + String(d.getDate()).padStart(2, '0') + '</b><span>' + esc(mf.format(d).replace('.', '')) + '</span></div><span class="ec-k">' + esc(t('ev.k.' + e.k)) + '</span></div><div class="ec-b"><div class="ec-time">' + esc(wf.format(d).replace('.', '')).toUpperCase() + ' · ' + e.t + '</div><h3>' + esc(L(e.ti)) + '</h3><p>' + esc(L(e.d)) + '</p><button class="btn btn-ghost btn-sm mag" type="button" data-ev="' + e.id + '">' + esc(t('ev.book')) + '</button></div></article>';
     });
     rib.innerHTML = h;
     cropAll(); ribUpdate();
@@ -747,7 +751,7 @@
     initCounters(); initPointer(); initMagnets(); initNav();
     initGL();
     measure();
-    var go = function () { root.classList.add('ready'); };
+    var go = function () { revealed.then(function () { root.classList.add('ready'); }); };
     if (doc.fonts && doc.fonts.ready) { Promise.race([doc.fonts.ready, new Promise(function (r) { setTimeout(r, 1200); })]).then(go); } else go();
     window.addEventListener('resize', onResize);
     window.addEventListener('load', function () { measure(); buildMarquee(); cropAll(); gl('resize'); });

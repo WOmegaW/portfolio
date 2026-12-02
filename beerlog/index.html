@@ -10,7 +10,7 @@
 <link rel="preload" href="fonts/oswald-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-lat.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-cyr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="img/hall-1600.webp" imagesrcset="img/hall-800.webp 800w, img/hall-1600.webp 1600w" imagesizes="100vw">
+<link rel="preload" as="image" href="img/hall-1600.webp" imagesrcset="img/hall-800.webp 800w, img/hall-1600.webp 1600w, img/hall-2400.webp 2400w" imagesizes="100vw">
 <style>
 @font-face{font-family:Oswald;font-weight:400 700;font-display:swap;src:url(fonts/oswald-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Oswald;font-weight:400 700;font-display:swap;src:url(fonts/oswald-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -455,9 +455,41 @@ textarea.in-c{resize:vertical;min-height:84px}
 .rm .wave,.rm .bub,.rm .stream,.rm .csparks i,.rm .live i,.rm .score .dash,.rm .vip-neon span,.rm .zone.on .zb{animation:none!important}
 .rm .mi,.rm .evlog li{animation:none!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* ---------- интро (intro.js) ---------- */
+#intro{position:fixed;inset:0;z-index:10000;background:#121010;overflow:hidden;touch-action:none;animation:introSafe .5s ease 7s forwards}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#intro .i-glow{position:absolute;left:50%;top:44%;width:min(120vw,900px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(227,154,59,.34),rgba(227,154,59,.1) 55%,transparent);opacity:.6;pointer-events:none}
+#intro .i-barrel{position:absolute;left:50%;top:44%;height:min(62vh,88vw*1.25,600px);aspect-ratio:4/5;transform:translate(-50%,-50%);opacity:0;animation:ibIn .55s cubic-bezier(.2,.8,.2,1) .05s forwards}
+#intro .i-shake,#intro .i-barrel svg{width:100%;height:100%;display:block}
+#intro .i-skip{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;font:600 13px/1 var(--hd);letter-spacing:.22em;text-transform:uppercase;color:rgba(243,234,223,.85);padding:14px 22px;border:1px solid rgba(243,234,223,.3);border-radius:99px;background:rgba(18,16,16,.35);min-height:44px;transition:opacity .2s}
+#intro .i-skip:hover{border-color:var(--amber2);color:#fff}
+#intro.out{opacity:0;pointer-events:none;transition:opacity .3s ease}
+#intro.out.slow{transition-duration:.6s}
+#intro.gone{display:none}
+html[data-intro=short] #intro .i-barrel,html[data-intro=short] #intro .i-glow,html[data-intro=short] #intro .i-skip,html[data-intro=short] #intro canvas{display:none}
+html[data-intro=off] #intro{display:none}
+@keyframes ibIn{from{opacity:0;transform:translate(-50%,-46%) scale(.93)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes introSafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){#intro .i-barrel{animation:none;opacity:0}}
 </style>
 </head>
 <body>
+<script>(function(){var r=document.documentElement,m='full',q=location.search.match(/[?&]intro=(\d)/),f=q&&q[1];try{if(f==='0')m='off';else if(matchMedia('(prefers-reduced-motion: reduce)').matches)m='short';else if(f!=='1'){if(sessionStorage.getItem('bl-intro'))m='short'}if(m==='full')sessionStorage.setItem('bl-intro','1')}catch(e){}r.setAttribute('data-intro',m);if(m==='full')r.classList.add('intro-on')})()</script>
+<div id="intro">
+<div class="i-glow" id="iGlow"></div>
+<div class="i-barrel"><div class="i-shake" id="iShake"><svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" overflow="visible" aria-hidden="true"><defs>
+<linearGradient id="ib-w" x1="0" x2="1"><stop offset="0" stop-color="#1c1009"/><stop offset=".22" stop-color="#5a3820"/><stop offset=".42" stop-color="#7a4d2b"/><stop offset=".7" stop-color="#3b2314"/><stop offset="1" stop-color="#150b06"/></linearGradient>
+<linearGradient id="ib-s" x1="0" x2="1"><stop offset="0" stop-color="#2d3238"/><stop offset=".3" stop-color="#9aa3ad"/><stop offset=".45" stop-color="#e6ebf0"/><stop offset=".7" stop-color="#6b727b"/><stop offset="1" stop-color="#22262b"/></linearGradient>
+<linearGradient id="ib-b" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".5" stop-color="#FFD27A"/><stop offset="1" stop-color="#9a6120"/></linearGradient>
+<radialGradient id="ib-sh"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs><ellipse cx="160" cy="372" rx="150" ry="20" fill="url(#ib-sh)"/><path d="M60 40Q20 200 60 360L260 360Q300 200 260 40Z" fill="url(#ib-w)"/><path d="M71.1 40Q35.6 200 71.1 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M82.2 40Q51.1 200 82.2 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M93.3 40Q66.7 200 93.3 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M104.4 40Q82.2 200 104.4 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M115.6 40Q97.8 200 115.6 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M126.7 40Q113.3 200 126.7 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M137.8 40Q128.9 200 137.8 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M148.9 40Q144.4 200 148.9 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M160.0 40Q160.0 200 160.0 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M171.1 40Q175.6 200 171.1 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M182.2 40Q191.1 200 182.2 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M193.3 40Q206.7 200 193.3 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M204.4 40Q222.2 200 204.4 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M215.6 40Q237.8 200 215.6 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M226.7 40Q253.3 200 226.7 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M237.8 40Q268.9 200 237.8 360" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="1.2"/><path d="M248.9 40Q284.4 200 248.9 360" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="1.2"/><path d="M54.9 62Q160 74 265.1 62L268.8 80Q160 92 51.3 80Z" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".6" stroke-width=".8"/><path d="M54.9 62Q160 74 265.1 62" fill="none" stroke="#FFD27A" stroke-opacity=".55" stroke-width="1"/><path d="M44.0 128Q160 140 275.9 128L277.7 146Q160 158 42.3 146Z" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".6" stroke-width=".8"/><path d="M44.0 128Q160 140 275.9 128" fill="none" stroke="#FFD27A" stroke-opacity=".55" stroke-width="1"/><path d="M43.8 270Q160 282 276.2 270L273.9 288Q160 300 46.0 288Z" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".6" stroke-width=".8"/><path d="M43.8 270Q160 282 276.2 270" fill="none" stroke="#FFD27A" stroke-opacity=".55" stroke-width="1"/><path d="M53.2 330Q160 342 266.8 330L262.9 348Q160 360 57.1 348Z" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".6" stroke-width=".8"/><path d="M53.2 330Q160 342 266.8 330" fill="none" stroke="#FFD27A" stroke-opacity=".55" stroke-width="1"/><ellipse cx="160" cy="40" rx="100" ry="15" fill="#2a190e" stroke="url(#ib-s)" stroke-width="5"/><ellipse cx="160" cy="40" rx="78" ry="10" fill="none" stroke="#000" stroke-opacity=".4"/><circle cx="160" cy="40" r="6" fill="url(#ib-s)"/><path d="M60 40Q20 200 60 360" fill="none" stroke="#E39A3B" stroke-width="3" stroke-opacity=".8"/><path d="M260 40Q300 200 260 360" fill="none" stroke="#E39A3B" stroke-width="2" stroke-opacity=".45"/><rect x="92" y="170" width="136" height="64" rx="8" fill="#1a0f08" stroke="url(#ib-b)" stroke-width="3"/><rect x="99" y="177" width="122" height="50" rx="4" fill="none" stroke="#E39A3B" stroke-opacity=".5" stroke-width="1"/><text x="160" y="214" text-anchor="middle" font-family="Oswald,Impact,sans-serif" font-weight="700" font-size="34" letter-spacing="3" fill="#FFD27A" style="filter:drop-shadow(0 0 5px #E39A3B)">BEERLOG</text><g><circle cx="160" cy="306" r="19" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".6"/><circle cx="160" cy="306" r="9" fill="#2a2f35"/>
+<rect x="136" y="298" width="48" height="18" rx="8" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".5"/>
+<rect x="152" y="312" width="16" height="26" rx="4" fill="url(#ib-s)" stroke="#0c0806" stroke-opacity=".5"/>
+<rect x="154" y="334" width="12" height="8" rx="3" fill="#3a4047"/>
+<circle id="iNoz" cx="160" cy="342" r="1.5" fill="none"/></g><g id="iHandle" style="transform-origin:160px 298px;transform:rotate(-82deg)"><rect x="156" y="258" width="8" height="42" rx="4" fill="url(#ib-b)" stroke="#3a2410" stroke-opacity=".7" stroke-width=".8"/><circle cx="160" cy="256" r="8" fill="url(#ib-b)" stroke="#3a2410" stroke-opacity=".7" stroke-width=".8"/></g></svg></div></div>
+<canvas id="iCv"></canvas>
+<button type="button" class="i-skip" id="iSkip">Пропустить</button>
+</div>
 <div class="prog" id="prog"></div>
 <div class="fb-glow" aria-hidden="true"></div>
 <div class="csparks" id="csparks" aria-hidden="true"></div>
@@ -477,7 +509,7 @@ textarea.in-c{resize:vertical;min-height:84px}
 <main id="main">
 <!-- 1. HERO -->
 <section class="hero" id="top">
-  <div class="hero-bg" id="heroBg"><img src="img/hall-1600.webp" srcset="img/hall-800.webp 800w, img/hall-1600.webp 1600w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="hero-bg" id="heroBg"><img src="img/hall-1600.webp" srcset="img/hall-800.webp 800w, img/hall-1600.webp 1600w, img/hall-2400.webp 2400w" sizes="100vw" alt="" fetchpriority="high" decoding="async"></div>
   <div class="hero-shade"></div>
   <div class="hero-in">
     <p class="kick" data-i18n="hero.kick">Спорт-бар · Малага</p>
@@ -578,8 +610,8 @@ textarea.in-c{resize:vertical;min-height:84px}
         <p class="lead" data-reveal data-i18n="bar.lead"></p>
       </header>
       <div class="bar-photos">
-        <div class="mk" data-io><img class="par-i" src="img/bar-800.webp" srcset="img/bar-800.webp 800w, img/bar-1600.webp 1600w" sizes="(min-width:1100px) 40vw, 90vw" alt="" loading="lazy" decoding="async"></div>
-        <div class="mk" data-io style="--rd:.2s"><img src="img/bar2-800.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="mk" data-io><img class="par-i" src="img/bar-800.webp" srcset="img/bar-800.webp 800w, img/bar-1600.webp 1600w" sizes="(min-width:1100px) 52vw, 92vw" alt="" loading="lazy" decoding="async"></div>
+        <div class="mk" data-io style="--rd:.2s"><img src="img/bar2-800.webp" srcset="img/bar2-800.webp 800w, img/bar2-1600.webp 1600w" sizes="(min-width:1100px) 30vw, 92vw" alt="" loading="lazy" decoding="async"></div>
       </div>
       <div class="chips" id="chips" role="group" data-reveal></div>
       <ul class="menu" id="menu"></ul>
@@ -589,7 +621,7 @@ textarea.in-c{resize:vertical;min-height:84px}
 
 <!-- 4. VIP -->
 <section class="sec vip" id="vip">
-  <div class="vip-bg" data-par="0.12"><img src="img/vip-800.webp" srcset="img/vip-800.webp 800w, img/vip-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
+  <div class="vip-bg" data-par="0.12"><img src="img/vip-800.webp" srcset="img/vip-800.webp 800w, img/vip-1600.webp 1600w, img/vip-2400.webp 2400w" sizes="100vw" alt="" loading="lazy" decoding="async"></div>
   <div class="vip-fb" aria-hidden="true"></div>
   <canvas id="gl-smoke" aria-hidden="true"></canvas>
   <div class="wrap vip-in">
@@ -609,7 +641,7 @@ textarea.in-c{resize:vertical;min-height:84px}
       <button class="btn btn-vio mag" id="vipBook" data-reveal><span data-i18n="vip.cta"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </div>
     <div class="vip-ph">
-      <div class="mk" data-io><img src="img/vip2-800.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="mk" data-io><img src="img/vip2-800.webp" srcset="img/vip2-800.webp 800w, img/vip2-1600.webp 1600w" sizes="(min-width:1000px) 38vw, 92vw" alt="" loading="lazy" decoding="async"></div>
       <div class="vip-badge" data-reveal style="--rd:.5s"><small data-i18n="vip.b"></small><span data-count="14">0</span> <span data-i18n="vip.bs"></span></div>
     </div>
   </div>
@@ -619,8 +651,8 @@ textarea.in-c{resize:vertical;min-height:84px}
 <section class="sec" id="kitchen">
   <div class="wrap k-grid">
     <div class="k-ph">
-      <div class="mk" data-io><img src="img/kitchen-800.webp" alt="" loading="lazy" decoding="async"></div>
-      <div class="mk" data-io style="--rd:.2s"><img src="img/kitchen2-800.webp" alt="" loading="lazy" decoding="async" ></div>
+      <div class="mk" data-io><img src="img/kitchen-800.webp" srcset="img/kitchen-800.webp 800w, img/kitchen-1600.webp 1600w" sizes="(min-width:1000px) 32vw, 50vw" alt="" loading="lazy" decoding="async"></div>
+      <div class="mk" data-io style="--rd:.2s"><img src="img/kitchen2-800.webp" srcset="img/kitchen2-800.webp 800w, img/kitchen2-1600.webp 1600w" sizes="(min-width:1000px) 32vw, 50vw" alt="" loading="lazy" decoding="async" ></div>
     </div>
     <div class="k-col">
       <header class="sh" data-io>
@@ -749,7 +781,7 @@ textarea.in-c{resize:vertical;min-height:84px}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n-html="f.i2"></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n-html="f.i3"></span></li>
       </ul>
-      <div class="mk" data-io><img src="img/wide3-800.webp" srcset="img/wide3-800.webp 800w, img/wide3-1600.webp 1600w" sizes="40vw" alt="" loading="lazy" decoding="async"></div>
+      <div class="mk" data-io><img src="img/wide3-800.webp" srcset="img/wide3-800.webp 800w, img/wide3-1600.webp 1600w, img/wide3-2400.webp 2400w" sizes="(min-width:1000px) 40vw, 92vw" alt="" loading="lazy" decoding="async"></div>
     </div>
     <div id="bookBox" data-reveal style="--rd:.1s">
       <form class="form" id="form" novalidate>
@@ -781,7 +813,8 @@ textarea.in-c{resize:vertical;min-height:84px}
 </footer>
 
 <script src="data.js?v=2"></script>
-<script src="gl.js?v=1" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="gl.js?v=2" defer></script>
+<script src="intro.js?v=1" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>
