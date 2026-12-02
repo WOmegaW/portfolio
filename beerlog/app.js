@@ -40,7 +40,7 @@
       'f.name': 'Имя', 'f.name.ph': 'Анна', 'f.contact': 'Телефон или почта', 'f.contact.ph': '+34 600 000 000', 'f.date': 'Дата', 'f.time': 'Время', 'f.guests': 'Гостей', 'f.minus': 'Меньше', 'f.plus': 'Больше',
       'f.event': 'Событие', 'f.event.none': 'Без матча, просто посидеть', 'f.zone': 'Зона', 'f.msg': 'Комментарий', 'f.msg.ph': 'День рождения, детское кресло, ближе к экрану…',
       'f.send': 'Забронировать', 'f.note': 'Демо-сайт: данные остаются в вашем браузере.',
-      'e.name': 'Введите имя (от 2 букв)', 'e.contact': 'Введите телефон или почту', 'e.date': 'Выберите дату не раньше сегодняшней', 'e.time': 'Выберите время', 'e.guests': 'В этой зоне максимум {n} гостей',
+      'e.name': 'Введите имя (от 2 букв)', 'e.contact': 'Введите телефон или почту', 'e.date': 'Выберите дату не раньше сегодняшней', 'e.time': 'Выберите время', 'e.timepast': 'Это время уже прошло, выберите позже', 'e.guests': 'Максимум гостей в этой зоне: {n}',
       'tk.small': 'Бронь принята · демо', 'tk.t.hall': 'Стол', 'tk.t.bar': 'Место у стойки', 'tk.t.vip': 'VIP-диван', 'tk.t.cabinet': 'Кабинет',
       'tk.name': 'Гость', 'tk.when': 'Когда', 'tk.guests': 'Гостей', 'tk.zone': 'Зона', 'tk.event': 'Событие', 'tk.note': 'Это демо: письмо не отправлено, а столик не занят. В настоящем баре вы бы получили подтверждение в мессенджер.', 'tk.stamp': 'Забронировано', 'tk.code': 'Код брони', 'tk.again': 'Ещё одна бронь',
       'ft.tag': 'Спорт-бар в Малаге. Матчи, бокс, PlayStation, VIP и кухня к матчу.', 'ft.addr.h': 'Адрес', 'ft.addr': 'Calle de la Cerveza, 7<br>29015 Малага, Испания<br>+34 600 000 000', 'ft.hours.h': 'Часы', 'ft.hours': 'Пн–Чт 12:00–01:00<br>Пт–Вс 12:00–03:00<br>В дни матчей — до конца матча',
@@ -69,7 +69,7 @@
       'f.name': 'Nombre', 'f.name.ph': 'Ana', 'f.contact': 'Teléfono o correo', 'f.contact.ph': '+34 600 000 000', 'f.date': 'Fecha', 'f.time': 'Hora', 'f.guests': 'Personas', 'f.minus': 'Menos', 'f.plus': 'Más',
       'f.event': 'Evento', 'f.event.none': 'Sin partido, solo pasar el rato', 'f.zone': 'Zona', 'f.msg': 'Comentario', 'f.msg.ph': 'Cumpleaños, trona, cerca de la pantalla…',
       'f.send': 'Reservar', 'f.note': 'Sitio de demostración: los datos se quedan en su navegador.',
-      'e.name': 'Escriba su nombre (mín. 2 letras)', 'e.contact': 'Escriba un teléfono o correo', 'e.date': 'Elija una fecha desde hoy', 'e.time': 'Elija la hora', 'e.guests': 'En esta zona caben como máximo {n} personas',
+      'e.name': 'Escriba su nombre (mín. 2 letras)', 'e.contact': 'Escriba un teléfono o correo', 'e.date': 'Elija una fecha desde hoy', 'e.time': 'Elija la hora', 'e.timepast': 'Esa hora ya ha pasado, elija otra más tarde', 'e.guests': 'En esta zona caben como máximo {n} personas',
       'tk.small': 'Reserva recibida · demo', 'tk.t.hall': 'Mesa', 'tk.t.bar': 'Sitio en la barra', 'tk.t.vip': 'Sofá VIP', 'tk.t.cabinet': 'Despacho',
       'tk.name': 'Cliente', 'tk.when': 'Cuándo', 'tk.guests': 'Personas', 'tk.zone': 'Zona', 'tk.event': 'Evento', 'tk.note': 'Es una demo: no se ha enviado nada ni se ha ocupado ninguna mesa. En un bar real recibiría la confirmación por mensaje.', 'tk.stamp': 'Reservado', 'tk.code': 'Código', 'tk.again': 'Otra reserva',
       'ft.tag': 'Bar deportivo en Málaga. Partidos, boxeo, PlayStation, VIP y cocina de partido.', 'ft.addr.h': 'Dirección', 'ft.addr': 'Calle de la Cerveza, 7<br>29015 Málaga, España<br>+34 600 000 000', 'ft.hours.h': 'Horario', 'ft.hours': 'Lun–Jue 12:00–01:00<br>Vie–Dom 12:00–03:00<br>Días de partido: hasta el final',
@@ -98,7 +98,7 @@
       'f.name': 'Name', 'f.name.ph': 'Anna', 'f.contact': 'Phone or email', 'f.contact.ph': '+34 600 000 000', 'f.date': 'Date', 'f.time': 'Time', 'f.guests': 'Guests', 'f.minus': 'Fewer', 'f.plus': 'More',
       'f.event': 'Event', 'f.event.none': 'No match, just hanging out', 'f.zone': 'Zone', 'f.msg': 'Comment', 'f.msg.ph': 'Birthday, high chair, closer to the screen…',
       'f.send': 'Book now', 'f.note': 'Demo site: your data stays in your browser.',
-      'e.name': 'Enter your name (2+ letters)', 'e.contact': 'Enter a phone or email', 'e.date': 'Pick a date from today on', 'e.time': 'Pick a time', 'e.guests': 'This zone seats {n} guests at most',
+      'e.name': 'Enter your name (2+ letters)', 'e.contact': 'Enter a phone or email', 'e.date': 'Pick a date from today on', 'e.time': 'Pick a time', 'e.timepast': 'That time has already passed, pick a later one', 'e.guests': 'This zone seats {n} guests at most',
       'tk.small': 'Booking received · demo', 'tk.t.hall': 'Table', 'tk.t.bar': 'Bar seat', 'tk.t.vip': 'VIP sofa', 'tk.t.cabinet': 'Office',
       'tk.name': 'Guest', 'tk.when': 'When', 'tk.guests': 'Guests', 'tk.zone': 'Zone', 'tk.event': 'Event', 'tk.note': 'This is a demo: nothing was sent and no table was taken. In a real bar you would get a confirmation by message.', 'tk.stamp': 'Booked', 'tk.code': 'Booking code', 'tk.again': 'Another booking',
       'ft.tag': 'Sports bar in Málaga. Matches, boxing, PlayStation, VIP and matchday kitchen.', 'ft.addr.h': 'Address', 'ft.addr': 'Calle de la Cerveza, 7<br>29015 Málaga, Spain<br>+34 600 000 000', 'ft.hours.h': 'Hours', 'ft.hours': 'Mon–Thu 12:00–01:00<br>Fri–Sun 12:00–03:00<br>Match days: until the final whistle',
@@ -215,7 +215,8 @@
   }
   var IMG_W3 = 1600 / 604;
   function scrollToEl(el, offset) {
-    var y = el.getBoundingClientRect().top + window.pageYOffset - (offset == null ? 64 : offset);
+    var hb = doc.getElementById('hdr'), hh = hb ? hb.offsetHeight : 56;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - (offset == null ? hh + 8 : Math.max(offset, hh + 8));
     window.scrollTo({ top: Math.max(0, y), behavior: RM ? 'auto' : 'smooth' });
   }
 
@@ -451,7 +452,7 @@
     $('#zBook').addEventListener('click', function () {
       var z = zoneById(zoneId);
       if (!z.book) { scrollToEl($('#kitchen')); return; }
-      pickZone(z.id); goBook();
+      pickZone(z.id); clearEvent(); goBook();
     });
   }
 
@@ -473,7 +474,8 @@
     if (ribRaf) return; ribRaf = requestAnimationFrame(function () {
       ribRaf = 0;
       var max = rib.scrollWidth - rib.clientWidth, l = rib.scrollLeft;
-      $('#evPrev').disabled = l < 4; $('#evNext').disabled = l > max - 4;
+      var pl = parseFloat(getComputedStyle(rib).paddingLeft) || 0;
+      $('#evPrev').disabled = l <= pl + 4; $('#evNext').disabled = l > max - 4;
       evProg.style.transform = 'scaleX(' + clamp((l + rib.clientWidth) / rib.scrollWidth, .05, 1).toFixed(3) + ')';
       var mid = vw / 2;
       $$('.ec', rib).forEach(function (c) {
@@ -534,10 +536,11 @@
     $$('#form .in-c').forEach(function (i) { i.addEventListener('input', function () { i.closest('.fld').classList.remove('bad'); }); });
     $('#form').addEventListener('change', function (e) { if (e.target.name === 'zone') $('#fdGuests').classList.remove('bad'); });
     $('#form').addEventListener('submit', function (e) { e.preventDefault(); submitForm(); });
-    $('#vipBook').addEventListener('click', function () { pickZone('vip'); goBook(); });
+    $('#vipBook').addEventListener('click', function () { pickZone('vip'); clearEvent(); goBook(); });
   }
   function setGuests(n) { guests = clamp(n, 1, 90); $('#gOut').textContent = guests; $('#fdGuests').classList.remove('bad'); }
   function pickZone(id) { var r = $('input[name=zone][value=' + id + ']'); if (r) r.checked = true; }
+  function clearEvent() { $('#fEvent').value = ''; }
   function applyEvent(ev) {
     $('#fDate').value = iso(evDate(ev)); $('#fTime').value = ev.t; pickZone(ev.z);
     flash($('#fdDate')); flash($('#fdTime')); flash($('#fdEvent')); flash($('#fdZone'));
@@ -557,7 +560,10 @@
     var digits = v.contact.replace(/\D/g, '');
     chk('fdContact', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.contact) || (/^[+\d][\d\s().-]*$/.test(v.contact) && digits.length >= 7));
     chk('fdDate', !!v.date && v.date >= $('#fDate').min);
-    chk('fdTime', !!v.time);
+    var nowD = new Date(), pastT = false;
+    if (v.time && v.date === iso(nowD)) { var hm = v.time.split(':'), mins = +hm[0] * 60 + +hm[1]; if (mins >= 12 * 60 && mins <= nowD.getHours() * 60 + nowD.getMinutes()) pastT = true; }
+    $('#fdTime .er').textContent = t(pastT ? 'e.timepast' : 'e.time');
+    chk('fdTime', !!v.time && !pastT);
     var cap = zoneById(v.zone).cap, okG = guests <= cap;
     chk('fdGuests', okG);
     $('#erGuests').textContent = t('e.guests').replace('{n}', cap);
@@ -586,9 +592,17 @@
     var ev = D.events.filter(function (x) { return x.id === v.ev; })[0];
     var rows = '<dt>' + esc(t('tk.name')) + '</dt><dd>' + esc(v.name) + '</dd><dt>' + esc(t('tk.when')) + '</dt><dd>' + esc(df.format(d)) + ', ' + esc(v.time) + '</dd><dt>' + esc(t('tk.guests')) + '</dt><dd>' + b.guests + '</dd><dt>' + esc(t('tk.zone')) + '</dt><dd>' + esc(L(z.n)) + '</dd>' + (ev ? '<dt>' + esc(t('tk.event')) + '</dt><dd>' + esc(L(ev.ti)) + '</dd>' : '');
     $('#ticketBox').innerHTML = '<div class="ticket"><div class="tk-main"><span class="stamp">' + esc(t('tk.stamp')) + '</span><small>' + esc(t('tk.small')) + '</small><h3>' + esc(t('tk.t.' + v.zone)) + ' № ' + b.tbl + '</h3><dl>' + rows + '</dl><p>' + esc(t('tk.note')) + '</p></div><div class="tk-stub">' + qr(b.h) + '<small>' + esc(t('tk.code')) + '</small><b>' + b.code + '</b></div></div><button class="btn btn-ghost again mag" type="button" id="again">' + esc(t('tk.again')) + '</button>';
-    $('#again').addEventListener('click', resetBooking);
+    $('#again').addEventListener('click', function () { resetBooking(); clearForm(); });
   }
-  function resetBooking() { $('#ticketBox').hidden = true; $('#form').hidden = false; booking = null; }
+  function resetBooking() {
+    $('#ticketBox').hidden = true; $('#form').hidden = false; booking = null;
+    $$('#form .fld.bad').forEach(function (f) { f.classList.toggle('bad', false); });
+  }
+  function clearForm() {
+    $('#fName').value = ''; $('#fContact').value = ''; $('#fMsg').value = ''; clearEvent();
+    var tm = new Date(); tm.setHours(0, 0, 0, 0); tm.setDate(tm.getDate() + 1); $('#fDate').value = iso(tm); $('#fTime').value = '20:00';
+    pickZone('hall'); setGuests(4);
+  }
 
   /* ---------- язык ---------- */
   function applyLang(l, noSave) {
@@ -704,9 +718,15 @@
     var links = $$('#nav a'), secs = links.map(function (a) { return doc.getElementById(a.getAttribute('href').slice(1)); });
     if ('IntersectionObserver' in window) {
       var nio = new IntersectionObserver(function (es) {
-        es.forEach(function (e) { if (e.isIntersecting) { var i = secs.indexOf(e.target); links.forEach(function (l, j) { l.classList.toggle('on', j === i); }); } });
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var i = secs.indexOf(e.target);
+          links.forEach(function (l, j) { l.classList.toggle('on', j === i); });
+          var nv = $('#nav');
+          if (i >= 0 && nv.scrollWidth > nv.clientWidth + 2) nv.scrollTo({ left: links[i].offsetLeft - (nv.clientWidth - links[i].offsetWidth) / 2, behavior: 'smooth' });
+        });
       }, { rootMargin: '-45% 0px -50% 0px' });
-      secs.forEach(function (s) { if (s) nio.observe(s); });
+      secs.concat([doc.getElementById('top'), doc.getElementById('book')]).forEach(function (s) { if (s) nio.observe(s); });
     }
     $('#lang').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) applyLang(b.getAttribute('data-l')); });
   }
