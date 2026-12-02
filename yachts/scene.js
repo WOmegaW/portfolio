@@ -234,7 +234,7 @@ out vec4 fragColor;
 uniform vec2 uSz; uniform float uCell, uTime, uEnc;
 uniform int uN;
 uniform vec4 uW[${WMAX}];   // x, y (CSS px, ось y вверх), время прохода, сила (0..1)
-uniform float uR[${WMAX}];  // радиус фронта сейчас, px
+uniform vec2 uR[${WMAX}];   // радиус фронта сейчас (px), номер хода (между разворотами)
 float cro(vec2 a, vec2 b){ return a.x * b.y - a.y * b.x; }
 // расстояние до «неровной капсулы» (круг ra в pa → круг rb в pb), Inigo Quilez
 float sdUC(vec2 p, vec2 pa, vec2 pb, float ra, float rb){
@@ -251,27 +251,50 @@ float sdUC(vec2 p, vec2 pa, vec2 pb, float ra, float rb){
 }
 float sdSeg(vec2 p, vec2 a, vec2 b){ vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-4), 0.0, 1.0); return length(pa - ba * h); }
 // высота волны в точке: один гребень на фронте + мягкая впадина за ним
+// гребень одного хода: огибающая его фронтов (best) → высота
+float crest(float best, float age, float amp){
+  if (best > 1e8) return 0.0;
+  float w = 3.5 + 3.0 * age;                       // гребень расплывается
+  float A = amp * exp(-age / 1.7) / (1.0 + 0.35 * age) * smoothstep(3.0, 2.0, age);
+  float x = best / w;
+  return A * (exp(-x * x) - 0.45 * exp(-(x + 1.7) * (x + 1.7)) * step(0.0, -best + w)); // гребень + впадина внутри клина
+}
+// путь разбит на почти прямые «ходы» (поворот ≤ ~55°): у каждого своя огибающая = чистая V.
+// Ходы не стирают друг друга: берём самый высокий гребень и самую глубокую впадину (без сложения — без ряби).
+// Скругления у начала хода (позади) и у конца законченного хода (впереди) погашены по направлению курса.
+uniform float uLive; // номер хода, который ещё идёт (−1 — лодка стоит)
+float finish(vec2 p, float best, float age, float amp, int i0, int i1){
+  float h = crest(best, age, amp);
+  vec2 S = uW[i0].xy, dS = uW[i0 + 1].xy - S;
+  if (dot(dS, dS) > 1e-4) h *= smoothstep(-40.0, 6.0, dot(p - S, normalize(dS))) * smoothstep(-40.0, 6.0, dot(p - S, normalize(dS)));
+  if (uR[i1].y != uLive){
+    vec2 E = uW[i1].xy, dE = E - uW[i1 - 1].xy;
+    if (dot(dE, dE) > 1e-4) h *= smoothstep(40.0, -6.0, dot(p - E, normalize(dE))) * smoothstep(40.0, -6.0, dot(p - E, normalize(dE)));
+  }
+  return h;
+}
 vec2 wave(vec2 p, out float foam){
-  float best = 1e9, age = 0.0, amp = 0.0, dTrack = 1e9, ageT = 0.0, ampT = 0.0; int bi = 0;
+  float best = 1e9, age = 0.0, amp = 0.0, dTrack = 1e9, ageT = 0.0, ampT = 0.0;
+  float hp = 0.0, hn = 0.0; int i0 = 0;
   for (int i = 0; i < ${WMAX} - 1; i++){
     if (i >= uN - 1) break;
     vec4 a = uW[i], b = uW[i + 1];
-    float d = sdUC(p, a.xy, b.xy, uR[i], uR[i + 1]);
-    if (d < best){ best = d; bi = i; age = uTime - 0.5 * (a.z + b.z); amp = 0.5 * (a.w + b.w); }
+    if (uR[i + 1].y != uR[i].y){                    // конец хода
+      if (i > i0){ float h = finish(p, best, age, amp, i0, i); hp = max(hp, h); hn = min(hn, h); }
+      best = 1e9; i0 = i + 1; continue;
+    }
+    float d = sdUC(p, a.xy, b.xy, uR[i].x, uR[i + 1].x);
+    if (d < best){ best = d; age = uTime - 0.5 * (a.z + b.z); amp = 0.5 * (a.w + b.w); }
     float s = sdSeg(p, a.xy, b.xy);
     if (s < dTrack){ dTrack = s; ageT = uTime - 0.5 * (a.z + b.z); ampT = 0.5 * (a.w + b.w); }
   }
+  if (uN - 1 > i0){ float h = finish(p, best, age, amp, i0, uN - 1); hp = max(hp, h); hn = min(hn, h); }
   foam = 0.0;
-  if (best > 1e8) return vec2(0.0);
-  float w = 3.5 + 3.0 * age;                       // гребень расплывается
-  float A = amp * exp(-age / 1.7) / (1.0 + 0.35 * age) * smoothstep(3.0, 2.0, age);
-  // без скруглённого «хвоста» позади начала пути: у лодки волна только по бокам и впереди-назад вдоль курса
-  // скруглённый «хвост» позади начала пути образуют самые старые круги — они плавно погашены в synth()
-  float x = best / w;
-  float h = A * (exp(-x * x) - 0.45 * exp(-(x + 1.7) * (x + 1.7)) * step(0.0, -best + w)); // гребень + впадина внутри клина
-  float wf = 2.0 + 2.2 * ageT;
-  foam = 0.55 * ampT * exp(-dTrack * dTrack / (wf * wf)) * exp(-ageT / 0.7) * smoothstep(0.0, 0.15, ageT);
-  return vec2(h, A);
+  if (dTrack < 1e8){
+    float wf = 2.0 + 2.2 * ageT;
+    foam = 0.55 * ampT * exp(-dTrack * dTrack / (wf * wf)) * exp(-ageT / 0.7) * smoothstep(0.0, 0.15, ageT);
+  }
+  return vec2(hp + hn, 0.0);
 }
 void main(){
   vec2 p = gl_FragCoord.xy * uCell;
@@ -316,8 +339,8 @@ function createHero(host, Q) {
   const scene = new THREE.Scene(); scene.add(mesh);
 
   const wArr = Array.from({ length: WMAX }, () => new THREE.Vector4());
-  const rArr = new Array(WMAX).fill(0);
-  const WU = { uSz: { value: new THREE.Vector2(4, 4) }, uCell: { value: 2 }, uTime: { value: 0 }, uEnc: U.uEnc, uN: { value: 0 }, uW: { value: wArr }, uR: { value: rArr } };
+  const rArr = Array.from({ length: WMAX }, () => new THREE.Vector2());
+  const WU = { uSz: { value: new THREE.Vector2(4, 4) }, uCell: { value: 2 }, uTime: { value: 0 }, uEnc: U.uEnc, uLive: { value: -1 }, uN: { value: 0 }, uW: { value: wArr }, uR: { value: rArr } };
   const wmat = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VERT_QUAD, fragmentShader: WAKE_FRAG, uniforms: WU, depthTest: false, depthWrite: false });
   const wmesh = new THREE.Mesh(quad, wmat); wmesh.frustumCulled = false;
   const wscene = new THREE.Scene(); wscene.add(wmesh);
@@ -325,7 +348,7 @@ function createHero(host, Q) {
   // «лодка» догоняет курсор с ограниченной скоростью; путь хранится точками раз в 1/24 с, ~3 с
   const PHYS = { umax: 330, sinK: 0.3333, life: 3.0, every: 1 / 24 };
   let W = 1, H = 1, dpr = 1, ready = false, shown = false;
-  let simOn = false, idle = 0, acc = 0, simT = 0, lastEmit = -1;
+  let simOn = false, idle = 0, acc = 0, simT = 0, lastEmit = -1, runId = 0, runDir = null;
   const boat = { x: 0, y: 0, vx: 0, vy: 0, has: false };
   const path = []; // {x, y, t, u, a}
   let target = null, lastMove = 0;
@@ -371,8 +394,16 @@ function createHero(host, Q) {
     const sp = Math.hypot(boat.vx, boat.vy);
     if (simT - lastEmit >= PHYS.every) {
       lastEmit = simT;
-      path.push({ x: boat.x, y: boat.y, t: simT, u: sp, a: sstep(15, 120, sp) });
-      if (path.length > WMAX) path.shift();
+      // ходы: лодка встала — ход закончен; курс ушёл от начального > ~55° — новый ход с общей точкой стыка
+      if (sp < 25) { if (path.length && path[path.length - 1].run === runId) runId++; runDir = null; }
+      else {
+        const dir = { x: boat.vx / sp, y: boat.vy / sp };
+        const last = path[path.length - 1];
+        if (!runDir || !last || last.run !== runId) runDir = dir;
+        else if (dir.x * runDir.x + dir.y * runDir.y < 0.57) { runId++; runDir = dir; path.push({ ...last, run: runId }); }
+        path.push({ x: boat.x, y: boat.y, t: simT, u: sp, a: sstep(15, 120, sp), run: runId });
+      }
+      while (path.length > WMAX - 1) path.shift();
     }
     while (path.length && simT - path[0].t > PHYS.life) path.shift();
     idle = sp > 3 ? 0 : idle + dt;
@@ -384,9 +415,12 @@ function createHero(host, Q) {
     let j = 0;
     for (let i = 0; i < n && j < WMAX - 1; i++, j++) {
       const p = path[i]; const age = simT - p.t;
-      wArr[j].set(p.x, p.y, p.t, p.a * Math.min(1, i / 7)); rArr[j] = p.u * PHYS.sinK * age;
+      wArr[j].set(p.x, p.y, p.t, p.a); rArr[j].set(p.u * PHYS.sinK * age, p.run);
     }
-    wArr[j].set(boat.x, boat.y, simT, n ? path[n - 1].a : 0); rArr[j] = 0; j++;
+    // «нос» — текущее положение лодки, если ход продолжается
+    const live = n && path[n - 1].run === runId && Math.hypot(boat.vx, boat.vy) >= 25;
+    if (live) { wArr[j].set(boat.x, boat.y, simT, path[n - 1].a); rArr[j].set(0, runId); j++; }
+    WU.uLive.value = live ? runId : -1;
     WU.uN.value = j; WU.uTime.value = simT;
     renderer.setRenderTarget(rt); renderer.render(wscene, cam); renderer.setRenderTarget(null);
   }
@@ -450,7 +484,8 @@ function createHero(host, Q) {
     return true;
   }
 
-  return { canvas, renderer, resize, render, load, pointer, simulate, get trail() { return simOn ? Math.round(Math.hypot(boat.vx, boat.vy)) : 0; }, release() { target = null; }, setQuality, destroy, get ready() { return ready; } };
+  const dbg = () => ({ n: path.length, runId, sp: Math.hypot(boat.vx, boat.vy), runs: [...new Set(path.map(q => q.run))], a: path.slice(-5).map(q => +q.a.toFixed(2)), uN: WU.uN.value, simT });
+  return { canvas, renderer, resize, render, load, pointer, simulate, dbg, get trail() { return simOn ? Math.round(Math.hypot(boat.vx, boat.vy)) : 0; }, release() { target = null; }, setQuality, destroy, get ready() { return ready; } };
 }
 
 // =====================================================================
@@ -841,6 +876,7 @@ export function start({ hero, ocean } = {}) {
   const vis = new Map();
   let H = null, O = null;
   state.simulate = (n, path) => (H ? H.simulate(n, path) : false);
+  state.dbg = () => (H ? H.dbg() : null);
 
   // полностью убрать часть: наблюдатели, слушатели, рендерер
   function kill(el) {
