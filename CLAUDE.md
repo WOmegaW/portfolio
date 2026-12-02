@@ -31,5 +31,6 @@
 | `factura/` | `docs/factura.md` |
 | `alba/` | `docs/alba.md` |
 | `yachts/` | `docs/yachts.md` |
+| `abyss/` | `docs/abyss.md` |
 
 Новые правила по проекту дописывать в его `docs/<проект>.md`, сюда — только общие.
