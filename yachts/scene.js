@@ -583,7 +583,7 @@ const NW = 6;
 // У карт есть mip-уровни и анизотропная фильтрация: вдали рябь честно усредняется, а её разброс уходит
 // в шероховатость блика — солнечная дорожка становится мягкой полосой искр, а не солью из пикселей.
 const NK = 48;
-const TILE_A = 8.5, TILE_B = 31; // метров на плитку: A — рябь 2,8 м…15 см, B — волны 15…1,5 м
+const TILE_A = 8.5, TILE_B = 31; // метров на плитку: A — рябь 2,8 м…15 см, B — чоп 7,7…1 м
 const GEN_FRAG = /* glsl */`
 precision highp float;
 in vec2 vUv; out vec4 o;
@@ -621,7 +621,7 @@ void main(){
 const WATER_FRAG = /* glsl */`
 precision highp float;
 in vec3 vWp; in vec2 vG; out vec4 fragColor;
-uniform vec4 uW[${NW}]; uniform float uT, uFog, uRough, uRipK, uBias, uAn;
+uniform vec4 uW[${NW}]; uniform float uT, uFog, uRough, uRipK, uBias, uAn, uQ;
 uniform sampler2D uNA, uNB;
 uniform vec3 uCam, uBoat; uniform float uBoatL;
 ${SKY_GLSL}
@@ -646,60 +646,75 @@ float beck(vec3 V, vec3 L, vec2 m, vec2 v){
   float h2 = H.y * H.y;
   return exp(-0.5 * (d.x * d.x / v.x + d.y * d.y / v.y)) / (6.28318 * sqrt(v.x * v.y) * h2 * h2);
 }
-vec3 envR(vec3 V, vec2 s){ vec3 r = reflect(-V, normalize(vec3(-s.x, 1.0, -s.y))); r.y = abs(r.y); return skyBase(r); }
+// отражение неба по наклону: луч вниз (в склон соседней волны) — темнее, а не второе небо
+vec3 envR(vec3 V, vec2 s){
+  vec3 r = reflect(-V, normalize(vec3(-s.x, 1.0, -s.y)));
+  vec3 c = skyBase(vec3(r.x, abs(r.y), r.z));
+  return r.y >= 0.0 ? c : c * mix(1.0, 0.5, smoothstep(0.0, 0.12, -r.y));
+}
 void main(){
   vec2 g = vG;
   vec3 dp = vWp - uCam; float dist = length(dp);
   vec3 V = -dp / dist;
   vec2 gx = dFdx(g), gy = dFdy(g);
   vec2 fwv = abs(gx) + abs(gy); float fw = max(fwv.x, fwv.y);
-  // крупные волны Герстнера: средний наклон; те, что мельче пикселя, — только в шероховатость
-  vec3 n = vec3(0.0, 1.0, 0.0); float crest = 0.0; vec2 var = vec2(uRough);
+  // крупные волны Герстнера: средний наклон; если волна мельче пикселя ВДОЛЬ своего направления — только в шероховатость
+  // капиллярная рябь мельче карт (Кокс–Манк): поперёк ветра почти как вдоль — дорожка солнца шире и ровнее
+  vec3 n = vec3(0.0, 1.0, 0.0); float crest = 0.0; vec2 var = uRough * vec2(1.8, 1.0);
   for (int i = 0; i < ${NW}; i++){
     vec4 w = uW[i]; float k = 6.28318 / w.w; float c = sqrt(9.8 / k);
     float f = k * (dot(w.xy, g) - c * uT);
-    float fade = 1.0 - smoothstep(0.12, 0.4, fw / w.w);
+    float fk = abs(dot(w.xy, gx)) + abs(dot(w.xy, gy));
+    float fade = 1.0 - smoothstep(0.15, 0.45, fk / w.w);
     n.x -= w.x * w.z * cos(f) * fade; n.z -= w.y * w.z * cos(f) * fade; n.y -= w.z * sin(f) * 0.6 * fade;
     crest += w.z * sin(f) * fade;
     float r = w.z * w.z * 0.5 * (1.0 - fade); var += r * w.xy * w.xy;
   }
   vec2 m = -n.xz / n.y;
-  // рябь: три выборки двух карт (разные масштабы, повороты, лёгкое искажение — без заметного повтора)
+  // рябь: карты наклонов (B — зыбь 15…1,5 м, A — рябь), повороты малые — гребни остаются длинными, поперёк взгляда
   float near = 1.0 - smoothstep(150.0, 400.0, dist);
   vec2 gw = g + near * vec2(sin(g.y * 0.11 + uT * 0.05) + 0.5 * sin(g.x * 0.07 - g.y * 0.05), cos(g.x * 0.09 - uT * 0.04) + 0.5 * cos(g.y * 0.06 + g.x * 0.04)) * 0.9;
-  float gust = mix(1.0, 0.65 + 0.7 * vnoise(g * 0.022 + vec2(uT * 0.025, -uT * 0.01)), near);
-  layer(uNB, g, gx, gy, 0.0, 1.0 / ${TILE_B.toFixed(1)}, vec2(0.0), 1.0, sqrt(uBias), m, var);
-  layer(uNA, gw, gx, gy, 0.35, 1.0 / ${TILE_A.toFixed(1)}, vec2(0.31, 0.77), uRipK * 0.75 * gust, uBias, m, var);
-  layer(uNA, gw, gx, gy, -1.15, 0.73 / ${TILE_A.toFixed(1)}, vec2(0.62, 0.13), uRipK * 0.6 * gust, uBias, m, var);
-  var += 0.0016 * smoothstep(0.03, 0.6, fw); // вдали искры солнца мягче пикселя
-  var = min(var, vec2(0.2));
+  float gust = mix(1.0, 0.6 + 0.8 * vnoise(g * 0.018 + vec2(uT * 0.025, -uT * 0.01)), near);
+  layer(uNB, g, gx, gy, 0.0, 1.0 / ${TILE_B.toFixed(1)}, vec2(0.0), 1.0, uBias, m, var);
+  layer(uNA, gw, gx, gy, 0.22, 1.0 / ${TILE_A.toFixed(1)}, vec2(0.31, 0.77), uRipK * 0.8 * gust, uBias, m, var);
+  if (uQ > 0.5) layer(uNA, gw, gx, gy, -0.3, 0.71 / ${TILE_A.toFixed(1)}, vec2(0.62, 0.13), uRipK * 0.55 * gust, uBias, m, var);
+  var += 0.0012 * smoothstep(0.05, 0.8, fw); // вдали искры мягче пикселя
+  var = min(var, vec2(0.12));
   n = normalize(vec3(-m.x, 1.0, -m.y));
   vec2 sd = sqrt(var);
 
-  float ndv = max(dot(n, V), 0.0);
-  float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0);
-  // отражение неба размыто по разбросу наклонов (4 выборки), облака — по центру
+  float ndv = max(dot(n, V), 1e-3);
+  // Френель (Шлик, n = 1,33 → F0 = 0,02); у шероховатой воды на скользящих углах чуть меньше (затенение микрогранями)
+  float fres = 0.02 + 0.98 * pow(1.0 - ndv, 5.0) / (1.0 + 4.0 * (sd.x + sd.y));
+  // отражение неба размыто по разбросу наклонов: вдоль взгляда (z) важнее всего
   vec2 sdc = min(sd, vec2(0.3));
-  vec3 refl = 0.25 * (envR(V, m + vec2(sdc.x, 0.0)) + envR(V, m - vec2(sdc.x, 0.0)) + envR(V, m + vec2(0.0, sdc.y)) + envR(V, m - vec2(0.0, sdc.y)));
-  // облака — по зеркалу гладкой воды (их шум, отражённый рябью, давал «соль» из пикселей)
+  vec3 refl;
+  if (uQ > 1.5) refl = 0.25 * (envR(V, m + vec2(sdc.x, 0.0)) + envR(V, m - vec2(sdc.x, 0.0)) + envR(V, m + vec2(0.0, sdc.y)) + envR(V, m - vec2(0.0, sdc.y)));
+  else refl = 0.5 * (envR(V, m + vec2(0.0, sdc.y)) + envR(V, m - vec2(0.0, sdc.y)));
+  // облака — по зеркалу гладкой воды (их шум, отражённый рябью, давал «соль» из пикселей), слабее там, где вода шершавая
   vec3 Rf = vec3(-V.x, abs(V.y), -V.z);
-  refl = mix(refl, clouds(refl, Rf, uCloud), 0.45);
-  // тело воды: почти чёрная глубина + свет сквозь гребни
+  refl = mix(refl, clouds(refl, Rf, uCloud), 0.4 * (1.0 - smoothstep(0.05, 0.25, sd.y)));
+  // тело воды: почти чёрная глубина + свет сквозь тонкие гребни против солнца (зелёно-бирюзовый)
   vec3 amb = uZen * 0.6 + uHor * 0.4;
-  vec3 body = amb * vec3(0.03, 0.075, 0.085);
-  vec2 sh = normalize(uSun.xz); float back = pow(max(dot(-V.xz, sh), 0.0), 3.0);
-  body += uSunCol * uSunI * max(crest, 0.0) * back * vec3(0.10, 0.22, 0.20) * 0.25;
+  vec3 body = amb * vec3(0.025, 0.06, 0.07);
+  vec2 sh = normalize(uSun.xz + 1e-5); float back = pow(max(dot(-V.xz, sh), 0.0), 4.0);
+  float thin = smoothstep(0.0, 0.12, crest) * smoothstep(-0.02, 0.2, m.y);
+  body += uSunCol * uSunI * thin * back * vec3(0.06, 0.16, 0.13) * 0.35 * smoothstep(-0.02, 0.05, uSun.y) * near;
   vec3 col = mix(body, refl, fres);
 
-  // солнечная дорожка: у камеры — мягкие искры, к горизонту — сплошной золотой след
+  // солнечная дорожка (Бекман по моментам наклонов): у камеры — отдельные искры, к горизонту — сплошной столб
   float vis = smoothstep(-0.015, 0.006, uSun.y);
   vec3 Hs = normalize(V + uSun);
   float Fs = 0.02 + 0.98 * pow(1.0 - max(dot(Hs, V), 0.0), 5.0);
-  col += uSunCol * uSunI * vis * beck(V, uSun, m, var) * Fs / (4.0 * max(ndv, 0.08)) * 2.2;
+  float spec = beck(V, uSun, m, var) * Fs / (4.0 * max(ndv, 0.1));
+  spec = 4.5 * (1.0 - exp(-spec * 1.6 / 4.5)); // мягкий потолок: искры яркие, но без плоских белых пятен с рваным краем
+  col += mix(uSunCol * vec3(1.0, 0.82, 0.55), vec3(1.0, 0.9, 0.7), smoothstep(1.5, 4.5, spec)) * uSunI * vis * spec; // хвост — цвета солнца, ядро — тёплое белое
   // лунная дорожка
   vec3 Hm = normalize(V + uMoon);
   float Fm = 0.02 + 0.98 * pow(1.0 - max(dot(Hm, V), 0.0), 5.0);
-  col += vec3(0.75, 0.8, 0.92) * uMoonI * uMoonI * smoothstep(-0.02, 0.02, uMoon.y) * beck(V, uMoon, m, var) * Fm / (4.0 * max(ndv, 0.08)) * 0.16;
+  float mspec = beck(V, uMoon, m, var) * Fm / (4.0 * max(ndv, 0.1));
+  mspec = 6.0 * (1.0 - exp(-mspec / 6.0));
+  col += vec3(0.75, 0.8, 0.92) * uMoonI * uMoonI * smoothstep(-0.02, 0.02, uMoon.y) * mspec * 0.16;
 
   // отражение огней далёкой яхты
   if (uBoatL > 0.0){
@@ -709,16 +724,17 @@ void main(){
     float lat = abs(dp.x * bdir.y - dp.z * bdir.x) * (bd / max(along, 1.0));
     float streak = exp(-lat * lat / 9.0) * smoothstep(bd * 0.55, bd * 0.97, along) * (1.0 - smoothstep(bd * 0.995, bd * 1.002, along));
     float flick = 0.4 + 0.6 * smoothstep(0.3, 0.8, vnoise(vec2(along * 0.9, uT * 2.0 + lat)));
-    flick = mix(flick, 0.7, smoothstep(0.4, 1.2, fwidth(along) * 0.9)); // мерцание мельче пикселя — усреднить
+    flick = mix(flick, 0.7, smoothstep(0.4, 1.2, fwidth(along) * 0.9));
     col += vec3(1.0, 0.62, 0.3) * streak * flick * uBoatL * 0.6;
   }
 
-  // туман к горизонту — цвет неба у горизонта в этом направлении
+  // дымка к горизонту — цвет неба у горизонта в этом направлении
   vec3 hd = normalize(vec3(dp.x, 0.0, dp.z));
   float fog = 1.0 - exp(-dist * uFog);
   col = mix(col, skyBase(hd), fog);
   fragColor = vec4(finish(col, gl_FragCoord.xy), 1.0);
 }`;
+
 
 const BOAT_VERT = /* glsl */`
 precision highp float;
@@ -802,8 +818,9 @@ function createOcean(host, Q) {
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 4000);
-  // вода не должна быть «пиксельной»: не ниже реального разрешения экрана (до 2× на чётких экранах)
-  const oceanDpr = () => { const d = window.devicePixelRatio || 1; return Math.min(d, Math.max(1, Q.level >= 2 ? 2 : Q.level === 1 ? 1.5 : 1)); };
+  // вода не должна быть «пиксельной»: холст всегда в родном разрешении экрана (Windows 100/125/150 % — без растяжения),
+  // только на экранах 2× и выше при самом слабом качестве — 1,5×. Экономим на шейдере, а не на пикселях; ниже 1 — никогда.
+  const oceanDpr = () => { const d = window.devicePixelRatio || 1; return Math.max(1, Math.min(d, Q.level >= 1 ? 2 : 1.5)); };
   camera.rotation.order = 'YXZ';
 
   const waves = [];
@@ -849,15 +866,15 @@ function createOcean(host, Q) {
       dispose() { rt.dispose(); mat.dispose(); },
     };
   }
-  const tileA = makeTile(TILE_A, 3, 56, 0.21, 50, 100);
-  const tileB = makeTile(TILE_B, 2, 20, 0.11, 35, 70);
+  const tileA = makeTile(TILE_A, 3, 56, 0.13, 30, 90);
+  const tileB = makeTile(TILE_B, 4, 30, 0.16, 15, 45);
   let genT = -1, genSkip = 0;
 
   const S = {
     uZen: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
     uSun: { value: new THREE.Vector3(0, 0.1, -1) }, uMoon: { value: new THREE.Vector3(0, -0.1, -1) },
     uGlowAmt: { value: 1 }, uSunI: { value: 1 }, uMoonI: { value: 0 }, uStars: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 1 }, uExp: { value: 1 },
-    uW: { value: waves }, uT: { value: 0 }, uFog: { value: 0.0016 }, uGridN: { value: 1 }, uRough: { value: 0.0007 }, uRipK: { value: 1 }, uBias: { value: 1.6 }, uAn: { value: 4 },
+    uW: { value: waves }, uT: { value: 0 }, uFog: { value: 0.0016 }, uGridN: { value: 1 }, uRough: { value: 0.005 }, uRipK: { value: 1 }, uBias: { value: 1.0 }, uAn: { value: 8 }, uQ: { value: 2 },
     uNA: { value: tileA.rt.texture }, uNB: { value: tileB.rt.texture },
     uCam: { value: new THREE.Vector3() }, uBoat: { value: new THREE.Vector3() }, uBoatL: { value: 0 },
   };
@@ -886,7 +903,8 @@ function createOcean(host, Q) {
     if (dead) return;
     const r = host.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    renderer.setPixelRatio(oceanDpr()); renderer.setSize(W, H, false);
+    const d = oceanDpr(); renderer.setPixelRatio(d); renderer.setSize(W, H, false);
+    if (window.__salitre) Object.assign(window.__salitre, { oceanDpr: d, oceanQ: Q.level, oceanCanvas: canvas.width + '×' + canvas.height, oceanCss: W + '×' + H });
     camera.aspect = W / H; narrow = camera.aspect < 0.9;
     camera.fov = narrow ? 58 : clamp(44 - (camera.aspect - 1.3) * 6, 34, 46);
     camera.updateProjectionMatrix();
@@ -942,7 +960,7 @@ function createOcean(host, Q) {
   function setQuality(q) {
     const size = q >= 1 ? 512 : 256;
     tileA.setQuality(size, q >= 2 ? NK : q === 1 ? 32 : 20); tileB.setQuality(size, q >= 2 ? NK : q === 1 ? 28 : 16);
-    genT = -1;
+    S.uQ.value = q; genT = -1;
     resize();
   }
 
@@ -971,7 +989,9 @@ export function start({ hero, ocean } = {}) {
   const mobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 760;
   const cap = mobile ? 1.25 : 1.5;
   let q = 2, manual = false;
-  const Q = { mobile, dpr: () => Math.min(window.devicePixelRatio || 1, q >= 2 ? cap : q === 1 ? 1 : 0.75), get level() { return q; } };
+  // у каждой части своё качество: тяжёлый первый экран не должен «портить» закат (раньше общий q падал из-за героя)
+  const mkQ = () => { const o = { mobile, q: 2, get level() { return o.q; }, dpr: () => Math.min(window.devicePixelRatio || 1, o.q >= 2 ? cap : o.q === 1 ? 1 : 0.75) }; return o; };
+  const Qh = mkQ(), Qo = mkQ();
 
   const parts = [];
   const vis = new Map();
@@ -1005,14 +1025,14 @@ export function start({ hero, ocean } = {}) {
 
   if (hero) {
     try {
-      H = createHero(hero, Q);
+      H = createHero(hero, Qh); H._Q = Qh;
       guard('hero', hero, H);
       const h = H;
       h.load().then(() => { if (!h._killed) state.hero = 'gl'; }).catch(e => { warn('hero', e && e.message); kill(h); });
     } catch (e) { warn('hero', e && e.message); if (H) kill(H); H = null; state.hero = 'off'; }
   }
   if (ocean) {
-    try { O = createOcean(ocean, Q); guard('ocean', ocean, O); state.ocean = 'gl'; }
+    try { O = createOcean(ocean, Qo); O._Q = Qo; guard('ocean', ocean, O); state.ocean = 'gl'; }
     catch (e) { warn('ocean', e && e.message); if (O) kill(O); O = null; state.ocean = 'off'; }
   }
 
@@ -1026,13 +1046,14 @@ export function start({ hero, ocean } = {}) {
   window.addEventListener('touchend', onEnd, { passive: true });
   window.addEventListener('pointerleave', onEnd, { passive: true });
 
+  function setPartQ(p, n) { p._Q.q = clamp(n | 0, 0, 2); try { p.setQuality(p._Q.q); } catch (e) { /* */ } }
   function setQ(n) {
     q = clamp(n | 0, 0, 2); state.quality = q;
-    parts.forEach(p => { try { p.setQuality(q); } catch (e) { /* */ } });
+    parts.forEach(p => setPartQ(p, q));
   }
   setQ(2);
 
-  let raf = 0, alive = true, paused = false, pausedAt = 0, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fast = 0, fpsAcc = 0, fpsN = 0, cool = 0;
+  let visKey = '', raf = 0, alive = true, paused = false, pausedAt = 0, t0 = performance.now(), last = 0, acc = 0, frames = 0, slow = 0, fast = 0, fpsAcc = 0, fpsN = 0, cool = 0;
   function frame(now) {
     if (!alive || paused) return;
     raf = requestAnimationFrame(frame);
@@ -1041,11 +1062,14 @@ export function start({ hero, ocean } = {}) {
     const dt = Math.min(0.1, rdt);
     // тест-хук: window.__salitre.time = число → время сцены заморожено (для скриншотов)
     const t = typeof state.time === 'number' ? state.time : (now - t0) / 1000;
-    let drew = false;
+    let drew = false; const on = [];
     for (const p of parts) {
       if (!vis.get(p)) continue;
-      try { if (p.render(t, dt)) drew = true; } catch (e) { warn('render', e && e.message); }
+      try { if (p.render(t, dt)) { drew = true; on.push(p); } } catch (e) { warn('render', e && e.message); }
     }
+    // сменился набор видимых частей — замер заново (медленные кадры героя не снижают качество заката)
+    const key = on.map(p => parts.indexOf(p)).join();
+    if (key !== visKey) { visKey = key; acc = 0; frames = 0; slow = 0; fast = 0; }
     if (!drew || !rdt || rdt > 2) return;
     fpsAcc += rdt; fpsN++;
     if (fpsAcc > 1) { state.fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
@@ -1056,8 +1080,9 @@ export function start({ hero, ocean } = {}) {
     acc += rdt; frames++;
     if (acc > 1.5 && frames >= 6) {
       const avg = acc / frames; acc = 0; frames = 0;
-      if (avg > 1 / 40) { slow++; fast = 0; if (slow >= 2 && q > 0) { setQ(q - 1); slow = 0; cool = 20; } }
-      else { slow = 0; if (avg < 1 / 54) { fast++; if (fast >= 3 && q < 2) { setQ(q + 1); fast = 0; cool = 20; } } else fast = 0; }
+      if (avg > 1 / 40) { slow++; fast = 0; if (slow >= 2 && on.some(p => p._Q.q > 0)) { on.forEach(p => setPartQ(p, p._Q.q - 1)); slow = 0; cool = 20; } }
+      else { slow = 0; if (avg < 1 / 54) { fast++; if (fast >= 3 && on.some(p => p._Q.q < 2)) { on.forEach(p => setPartQ(p, p._Q.q + 1)); fast = 0; cool = 20; } } else fast = 0; }
+      state.quality = Math.min(Qh.q, Qo.q); state.heroQ = Qh.q; state.oceanQ = Qo.q;
     }
   }
   raf = requestAnimationFrame(frame);
