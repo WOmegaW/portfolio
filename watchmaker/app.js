@@ -16,9 +16,9 @@
   /* ---------- i18n ---------- */
   var EN = {
     'nav.services': 'Services', 'nav.process': 'Process', 'nav.works': 'Our work', 'nav.vintage': 'Vintage', 'nav.master': 'The master', 'nav.contact': 'Contact',
-    'hero.eye': 'Watchmaker’s workshop · since 1987', 'hero.h1a': 'Time demands', 'hero.h1b': 'patience',
-    'hero.lead': 'We repair and restore mechanical watches by the hands of a single master. We also sell vetted vintage pieces with a warranty.',
-    'hero.time': 'Workshop time',
+    'hero.eye': 'Watchmaker’s workshop · Málaga · since 1987', 'hero.h1a': 'Time demands', 'hero.h1b': 'patience',
+    'hero.lead': 'We repair and restore mechanical watches in the heart of Málaga, by the hands of a single master. We also sell vetted vintage pieces with a warranty, shipped across Spain and the EU.',
+    'hero.time': 'Workshop time · Málaga',
     'lg.1': 'Winding crown', 'lg.2': 'Mainspring barrel', 'lg.3': 'Centre wheel', 'lg.4': 'Third wheel', 'lg.5': 'Fourth (seconds) wheel', 'lg.6': 'Escape wheel', 'lg.7': 'Pallet fork', 'lg.8': 'Balance wheel', 'lg.9': 'Hairspring', 'lg.10': 'Ruby jewels', 'lg.11': 'Bridge screws', 'lg.12': 'Hands',
     'hero.cta1': 'Get a valuation', 'hero.cta2': 'Vintage watches',
     'st.1': 'years at the master’s bench', 'st.2': 'movements brought back to life', 'st.3': 'months warranty on repairs',
@@ -27,45 +27,82 @@
     'sv.note': 'Diagnosis is free when you leave the watch with us for repair.',
     'pr.eye': 'How we work', 'pr.h': 'Four steps, no surprises',
     'ba.eye': 'Before & after', 'ba.h': 'What remains after the master', 'ba.p': 'Drag the handle or touch the photo to see the difference.', 'ba.before': 'Before', 'ba.after': 'After',
-    'vt.eye': 'In stock', 'vt.h': 'Vintage watches with a story', 'vt.p': 'Every piece has been fully serviced in our workshop and carries a 12-month warranty.',
+    'vt.eye': 'In stock', 'vt.h': 'Vintage watches with a story', 'vt.p': 'Every piece has been fully serviced in our workshop and is sold with a warranty under the rules in force in Spain.',
     'vt.all': 'All', 'vt.chrono': 'Chronographs', 'vt.classic': 'Classics', 'vt.auto': 'Automatic',
     'ms.eye': 'The master & the workshop', 'ms.h': 'One bench, one pair of hands',
-    'ms.p1': 'Alexander Rein trained at a factory in Leningrad and spent twenty years in a Swiss service centre. At Chronos he built a workshop where every movement has its own file and its own story.',
+    'ms.p1': 'Alexander Rein trained at a factory in Leningrad and spent twenty years in a Swiss service centre. At Chronos, in Málaga, he built a workshop where every movement has its own file and its own story.',
     'ms.p2': 'We never swap a movement wholesale and never “refresh” antiques. We keep original parts and document every intervention.',
     'ms.v1': 'Original', 'ms.v1d': 'native parts whenever possible', 'ms.v2': 'Timing', 'ms.v2d': 'rate checked in six positions', 'ms.v3': 'Honesty', 'ms.v3d': 'the price is named before work starts', 'ms.sig': 'watchmaker, founder',
     'ct.eye': 'Valuation request', 'ct.h': 'Show us your watch', 'ct.p': 'Leave a request and we will call within a working day and advise how best to bring the watch in.',
-    'ct.adr': 'Address', 'ct.adrv': '24 Kamennoostrovsky Ave, Saint Petersburg', 'ct.hrs': 'Opening hours', 'ct.hrsv': 'Mon–Sat, 11:00–19:00', 'ct.tel': 'Phone',
+    'ct.adr': 'Address', 'ct.adrv': 'Calle Granada 42, 29015 Málaga', 'ct.hrs': 'Opening hours', 'ct.hrsv': 'Mon–Fri 10:00–14:00 &amp; 17:00–20:00, Sat&nbsp;10:00–14:00', 'ct.tel': 'Phone', 'ct.mail': 'E-mail',
+    'ct.route': 'Get directions', 'ct.mapnote': 'Sketch map of central Málaga, not to scale. The address is fictional.', 'al.map': 'Sketch map of central Málaga showing the workshop at Calle Granada 42',
     'fm.name': 'Name', 'fm.tel': 'Phone', 'fm.err': 'Please fill in this field', 'fm.type': 'What do you need', 'fm.msg': 'Tell us about the watch', 'fm.ph': 'Make, year, what is wrong',
     'fm.o1': 'Movement repair', 'fm.o2': 'Full service', 'fm.o3': 'Crystal, strap, case', 'fm.o4': 'Restoration', 'fm.o5': 'Buy a vintage watch',
     'fm.send': 'Send request', 'fm.fine': 'Demo form: nothing is sent anywhere.',
     'th.h': 'Thank you, request received', 'th.p': 'We will call within a working day. This is a demo site: no data was sent.', 'th.again': 'Send another',
     'ft.c': 'Concept, the company is fictional',
-    'm.title': 'Chronos — watchmaker’s workshop: repair and restoration of mechanical watches',
-    'm.desc': 'Chronos is a watchmaker’s workshop: repair, service and restoration of mechanical watches, vintage watches in stock. Concept, the company is fictional.',
-    'from': 'from ', 'ask': 'Enquire', 'burger': 'Menu', 'slider': 'Before and after comparison', 'skip': 'Skip intro'
+    'm.title': 'Chronos — watchmaker’s workshop in Málaga: repair and restoration of mechanical watches',
+    'm.desc': 'Chronos is a watchmaker’s workshop in Málaga, Spain: repair, service and restoration of mechanical watches, vintage watches in stock. Concept, the company is fictional.',
+    'from': 'from ', 'ask': 'Enquire', 'burger': 'Menu', 'slider': 'Before and after comparison', 'skip': 'Skip intro', 'skip.t': 'Skip', 'logo': 'CHRONOS',
+    'al.nav': 'Menu', 'al.hero': 'Chronos', 'al.mov': 'Movement cross-section, top view', 'al.chips': 'Filter', 'al.tabs': 'Our work', 'al.logo': 'Chronos',
+    'interest': 'Interested in: ', 'after': 'after', 'cur': 'en-US'
   };
-  var RU = { 'from': 'от ', 'ask': 'Узнать', 'burger': 'Меню', 'slider': 'Сравнение до и после',
+  var ES = {
+    'nav.services': 'Servicios', 'nav.process': 'Proceso', 'nav.works': 'Trabajos', 'nav.vintage': 'Vintage', 'nav.master': 'El maestro', 'nav.contact': 'Contacto',
+    'hero.eye': 'Taller de relojería · Málaga · desde 1987', 'hero.h1a': 'El tiempo exige', 'hero.h1b': 'paciencia',
+    'hero.lead': 'Reparamos y restauramos relojes mecánicos en el centro de Málaga, en manos de un único maestro relojero. También vendemos relojes vintage revisados, con garantía y envío a toda España y la UE.',
+    'hero.time': 'Hora del taller · Málaga',
+    'lg.1': 'Corona de cuerda', 'lg.2': 'Barrilete con muelle', 'lg.3': 'Rueda central', 'lg.4': 'Rueda intermedia', 'lg.5': 'Rueda de segundos', 'lg.6': 'Rueda de escape', 'lg.7': 'Áncora', 'lg.8': 'Volante', 'lg.9': 'Espiral', 'lg.10': 'Rubíes', 'lg.11': 'Tornillos del puente', 'lg.12': 'Agujas',
+    'hero.cta1': 'Valorar mi reloj', 'hero.cta2': 'Relojes vintage',
+    'st.1': 'años en el banco del maestro', 'st.2': 'calibres devueltos a la vida', 'st.3': 'meses de garantía en reparaciones',
+    'sv.eye': 'Servicios y precios', 'sv.h': 'Reparar es entender el mecanismo',
+    'sv.p': 'Los precios son orientativos. Indicamos el coste exacto y el plazo tras el diagnóstico, que es gratuito.',
+    'sv.note': 'El diagnóstico es gratuito si nos deja el reloj para repararlo.',
+    'pr.eye': 'Cómo trabajamos', 'pr.h': 'Cuatro pasos, sin sorpresas',
+    'ba.eye': 'Antes y después', 'ba.h': 'Lo que queda tras el maestro', 'ba.p': 'Arrastre el control o toque la foto para ver la diferencia.', 'ba.before': 'Antes', 'ba.after': 'Después',
+    'vt.eye': 'En stock', 'vt.h': 'Relojes vintage con historia', 'vt.p': 'Cada pieza ha pasado una revisión completa en nuestro taller y se vende con garantía conforme a la normativa vigente en España.',
+    'vt.all': 'Todos', 'vt.chrono': 'Cronógrafos', 'vt.classic': 'Clásicos', 'vt.auto': 'Automáticos',
+    'ms.eye': 'El maestro y el taller', 'ms.h': 'Un banco, un par de manos',
+    'ms.p1': 'Alexander Rein se formó en una fábrica de Leningrado y trabajó veinte años en un servicio técnico suizo. En Chronos, en Málaga, montó un taller donde cada mecanismo tiene su propia ficha y su propia historia.',
+    'ms.p2': 'Nunca cambiamos un mecanismo entero ni «renovamos» las antigüedades. Conservamos las piezas originales y documentamos cada intervención.',
+    'ms.v1': 'Original', 'ms.v1d': 'piezas originales siempre que es posible', 'ms.v2': 'Marcha', 'ms.v2d': 'precisión comprobada en seis posiciones', 'ms.v3': 'Honestidad', 'ms.v3d': 'el precio se acuerda antes de empezar', 'ms.sig': 'relojero y fundador',
+    'ct.eye': 'Solicitud de valoración', 'ct.h': 'Enséñenos su reloj', 'ct.p': 'Déjenos su solicitud y le llamaremos en un día laborable para indicarle la mejor forma de traer el reloj.',
+    'ct.adr': 'Dirección', 'ct.adrv': 'Calle Granada 42, 29015 Málaga', 'ct.hrs': 'Horario', 'ct.hrsv': 'Lun–Vie 10:00–14:00 y 17:00–20:00, Sáb&nbsp;10:00–14:00', 'ct.tel': 'Teléfono', 'ct.mail': 'E-mail',
+    'ct.route': 'Cómo llegar', 'ct.mapnote': 'Esquema del centro de Málaga, sin escala. La dirección es ficticia.', 'al.map': 'Esquema del centro de Málaga con el taller en Calle Granada 42',
+    'fm.name': 'Nombre', 'fm.tel': 'Teléfono', 'fm.err': 'Rellene este campo', 'fm.type': '¿Qué necesita?', 'fm.msg': 'Cuéntenos sobre el reloj', 'fm.ph': 'Marca, año, qué le ocurre',
+    'fm.o1': 'Reparación del mecanismo', 'fm.o2': 'Revisión completa', 'fm.o3': 'Cristal, correa, caja', 'fm.o4': 'Restauración', 'fm.o5': 'Comprar un reloj vintage',
+    'fm.send': 'Enviar solicitud', 'fm.fine': 'Formulario de demostración: no se envía ningún dato.',
+    'th.h': 'Gracias, solicitud recibida', 'th.p': 'Le llamaremos en un día laborable. Este es un sitio de demostración: no se ha enviado ningún dato.', 'th.again': 'Enviar otra',
+    'ft.c': 'Concepto: la empresa es ficticia',
+    'm.title': 'Chronos — relojería en Málaga: reparación y restauración de relojes mecánicos',
+    'm.desc': 'Relojería Chronos en Málaga: reparación, revisión y restauración de relojes mecánicos, con relojes vintage en stock. Concepto, la empresa es ficticia.',
+    'from': 'desde ', 'ask': 'Consultar', 'burger': 'Menú', 'slider': 'Comparación antes y después', 'skip': 'Omitir introducción', 'skip.t': 'Omitir', 'logo': 'CHRONOS',
+    'al.nav': 'Menú principal', 'al.hero': 'Chronos', 'al.mov': 'Corte del mecanismo, vista desde arriba', 'al.chips': 'Filtro', 'al.tabs': 'Trabajos', 'al.logo': 'Chronos',
+    'interest': 'Me interesa: ', 'after': 'después', 'cur': 'es-ES'
+  };
+  var RU = { 'from': 'от ', 'ask': 'Узнать', 'burger': 'Меню', 'slider': 'Сравнение до и после', 'skip': 'Пропустить вступление',
+    'interest': 'Интересуют: ', 'after': 'после', 'cur': 'ru-RU',
     'm.title': document.title, 'm.desc': $('meta[name=description]').content };
   $$('[data-i]').forEach(function (el) { var k = el.getAttribute('data-i'); if (!(k in RU)) RU[k] = el.innerHTML; });
+  $$('[data-al]').forEach(function (el) { var k = el.getAttribute('data-al'); if (!(k in RU)) RU[k] = el.getAttribute('aria-label'); });
   var ph = $('[data-i-ph]'); RU['fm.ph'] = ph.getAttribute('placeholder');
+  var DICT = { ru: RU, en: EN, es: ES }, LANGS = ['ru', 'en', 'es'];
   var lang = 'ru';
-  try { lang = localStorage.getItem('wm-lang') || 'ru'; } catch (e) {}
-  function t(k) { var d = lang === 'en' ? EN : RU; return d[k] != null ? d[k] : RU[k]; }
+  try { var sv = localStorage.getItem('wm-lang'); if (LANGS.indexOf(sv) > -1) lang = sv; } catch (e) {}
+  function t(k) { var d = DICT[lang]; return d[k] != null ? d[k] : RU[k]; }
 
   function applyLang() {
     root.lang = lang;
     $$('[data-i]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i')); });
     ph.setAttribute('placeholder', t('fm.ph'));
     document.title = t('m.title'); $('meta[name=description]').content = t('m.desc');
-    $('#burger').setAttribute('aria-label', t('burger'));
-    $('#ba-h').setAttribute('aria-label', t('slider'));
-    $('#intro-skip') && $('#intro-skip').setAttribute('aria-label', lang === 'en' ? 'Skip intro' : 'Пропустить вступление');
+    $$('[data-al]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-al'))); });
     $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang); });
     renderAll();
   }
 
   /* ---------- render ---------- */
-  var fmt = function (n) { return new Intl.NumberFormat(lang === 'en' ? 'en-US' : 'ru-RU').format(n).replace(/ /g, ' ') + ' ₽'; };
+  var fmt = function (n) { return new Intl.NumberFormat(t('cur'), { useGrouping: 'always' }).format(n).replace(/[\s\u00a0\u202f]/g, '\u00a0') + '\u00a0€'; };
   var filter = 'all', baIdx = 0;
   function picture(img, alt, sizes, lazy, w, h) {
     return '<picture><source type="image/webp" srcset="img/' + img + '-800.webp 800w, img/' + img + '-1600.webp 1600w" sizes="' + sizes + '"><img src="img/' + img + '-800.webp" alt="' + alt + '" width="' + w + '" height="' + h + '"' + (lazy ? ' loading="lazy"' : '') + '></picture>';
@@ -110,7 +147,7 @@
       a.addEventListener('click', function () {
         var c = D.catalog.filter(function (z) { return z.id == a.dataset.buy; })[0];
         $('#f-type').value = 'buy';
-        $('#f-msg').value = (lang === 'en' ? 'Interested in: ' : 'Интересуют: ') + c[lang].n + ', ' + c.year;
+        $('#f-msg').value = t('interest') + c[lang].n + ', ' + c.year;
         resetForm();
       });
     });
@@ -122,7 +159,7 @@
       var set = function (id) { var im = $(id); im.src = 'img/' + b.img + '-1600.webp'; im.srcset = 'img/' + b.img + '-800.webp 800w, img/' + b.img + '-1600.webp 1600w'; im.sizes = '(max-width:1020px) 94vw, 780px'; im.alt = ''; };
       set('#ba-a'); set('#ba-b');
     }
-    $('#ba-a').alt = x.t + ' — ' + (lang === 'en' ? 'after' : 'после');
+    $('#ba-a').alt = x.t + ' — ' + t('after');
     $('#ba-n').textContent = '0' + (baIdx + 1) + ' / 0' + D.ba.length;
     $('#ba-t').textContent = x.t; $('#ba-d').textContent = x.d;
     $('#ba-tabs').innerHTML = D.ba.map(function (z, i) {
@@ -264,13 +301,23 @@
   }
   var hHour, minH, secH, lastSec = -1, dtime = $('#dtime'), rafId = 0, movVisible = true;
   buildMovement();
+  /* время мастерской: Europe/Madrid (если Intl недоступен — местное) */
+  var tzf = null;
+  try { tzf = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }); } catch (e) {}
+  function clock(n) {
+    if (tzf) {
+      var o = {}; tzf.formatToParts(n).forEach(function (x) { o[x.type] = +x.value; });
+      return [o.hour % 24, o.minute, o.second];
+    }
+    return [n.getHours(), n.getMinutes(), n.getSeconds()];
+  }
   function tick() {
-    var n = new Date(), ms = n.getMilliseconds(), s = n.getSeconds(), m = n.getMinutes(), h = n.getHours() % 12;
+    var n = new Date(), ms = n.getMilliseconds(), c = clock(n), s = c[2], m = c[1], h = c[0] % 12;
     var sf = reduced ? s : s + ms / 1000, mf = m + sf / 60, hf = h + mf / 60;
     secH.setAttribute('transform', 'rotate(' + (sf * 6).toFixed(2) + ')');
     minH.setAttribute('transform', 'rotate(' + (mf * 6).toFixed(2) + ')');
     hHour.setAttribute('transform', 'rotate(' + (hf * 30).toFixed(2) + ')');
-    if (s !== lastSec) { lastSec = s; var p = function (x) { return (x < 10 ? '0' : '') + x; }; dtime.innerHTML = p(n.getHours()) + '<i>:</i>' + p(m) + '<i>:</i>' + p(s); }
+    if (s !== lastSec) { lastSec = s; var p = function (x) { return (x < 10 ? '0' : '') + x; }; dtime.innerHTML = p(c[0]) + '<i>:</i>' + p(m) + '<i>:</i>' + p(s); }
     if (!reduced && movVisible) rafId = requestAnimationFrame(tick);
   }
   tick();
@@ -377,7 +424,7 @@
   $('#again').addEventListener('click', function () { resetForm(); $('#f-name').focus(); });
 
   /* ---------- start ---------- */
-  if (lang === 'en') applyLang(); else renderAll();
+  if (lang !== 'ru') applyLang(); else renderAll();
   $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang); });
   renderBA(true);
   observeReveal();

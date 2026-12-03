@@ -227,7 +227,7 @@ function buildDrawing(k) {
     return draw(d, s, 520, { stroke: col, 'stroke-width': swH * 1.1 });
   };
   out += dimH(CX - 370, CX + 370, CY + 494, CY + 376, null, INK, 2050);
-  out += fade('text', { x: CX, y: CY + 494 - 9 * k, fill: INK, 'font-weight': 700 }, 2200, 260, 'Ø 37.00 мм').replace('<text', `<text ${halo}`);
+  out += fade('text', { x: CX, y: CY + 494 - 9 * k, fill: INK, 'font-weight': 700 }, 2200, 260, 'Ø 37.00 mm').replace('<text', `<text ${halo}`);
   out += dimH(Ax - 136, Ax + 136, Ay + 30, null, null, INK, 1900);
   out += fade('text', { x: Ax, y: Ay + 30 - 8 * k, fill: INK }, 2060, 240, 'Ø 27.20').replace('<text', `<text ${halo}`);
   out += dimH(Kx - 104, Kx + 104, Ky + 22, null, null, RED, 2000);
