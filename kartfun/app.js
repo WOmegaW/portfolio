@@ -15,7 +15,7 @@
     "gal.sub": L("Así se vive una carrera en karts: salida, curvas, podio y risas.", "This is what a kart race feels like: the start, the corners, the podium and the laughs.", "Так выглядит гонка на картах: старт, повороты, подиум и смех."),
     "band.1": L("46 curvas. Cero frenos mentales.", "46 corners. Zero second thoughts.", "46 поворотов. Ни одного сомнения."),
     "band.2": L("De 5 a 99 años", "From age 5 to 99", "От 5 до 99 лет"),
-    "band.3": L("Salida lanzada. Bandera a cuadros.", "Rolling start. Chequered flag.", "Старт. Клетчатый флаг."),
+    "band.3": L("Salida lanzada. Rueda a rueda.", "Rolling start. Wheel to wheel.", "Старт с ходу. Колесо к колесу."),
     "band.4": L("Tu equipo, tu carrera", "Your crew, your race", "Твоя команда, твоя гонка"),
     "credits.title": L("Créditos de fotos", "Photo credits", "Авторы фото"),
     "credits.note": L("Fotos con licencia Creative Commons / dominio público, usadas en este concepto. Pulsa el nombre para ver la fuente.", "Creative Commons / public-domain photos used in this concept. Click a name to see the source.", "Фото по лицензиям Creative Commons / общественное достояние. Нажмите на имя, чтобы открыть источник."),

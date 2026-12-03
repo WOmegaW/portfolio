@@ -959,7 +959,7 @@
     "contact.res": L("Teléfono de reservas", "Reservations phone", "Телефон для брони"),
     "foot.concept": L("Concepto de rediseño", "Redesign concept", "Концепт редизайна"),
     "foot.notice": L("Propuesta conceptual de rediseño — no es el sitio oficial", "Redesign concept proposal — not the official website", "Концепт-предложение редизайна — не официальный сайт"),
-    "foot.notice2": L("Concepto-propuesta de rediseño del sitio web de Kart&Fun. Textos, precios y datos proceden de kartfun.es; las fotos son de Unsplash; la tabla de tiempos es una demo.", "Redesign concept proposal for the Kart&Fun website. Texts, prices and data come from kartfun.es; photos are from Unsplash; the timing board is a demo.", "Концепт-предложение редизайна сайта Kart&Fun. Тексты, цены и данные взяты с kartfun.es; фото — Unsplash; таблица времени — демо."),
+    "foot.notice2": L("Concepto-propuesta de rediseño del sitio web de Kart&Fun. Textos, precios y datos proceden de kartfun.es; las fotos son de terceros con licencia Creative Commons (ver créditos) y no muestran las pistas reales; la tabla de tiempos es una demo.", "Redesign concept proposal for the Kart&Fun website. Texts, prices and data come from kartfun.es; photos are third-party Creative Commons images (see credits) and do not show the real tracks; the timing board is a demo.", "Концепт-предложение редизайна сайта Kart&Fun. Тексты, цены и данные взяты с kartfun.es; фото — сторонние, по лицензиям Creative Commons (см. авторов), и не показывают реальные трассы; таблица времени — демо."),
     "foot.visit": L("Ir al sitio original kartfun.es", "Go to the original kartfun.es", "Перейти на оригинал kartfun.es"),
     "foot.credit": L("Sitio original creado por", "Original site created by", "Оригинальный сайт создан"),
     "foot.cookies": L("Política de Cookies", "Cookie Policy", "Политика cookies"),
@@ -986,7 +986,7 @@
 })();
 
 /* Фото: Creative Commons через Openverse / Flickr. Назначение кадров (ph) и авторы (photos). */
-window.KF.ph = {"hero": ["kart35", "kart275", "kart4", "kart36", "kart83"], "band": ["kart262", "kart94", "kart142", "kart34"], "circ": {"malaga": "kart270", "estepona": "kart226"}, "fleet": ["kart266", "kart279", "kart278"], "kHero": "kart20", "ev": {"despedidas": "kart96", "cumple": "kart82", "team": "kart101", "escuela": "kart265", "reserva": "kart106", "info": "kart113"}, "school": ["kart105", "kart110", "kart115"], "schoolStrip": "kart109", "blog": ["kart109", "kart115", "kart265", "kart106", "kart110"], "gal": ["kart83", "kart115", "kart105", "kart113", "kart96", "kart106", "kart110", "kart279"]};
+window.KF.ph = {"hero": ["kart35", "kart275", "kart4", "kart36", "kart83"], "band": ["kart262", "kart94", "kart83", "kart36"], "circ": {"malaga": "kart270", "estepona": "kart226"}, "fleet": ["kart266", "kart279", "kart278"], "kHero": "kart20", "ev": {"despedidas": "kart96", "cumple": "kart82", "team": "kart101", "escuela": "kart278", "reserva": "kart106", "info": "kart113"}, "school": ["kart105", "kart110", "kart115"], "schoolStrip": "kart265", "blog": ["kart109", "kart115", "kart265", "kart106", "kart110"], "gal": ["kart4", "kart115", "kart105", "kart113", "kart96", "kart106", "kart110", "kart279"]};
 window.KF.photos = [
 {
 "f": "kart35",
@@ -1094,30 +1094,6 @@ window.KF.photos = [
 "es": "Parrilla de salida con karts numerados y pilotos con casco",
 "en": "Starting grid with numbered karts and helmeted drivers",
 "ru": "Стартовая решётка с карт-номерами и пилотами в шлемах"
-}
-},
-{
-"f": "kart142",
-"title": "'Help for Heroes' charity photoshoot before the start",
-"author": "Supermac1961",
-"lic": "CC BY 2.0",
-"src": "https://www.flickr.com/photos/72752141@N00/4941716752",
-"alt": {
-"es": "Piloto de kart celebra con una bandera tras la carrera",
-"en": "Kart driver celebrating with a flag after the race",
-"ru": "Пилот карта празднует с флагом после гонки"
-}
-},
-{
-"f": "kart34",
-"title": "Familientage - Go-Kart",
-"author": "Special Olympics Oesterreich",
-"lic": "CC0 1.0",
-"src": "https://www.flickr.com/photos/77614900@N03/23526932658",
-"alt": {
-"es": "Dos amigos riendo a bordo de un kart biplaza",
-"en": "Two friends laughing in a two-seater kart",
-"ru": "Двое друзей смеются в двухместном карте"
 }
 },
 {

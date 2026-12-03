@@ -93,11 +93,12 @@ nav.main + .right{margin-left:8px}
 .slide{position:absolute;inset:0;opacity:0;clip-path:inset(0 0 0 100%);overflow:hidden}
 .slide.on{opacity:1;z-index:2;clip-path:inset(0);transition:clip-path 1.2s cubic-bezier(.77,0,.18,1)}
 .slide.prev{opacity:1;z-index:1;clip-path:inset(0)}
-.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);filter:saturate(1.15) contrast(1.05)}
+.slide img{width:100%;height:100%;object-fit:cover;transform:scale(1.02);filter:saturate(1.1) contrast(1.05)}
+.slide::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(70,126,29,.28),transparent 60%);mix-blend-mode:multiply}
 .slide.on img,.slide.prev img{animation:kb1 9s linear forwards}
 .slide:nth-child(even).on img,.slide:nth-child(even).prev img{animation-name:kb2}
-@keyframes kb1{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.2) translate3d(-2.5%,-1.5%,0)}}
-@keyframes kb2{from{transform:scale(1.2) translate3d(2%,1%,0)}to{transform:scale(1.04) translate3d(0,0,0)}}
+@keyframes kb1{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.1) translate3d(-1.5%,-1%,0)}}
+@keyframes kb2{from{transform:scale(1.1) translate3d(1.5%,.8%,0)}to{transform:scale(1.02) translate3d(0,0,0)}}
 .hero-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(8,9,11,.86) 0%,rgba(8,9,11,.5) 48%,rgba(8,9,11,.05) 100%),linear-gradient(0deg,#0b0c0e 0%,rgba(11,12,14,0) 30%),linear-gradient(180deg,rgba(8,9,11,.6),transparent 22%)}
 .speed{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden;opacity:.55;mix-blend-mode:screen}
 .speed i{position:absolute;left:-40%;height:2px;width:38%;background:linear-gradient(90deg,transparent,rgba(198,255,46,.9),transparent);animation:sl 1.6s linear infinite}
@@ -554,8 +555,8 @@ footer a:hover{color:var(--lime)}
 .gal-grid .g{overflow:hidden;position:relative;border-radius:10px;margin:0}
 .gal-grid .g img{width:100%;height:100%;object-fit:cover;transition:transform .9s}
 .gal-grid .g:hover img{transform:scale(1.1)}
-.gal-grid .g1,.gal-grid .g5{grid-column:span 2}
-@media(min-width:900px){.gal-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(180px,17vw,260px)}.gal-grid .g1{grid-column:span 2;grid-row:span 2}.gal-grid .g5{grid-column:span 2}.gal-grid .g4{grid-row:span 2}}
+.gal-grid .g1,.gal-grid .g8{grid-column:span 2}
+@media(min-width:900px){.gal-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(180px,17vw,260px)}.gal-grid .g1{grid-column:span 2;grid-row:span 2}}
 .credits{margin-top:34px;padding-top:26px;border-top:1px solid var(--line);font-size:.8rem;color:var(--muted)}
 .credits h4{margin-bottom:8px}
 .credits ul{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px 22px}
@@ -838,7 +839,7 @@ footer a:hover{color:var(--lime)}
 <div class="cookie" id="cookie" role="dialog" aria-label="Cookies"><p data-i18n="cookie.text"></p><div><button class="btn ghost sm" type="button" data-cookie="n" data-i18n="cookie.necessary"></button><button class="btn lime sm" type="button" data-cookie="y" data-i18n="cookie.accept"></button></div></div>
 <button class="toTop" id="toTop" type="button" aria-label="Top">↑</button>
 
-<script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

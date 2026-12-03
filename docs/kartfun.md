@@ -6,8 +6,10 @@
 - `index.html` — разметка + весь CSS. Секции: hero, marquee, stats, circuitos, tarifas, calc, karts, eventos, escuela, ranking (демо), media, blog, faq, reserva, contacto, footer.
 - `data.js` — `window.KF`: весь контент ES/EN/RU (`L(es,en,ru)`), цены, FAQ, блог, UI-строки (`KF.ui`). Тексты взяты с kartfun.es (2026-12-03).
 - `app.js` — i18n (ES по умолчанию, localStorage `kf-lang`), рендер, калькулятор, форма (демо, ничего не отправляет), герой.
-- Герой: WebGL (three r160 в `vendor/`, лицензия `vendor/three.LICENSE.txt`); запасной canvas 2D при отсутствии WebGL, слабом устройстве, `prefers-reduced-motion` или `?lite=1`.
-- `fonts/` — Onest + Unbounded (woff2, latin/cyrillic), `img/` — Unsplash WebP 800/1600 (заглушки-настроение, не карты: заменить).
+- Герой: слайдшоу из 5 фото картинга (`KF.ph.hero`): шторка clip-path + Ken Burns (CSS), параллакс при прокрутке, кинетический заголовок, CSS-линии скорости, бегущий клетчатый флаг. three.js и `vendor/` удалены (WebGL нет). Видео картинга с подходящей лицензией не нашлось.
+- Фото: 23 кадра картинга (Creative Commons / PD через Openverse, источники Flickr), `img/kartNN-800|1600.webp` (NN = индекс в Openverse; исходники ~1024 px, «1600» = оригинал без апскейла). Раскладка по секциям — `KF.ph` в `data.js` (герой, 4 фото-полосы `data-band` с параллаксом, трассы, карточки карт/событий/блога, школа, галерея). Авторы, лицензии и ссылки — `KF.photos` (рендерятся в футере «Créditos de fotos»; `alt` на ES/EN/RU). Новое фото: добавить файлы, запись в `KF.photos`, слот в `KF.ph`.
+- Фото не показывают реальные трассы Kart&Fun; в футере-плашке это указано.
+- `fonts/` — Onest + Unbounded (woff2, latin/cyrillic).
 - Видео YouTube, тур tourmkr.com и карты Google грузятся только по клику.
 
 ## Нюансы контента
@@ -17,5 +19,5 @@
 - Таблица лидеров — вымышленные данные, помечена «DEMO».
 
 ## Проверка
-`cd kartfun && python3 -m http.server 8765`, Playwright (chromium, флаги `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`): 1440×900 и iPhone 13, нет горизонтальной прокрутки и ошибок консоли; пройти языки, переключатель трасс, вкладки, калькулятор, форму, FAQ, блог-модалку, видео/тур/карты, меню.
+`cd kartfun && python3 -m http.server 8765`, Playwright (chromium): 1440×900 и iPhone 13, нет горизонтальной прокрутки и ошибок консоли; пройти языки, переключатель трасс, вкладки, калькулятор, форму, FAQ, блог-модалку, видео/тур/карты, меню.
 При правке `app.js`/`data.js` поднять `?v=` в `index.html`.
