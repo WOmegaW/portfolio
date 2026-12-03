@@ -97,9 +97,10 @@ nav a:hover::after,nav a.on::after{right:0}
 #hero{position:relative;height:100svh;min-height:620px;overflow:hidden;background:var(--ink);color:var(--paper)}
 #hero .bg{position:absolute;inset:-12% 0 -12%;will-change:transform}
 #hero .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%;filter:saturate(1.08) contrast(1.04)}
-#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,16,14,.55) 0,rgba(18,16,14,0) 30%,rgba(18,16,14,.15) 55%,rgba(18,16,14,.88) 100%),radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.45))}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,16,14,.55) 0,rgba(18,16,14,0) 30%,rgba(18,16,14,.15) 55%,rgba(18,16,14,.88) 100%),radial-gradient(120% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.45)),linear-gradient(90deg,rgba(18,16,14,.5),rgba(18,16,14,0) 55%)}
 .sun{position:absolute;z-index:1;right:12%;top:20%;width:clamp(120px,20vw,300px);aspect-ratio:1;border-radius:50%;background:var(--red);mix-blend-mode:screen;opacity:.8;filter:blur(1px)}
 .hero-in{position:absolute;z-index:2;left:var(--pad);right:var(--pad);bottom:calc(var(--bar) + clamp(24px,6vh,64px))}
+@media (min-width:900px){.hero-in{top:calc(var(--bar) + 150px);display:flex;flex-direction:column;align-items:flex-start}.hero-in h1{font-size:clamp(90px,9.4vw,170px)}}
 .hero-in h1{font-size:clamp(70px,21vw,128px);color:var(--paper)}
 .hero-in h1 span{display:block;overflow:hidden}
 .hero-in h1 em{font-style:normal;display:block;color:var(--red);will-change:transform}
@@ -112,7 +113,7 @@ nav a:hover::after,nav a.on::after{right:0}
 .scrollhint{position:absolute;z-index:2;right:var(--pad);top:calc(var(--bar) + 88px);font:500 12px var(--mono);letter-spacing:.14em;color:var(--paper);writing-mode:vertical-rl;display:flex;align-items:center;gap:12px}
 .scrollhint::after{content:"";width:2px;height:60px;background:var(--red);animation:drop 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes drop{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
-@media (min-width:900px){.hero-in h1{font-size:clamp(100px,11.5vw,210px)}.credit{display:block}}
+@media (min-width:900px){.credit{display:block}}
 
 .ticker{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap;border-block:2px solid var(--ink)}
 .ticker div{display:inline-flex;gap:0;animation:tick 40s linear infinite;padding:16px 0}
@@ -322,6 +323,61 @@ footer a:hover{color:var(--red)}
 @media (max-width:899px){footer{grid-template-columns:1fr}}
 
 @media (max-width:899px){#hero .bg{inset:0 0 auto 0;height:70%}#hero .bg img{object-position:50% 50%}.hero-in h1{font-size:clamp(64px,19vw,110px)}.hero-in .sub{font-size:15px;margin:14px 0 20px}.sun{top:14%;right:-6%}}
+
+/* living backgrounds: только transform/opacity; пауза вне экрана ([data-live]:not(.live)), выкл. при reduced-motion / save-data */
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#hero .fx{z-index:1}
+.fx i{position:absolute;display:block;will-change:transform,opacity}
+[data-live]:not(.live) *,[data-live]:not(.live) *::before,[data-live]:not(.live) *::after{animation-play-state:paused!important}
+#hero .bg img{animation:kb 26s ease-in-out infinite alternate;transform-origin:60% 60%}
+@keyframes kb{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.11) translate3d(-1.8%,-1.2%,0)}}
+.cl{left:-30%;width:160%;height:44%;top:0;opacity:.5;mix-blend-mode:screen;background:radial-gradient(28% 40% at 18% 40%,rgba(255,236,210,.55),transparent 70%),radial-gradient(22% 34% at 52% 55%,rgba(255,226,196,.45),transparent 70%),radial-gradient(30% 38% at 84% 35%,rgba(255,240,222,.5),transparent 70%);animation:cdrift 70s ease-in-out infinite alternate}
+.cl.c2{top:8%;height:36%;opacity:.35;animation-duration:105s;animation-direction:alternate-reverse;transform:scaleX(-1)}
+@keyframes cdrift{from{transform:translate3d(-8%,0,0)}to{transform:translate3d(14%,0,0)}}
+.c2{--s:1}
+#hero .cl.c2{animation-name:cdrift2}
+@keyframes cdrift2{from{transform:scaleX(-1) translate3d(-8%,0,0)}to{transform:scaleX(-1) translate3d(14%,0,0)}}
+.leak{inset:0;mix-blend-mode:screen;background:radial-gradient(55% 75% at 100% 28%,rgba(255,110,40,.6),transparent 62%),radial-gradient(40% 50% at 0% 100%,rgba(255,170,80,.28),transparent 70%);opacity:.35;animation:leak 8s ease-in-out infinite alternate}
+@keyframes leak{from{opacity:.2;transform:translate3d(0,0,0) scale(1)}to{opacity:.7;transform:translate3d(-3%,2%,0) scale(1.08)}}
+.heat{left:0;right:0;top:50%;height:16%;opacity:.5;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);background:repeating-linear-gradient(0deg,rgba(255,232,196,.10) 0 2px,transparent 2px 8px);animation:heat 3.6s ease-in-out infinite alternate}
+@keyframes heat{from{transform:translate3d(-1.2%,0,0) scaleY(1)}to{transform:translate3d(1.2%,0,0) scaleY(1.25)}}
+.dust{inset:-480px;opacity:.55;background:radial-gradient(2px 2px at 40px 60px,rgba(255,240,215,.9),transparent),radial-gradient(1.5px 1.5px at 190px 300px,rgba(255,240,215,.7),transparent),radial-gradient(3px 3px at 330px 130px,rgba(255,230,200,.55),transparent),radial-gradient(1.5px 1.5px at 420px 400px,rgba(255,240,215,.8),transparent),radial-gradient(2px 2px at 260px 440px,rgba(255,240,215,.6),transparent);background-size:480px 480px;animation:dust 45s linear infinite}
+.dust.d2{opacity:.4;background-size:330px 330px;animation-duration:70s;animation-direction:reverse}
+@keyframes dust{to{transform:translate3d(480px,-480px,0)}}
+.dust.d2{animation-name:dust2}
+@keyframes dust2{to{transform:translate3d(-330px,330px,0)}}
+.sun::after{content:"";position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,110,40,.5),transparent);animation:sunp 5s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes sunp{from{opacity:.35;transform:scale(.85)}to{opacity:.95;transform:scale(1.12)}}
+/* route map */
+.mapbox .fx{z-index:1}
+.mapbox .cl{height:60%;opacity:.55;mix-blend-mode:normal;background:radial-gradient(28% 40% at 18% 40%,rgba(255,255,255,.55),transparent 70%),radial-gradient(22% 34% at 56% 55%,rgba(255,255,255,.45),transparent 70%),radial-gradient(30% 38% at 86% 35%,rgba(255,255,255,.5),transparent 70%)}
+.mapbox .cl.c2{top:30%;opacity:.3}
+.waves{animation:wave 9s ease-in-out infinite alternate}
+@keyframes wave{from{transform:translate3d(-10px,0,0)}to{transform:translate3d(10px,0,0)}}
+.glints ellipse{opacity:0;animation:glint 3.4s ease-in-out infinite}
+.glints ellipse:nth-child(2n){animation-delay:-1.1s;animation-duration:4.1s}.glints ellipse:nth-child(3n){animation-delay:-2.3s}.glints ellipse:nth-child(5n){animation-delay:-.4s;animation-duration:2.9s}
+@keyframes glint{0%,100%{opacity:0}45%,55%{opacity:.9}}
+.road-base{animation:lane 1.4s linear infinite}
+@keyframes lane{to{stroke-dashoffset:-11}}
+/* fleet */
+.fleet-pin{position:relative;z-index:0}
+.fleet-pin>*:not(.fx){position:relative;z-index:1}
+.flick{inset:0;background:#fff;opacity:.02;animation:flick 1.8s steps(1) infinite}
+@keyframes flick{0%{opacity:.015}12%{opacity:.045}20%{opacity:.01}38%{opacity:.035}51%{opacity:.012}66%{opacity:.05}80%{opacity:.02}100%{opacity:.03}}
+.fleet-pin .dust{opacity:.35}
+/* book / terms */
+#book,#terms{overflow:clip}
+#book>*:not(.fx),#terms>*:not(.fx){position:relative;z-index:1}
+.rays{left:-20%;width:140%;top:-30%;height:160%;opacity:.35;background:repeating-linear-gradient(105deg,transparent 0 120px,rgba(255,75,31,.07) 120px 190px,transparent 190px 340px,rgba(255,200,120,.12) 340px 380px);animation:rays 40s ease-in-out infinite alternate}
+.rays.r2{opacity:.35;background:repeating-linear-gradient(100deg,transparent 0 160px,rgba(255,75,31,.06) 160px 230px,transparent 230px 420px);animation-duration:55s}
+@keyframes rays{from{transform:translate3d(-6%,0,0)}to{transform:translate3d(6%,0,0)}}
+.bokeh{inset:-200px;background:radial-gradient(60px 60px at 15% 30%,rgba(255,75,31,.12),transparent),radial-gradient(90px 90px at 70% 20%,rgba(255,190,110,.2),transparent),radial-gradient(50px 50px at 85% 70%,rgba(127,184,176,.22),transparent),radial-gradient(70px 70px at 35% 80%,rgba(255,150,80,.14),transparent),radial-gradient(40px 40px at 55% 50%,rgba(255,255,255,.35),transparent);animation:bokeh 30s ease-in-out infinite alternate}
+.bokeh.b2{opacity:.7;animation-duration:42s;animation-direction:alternate-reverse}
+@keyframes bokeh{from{transform:translate3d(-40px,20px,0) scale(1)}to{transform:translate3d(50px,-30px,0) scale(1.08)}}
+@media (max-width:899px){.heat,.dust.d2,.cl.c2{display:none}.dust{inset:-480px}}
+@media (prefers-reduced-motion:reduce){.fx{display:none}#hero .bg img,.road-base,.waves,.glints ellipse,.sun::after{animation:none}.glints{display:none}}
+.rm .fx,.sd .fx{display:none}.rm #hero .bg img,.sd #hero .bg img,.rm .road-base,.rm .waves,.rm .glints,.sd .glints,.sd .road-base,.sd .waves,.rm .sun::after,.sd .sun::after{animation:none}.rm .glints,.sd .glints{display:none}
+@media (min-width:900px){.hero-in .sub{margin-top:auto}}
 /* cursor */
 .cur{position:fixed;left:0;top:0;z-index:2000;pointer-events:none;display:none;mix-blend-mode:difference}
 .cur i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff}
@@ -364,8 +420,9 @@ footer a:hover{color:var(--red)}
 </header>
 
 <main>
-<section id="hero" aria-label="Málaga Motor">
+<section id="hero" aria-label="Málaga Motor" data-live>
   <div class="bg" id="herobg"><img src="img/road.webp" srcset="img/road.webp 800w, img/road-l.webp 1600w" sizes="100vw" alt="" fetchpriority="high"></div>
+  <div class="fx" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i><i class="leak"></i><i class="heat"></i><i class="dust"></i><i class="dust d2"></i></div>
   <div class="sun" id="sun"></div>
   <div class="tc"><span class="rec"></span><span id="tc">00:00:00:00</span><span data-i="h_scene"></span></div>
   <div class="scrollhint" data-i="h_scroll"></div>
@@ -384,12 +441,14 @@ footer a:hover{color:var(--red)}
       <div><div class="kicker" data-i="r_kick"></div><h2 class="disp" id="route-h" data-i="r_title"></h2></div>
       <p class="lead" data-i="r_lead"></p>
     </div>
-    <div class="mapbox" id="mapbox">
+    <div class="mapbox" id="mapbox" data-live>
+      <div class="fx" aria-hidden="true"><i class="cl c1"></i><i class="cl c2"></i></div>
       <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Costa del Sol">
         <rect width="1000" height="560" class="land"/>
         <g id="mtn" opacity=".5" stroke="#12100E" stroke-width="1.5" fill="none"></g>
         <path id="sea" class="sea" d=""/>
-        <g id="contours"></g>
+        <g id="contours" class="waves"></g>
+        <g id="glints" class="glints" fill="#fff"><ellipse cx="700" cy="330" rx="16" ry="2"/><ellipse cx="820" cy="292" rx="12" ry="1.8"/><ellipse cx="900" cy="252" rx="14" ry="2"/><ellipse cx="560" cy="400" rx="18" ry="2"/><ellipse cx="430" cy="440" rx="14" ry="1.8"/><ellipse cx="300" cy="500" rx="16" ry="2"/><ellipse cx="150" cy="522" rx="12" ry="1.8"/><ellipse cx="650" cy="470" rx="18" ry="2"/><ellipse cx="800" cy="420" rx="14" ry="2"/><ellipse cx="910" cy="365" rx="12" ry="1.8"/><ellipse cx="480" cy="520" rx="16" ry="2"/><ellipse cx="760" cy="520" rx="14" ry="1.8"/></g>
         <text class="mapnote" x="620" y="500">MAR MEDITERRÁNEO</text>
         <text class="mapnote" x="40" y="60" style="fill:#12100E;opacity:.45;font-size:18px">SIERRA NEVADA ↑ · N-340 / A-7</text>
         <text class="mapnote" x="40" y="540" style="font-size:18px">GIBRALTAR ↙ 60 km</text>
@@ -409,7 +468,8 @@ footer a:hover{color:var(--red)}
 </section>
 
 <section id="fleet" aria-labelledby="fleet-h">
-  <div class="fleet-pin" id="fleetpin">
+  <div class="fleet-pin" id="fleetpin" data-live>
+    <div class="fx" aria-hidden="true"><i class="flick"></i><i class="dust"></i><i class="dust d2"></i></div>
     <div class="fleet-top">
       <div><div class="kicker" data-i="f_kick"></div><h2 class="disp" id="fleet-h" data-i="f_title"></h2></div>
       <div class="filters">
@@ -422,7 +482,8 @@ footer a:hover{color:var(--red)}
   </div>
 </section>
 
-<section id="book" class="sec" aria-labelledby="book-h">
+<section id="book" class="sec" aria-labelledby="book-h" data-live>
+  <div class="fx" aria-hidden="true"><i class="rays"></i><i class="bokeh"></i></div>
   <div class="head"><div class="kicker" data-i="b_kick"></div><h2 class="disp" id="book-h" data-i="b_title"></h2><p class="lead" data-i="b_lead"></p></div>
   <form id="bform" novalidate>
     <fieldset><legend data-i="b_car"></legend><select id="bcar" aria-label="Car"></select></fieldset>
@@ -457,7 +518,8 @@ footer a:hover{color:var(--red)}
   </aside>
 </section>
 
-<section id="terms" class="sec" aria-labelledby="terms-h">
+<section id="terms" class="sec" aria-labelledby="terms-h" data-live>
+  <div class="fx" aria-hidden="true"><i class="rays r2"></i><i class="bokeh b2"></i></div>
   <div class="kicker" data-i="t_kick"></div><h2 class="disp" id="terms-h" data-i="t_title"></h2><p class="lead" data-i="t_lead"></p>
   <div class="terms" id="termsgrid"></div>
   <div class="wide" id="wide"><img src="img/estepona.webp" srcset="img/estepona.webp 800w, img/estepona-l.webp 1600w" sizes="100vw" alt="" loading="lazy"></div>
@@ -480,7 +542,7 @@ footer a:hover{color:var(--red)}
 
 <script src="vendor/gsap.min.js?v=3"></script>
 <script src="vendor/ScrollTrigger.min.js?v=3"></script>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

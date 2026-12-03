@@ -9,6 +9,11 @@ var hasGsap = !!window.gsap && !!window.ScrollTrigger;
 if(hasGsap) gsap.registerPlugin(ScrollTrigger);
 if(RM) document.documentElement.classList.add('rm');
 if(FINE) document.documentElement.classList.add('fine');
+var SD = navigator.connection && navigator.connection.saveData; if(SD) document.documentElement.classList.add('sd');
+// живые фоны: анимация идёт только пока секция видна
+(function(){ var els=document.querySelectorAll('[data-live]'); if(!('IntersectionObserver' in window)){ for(var i=0;i<els.length;i++) els[i].classList.add('live'); return; }
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('live',e.isIntersecting); }); },{rootMargin:'80px'});
+  for(var j=0;j<els.length;j++) io.observe(els[j]); })();
 
 var T = {
 ru:{ n_route:'Маршрут', n_fleet:'Автопарк', n_book:'Бронь', n_terms:'Условия', n_rev:'Отзывы',
