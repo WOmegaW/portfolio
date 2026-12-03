@@ -11,7 +11,7 @@
 <link rel="preload" href="fonts/jbmono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* решаем до первой отрисовки: показывать ли интро */
-(function(){var d=document.documentElement;d.classList.add('js');var skip=/[?&]nointro/.test(location.search);try{if(sessionStorage.getItem('wm-intro'))skip=true}catch(e){}if(skip)d.classList.add('ready');else d.classList.add('intro-on')})();
+(function(){var d=document.documentElement;d.classList.add('js');var skip=/[?&]nointro/.test(location.search);if(skip)d.classList.add('ready');else d.classList.add('intro-on')})();
 </script>
 <style>
 @font-face{font-family:'Unbounded';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/unbounded-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -607,27 +607,26 @@ html.js .rv.in{opacity:1;transform:none;transition:opacity .7s var(--ease),trans
 </footer>
 
 <script src="data.js?v=2"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script type="module">
 /* интро: контракт startIntro({container,onDone,reduced}) -> {skip()}; при ошибке сразу показываем сайт */
 const root=document.documentElement,box=document.getElementById('intro');
 let finished=false,ctl=null;
 function done(){
   if(finished)return;finished=true;
-  try{sessionStorage.setItem('wm-intro','1')}catch(e){}
   box.classList.add('out');
   root.classList.remove('intro-on');root.classList.add('ready');
   setTimeout(()=>box.remove(),800);
 }
 if(root.classList.contains('intro-on')){
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced=false; /* интро короткое и без резких движений: показываем всегда, пропуск — кнопкой */
   document.getElementById('intro-skip').addEventListener('click',()=>{
     try{ctl&&ctl.skip&&ctl.skip()}catch(e){}
     setTimeout(done,1200);
   });
   setTimeout(done,25000);
   try{
-    const m=await import('./intro.js?v=3');
+    const m=await import('./intro.js?v=4');
     ctl=m.startIntro({container:document.getElementById('intro-stage'),onDone:done,reduced})||null;
   }catch(e){done()}
 }
