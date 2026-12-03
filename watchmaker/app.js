@@ -172,7 +172,7 @@
     el('circle', { cx: C, cy: C, r: 186, fill: 'url(#dg)' }, dial);
     // skeleton gears behind hands
     var s1 = el('g', { 'class': 'sk', style: 'transform-origin:200px 200px' }, dial);
-    el('path', { d: gearPath(30, 108, 98, 10, 5), transform: 'translate(200 200)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .32, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s1);
+    el('path', { d: gearPath(30, 100, 92, 10, 5), transform: 'translate(200 200)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .22, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s1);
     var s2 = el('g', { 'class': 'sk2', style: 'transform-origin:274px 268px' }, dial);
     el('path', { d: gearPath(14, 44, 38, 5, 4), transform: 'translate(274 268)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .4, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s2);
     var s3 = el('g', { 'class': 'sk3', style: 'transform-origin:130px 126px' }, dial);
@@ -188,7 +188,7 @@
       var tx = el('text', { x: C + Math.sin(a) * r, y: C - Math.cos(a) * r, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#efe6d2', 'font-family': 'Prata,serif', 'font-size': i % 3 === 0 ? 21 : 15 }, dial);
       tx.textContent = n;
     });
-    var tb = el('text', { x: C, y: 122, 'text-anchor': 'middle', fill: '#c9a24b', 'font-family': 'Prata,serif', 'font-size': 12, 'letter-spacing': 5 }, dial); tb.textContent = 'ХРОНОС';
+    var tb = el('text', { x: C, y: 112, 'text-anchor': 'middle', fill: '#c9a24b', 'font-family': 'Prata,serif', 'font-size': 12, 'letter-spacing': 5 }, dial); tb.textContent = 'ХРОНОС';
     var tm = el('text', { x: C, y: 288, 'text-anchor': 'middle', fill: '#a49d8c', 'font-family': 'Onest,sans-serif', 'font-size': 6.5, 'letter-spacing': 3 }, dial); tm.textContent = 'MECHANICAL · SINCE 1987';
     hHour = el('g', {}, dial); minH = el('g', {}, dial); secH = el('g', {}, dial);
     el('path', { d: 'M196 212L198 128L200 100L202 128L204 212Z', fill: '#e2c27a', stroke: '#0e0e10', 'stroke-width': .8 }, hHour);
