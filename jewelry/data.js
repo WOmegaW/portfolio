@@ -15,7 +15,7 @@ window.NOCTIS_DATA = {
       en: { name: 'Eclipsis', tag: 'Coloured stones · flower rings', text: 'Amethysts and citrines in silver petals. An eclipse: two colours in one ring, one covering the other.', meta: '7 pieces · silver 925 and stones' } }
   ],
 
-  /* type: ring | earrings | necklace; img — фото или null (тогда рисуется камень); draw — вид процедурной картинки */
+  /* type: ring | earrings | necklace; img — кадр в img/ (800/1600 WebP) */
   products: [
     { id: 'nox', type: 'ring', price: 12800, img: 'img/ring', pos: '50% 50%', carat: '1.80',
       ru: { name: 'Nox', kind: 'Кольцо', mat: 'Платина 950, бриллиант 1.8 ct, паве', note: 'Огранка «ашер», ручная оправа за 38 часов.' },
@@ -23,16 +23,16 @@ window.NOCTIS_DATA = {
     { id: 'floralis', type: 'ring', price: 6400, img: 'img/flower', pos: '50% 45%', carat: '4.20',
       ru: { name: 'Floralis', kind: 'Кольцо', mat: 'Серебро 925, аметисты, цитрины', note: 'Шесть лепестков, каждый — свой камень.' },
       en: { name: 'Floralis', kind: 'Ring', mat: 'Silver 925, amethysts, citrines', note: 'Six petals, each with its own stone.' } },
-    { id: 'stilla', type: 'earrings', price: 5200, img: null, draw: 'drops', carat: '2.10',
+    { id: 'stilla', type: 'earrings', price: 5200, img: 'img/stilla', pos: '50% 50%', carat: '2.10',
       ru: { name: 'Stilla', kind: 'Серьги', mat: 'Белое золото 750, рубины 2.1 ct', note: 'Капли, повисшие на серебряной нити.' },
       en: { name: 'Stilla', kind: 'Earrings', mat: 'White gold 750, rubies 2.1 ct', note: 'Drops hanging on a silver thread.' } },
-    { id: 'lumen', type: 'earrings', price: 3900, img: null, draw: 'studs', carat: '1.40',
+    { id: 'lumen', type: 'earrings', price: 3900, img: 'img/lumen', pos: '50% 50%', carat: '1.40',
       ru: { name: 'Lumen', kind: 'Серьги', mat: 'Платина 950, рубины 1.4 ct', note: 'Пусеты с бархатной глубиной цвета.' },
       en: { name: 'Lumen', kind: 'Earrings', mat: 'Platinum 950, rubies 1.4 ct', note: 'Studs with a velvet depth of colour.' } },
     { id: 'glacies-heart', type: 'necklace', price: 4600, img: 'img/necklace', pos: '50% 38%', carat: '0.90',
       ru: { name: 'Cor Glacies', kind: 'Колье', mat: 'Белое золото 750, бриллианты 0.9 ct', note: 'Сердце из льда на тончайшей цепи.' },
       en: { name: 'Cor Glacies', kind: 'Necklace', mat: 'White gold 750, diamonds 0.9 ct', note: 'A heart of ice on the finest chain.' } },
-    { id: 'lacrima', type: 'necklace', price: 8700, img: null, draw: 'pendant', carat: '3.00',
+    { id: 'lacrima', type: 'necklace', price: 8700, img: 'img/lacrima', pos: '50% 50%', carat: '3.00',
       ru: { name: 'Lacrima', kind: 'Колье', mat: 'Платина 950, рубин 3.0 ct', note: 'Одна слеза. Один камень без двойника.' },
       en: { name: 'Lacrima', kind: 'Necklace', mat: 'Platinum 950, ruby 3.0 ct', note: 'A single tear. One stone with no twin.' } }
   ]
