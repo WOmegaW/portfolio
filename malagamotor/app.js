@@ -312,13 +312,13 @@ function setup(){
       gsap.fromTo('#wide img',{yPercent:-7},{yPercent:7,ease:'none',scrollTrigger:{trigger:'#wide',start:'top bottom',end:'bottom top',scrub:true}});
       // route
       STS.hero=ST.create({trigger:'#hero',start:'top top',end:'bottom top'});
-      R.st=STS.route=ST.create({trigger:'#routepin',start:'top top',end:function(){return '+='+Math.round(innerHeight*(desk?4.5:4))},pin:true,anticipatePin:1,invalidateOnRefresh:true,
+      R.st=STS.route=ST.create({trigger:'#routepin',start:'top top',end:function(){return '+='+Math.round(innerHeight*(desk?2.8:2.6))},pin:true,anticipatePin:1,invalidateOnRefresh:true,
         onUpdate:function(s){ R.target=s.progress; }});
       // fleet
       var dist=function(){ var tr=$('#track'); return Math.max(0,tr.scrollWidth-innerWidth); };
       if(desk){
         var fa=gsap.to('#track',{x:function(){return -dist()},ease:'none'});
-        STS.fleet=ST.create({trigger:'#fleetpin',start:'top top',end:function(){return '+='+Math.max(1,dist())},pin:true,anticipatePin:1,scrub:.4,animation:fa,invalidateOnRefresh:true,
+        STS.fleet=ST.create({trigger:'#fleetpin',start:'top top',end:function(){return '+='+Math.max(1,Math.round(dist()*.75))},pin:true,anticipatePin:1,scrub:.4,animation:fa,invalidateOnRefresh:true,
           onUpdate:function(s){ $('#fbar').style.transform='scaleX('+s.progress+')'; }});
       } else {
         STS.fleet=ST.create({trigger:'#fleet',start:'top top',end:'bottom top'});
@@ -327,9 +327,10 @@ function setup(){
       // credits
       var roll=$('#credroll');
       var yEnd=function(){ var e=$('#credend'); return innerHeight/2-(e.offsetTop+e.offsetHeight/2); };
-      var ca=gsap.fromTo(roll,{y:function(){return innerHeight*.9}},{y:yEnd,ease:'none'});
+      var yStart=function(){ var t=$('.cred-title'); return t.offsetTop+t.offsetHeight+24; };
+      var ca=gsap.fromTo(roll,{y:yStart},{y:yEnd,ease:'none'});
       gsap.to('.cred-title',{opacity:0,y:-20,ease:'none',scrollTrigger:{trigger:'#credpin',start:'top top',end:'+=220',scrub:true}});
-      STS.reviews=ST.create({trigger:'#credpin',start:'top top',end:function(){return '+='+Math.round(roll.offsetHeight+innerHeight*.4)},pin:true,scrub:true,animation:ca,anticipatePin:1,invalidateOnRefresh:true});
+      STS.reviews=ST.create({trigger:'#credpin',start:'top top',end:function(){return '+='+Math.round((yStart()-yEnd())*.7)},pin:true,scrub:true,animation:ca,anticipatePin:1,invalidateOnRefresh:true});
       STS.book=ST.create({trigger:'#book',start:'top top',end:'bottom top'});
       STS.terms=ST.create({trigger:'#terms',start:'top top',end:'bottom top'});
     } else {
