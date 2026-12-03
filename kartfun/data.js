@@ -984,3 +984,308 @@
 
   window.KF = KF;
 })();
+
+/* Фото: Creative Commons через Openverse / Flickr. Назначение кадров (ph) и авторы (photos). */
+window.KF.ph = {"hero": ["kart35", "kart275", "kart4", "kart36", "kart83"], "band": ["kart262", "kart94", "kart142", "kart34"], "circ": {"malaga": "kart270", "estepona": "kart226"}, "fleet": ["kart266", "kart279", "kart278"], "kHero": "kart20", "ev": {"despedidas": "kart96", "cumple": "kart82", "team": "kart101", "escuela": "kart265", "reserva": "kart106", "info": "kart113"}, "school": ["kart105", "kart110", "kart115"], "schoolStrip": "kart109", "blog": ["kart109", "kart115", "kart265", "kart106", "kart110"], "gal": ["kart83", "kart115", "kart105", "kart113", "kart96", "kart106", "kart110", "kart279"]};
+window.KF.photos = [
+{
+"f": "kart35",
+"title": "Go-kart @ Orchard",
+"author": "GeorgeTan",
+"lic": "Public Domain Mark 1.0",
+"src": "https://www.flickr.com/photos/171425013@N02/48773210752",
+"alt": {
+"es": "Piloto con casco blanco en un kart rojo entre bordillos rojiblancos",
+"en": "Driver in a white helmet in a red kart between red-and-white kerbs",
+"ru": "Пилот в белом шлеме на красном карте между красно-белыми поребриками"
+}
+},
+{
+"f": "kart275",
+"title": "Team Alpha take the chequered flag",
+"author": "Supermac1961",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/72752141@N00/3874057437",
+"alt": {
+"es": "Piloto de kart ondeando la bandera de cuadros",
+"en": "Kart driver waving the chequered flag",
+"ru": "Пилот карта машет клетчатым флагом"
+}
+},
+{
+"f": "kart4",
+"title": "Go Karting",
+"author": "mynameisharsha",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/27526538@N07/3287660932",
+"alt": {
+"es": "Kart azul número 3 tomando una curva entre neumáticos",
+"en": "Blue kart number 3 cornering between tyre walls",
+"ru": "Синий карт №3 в повороте между покрышками"
+}
+},
+{
+"f": "kart36",
+"title": "Double vision: go-kart @ Orchard",
+"author": "GeorgeTan",
+"lic": "Public Domain Mark 1.0",
+"src": "https://www.flickr.com/photos/171425013@N02/48772674003",
+"alt": {
+"es": "Dos karts rojos lado a lado en plena carrera",
+"en": "Two red karts side by side in a race",
+"ru": "Два красных карта борются бок о бок"
+}
+},
+{
+"f": "kart83",
+"title": "Kart racing can be close racing!",
+"author": "Supermac1961",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/72752141@N00/4941746572",
+"alt": {
+"es": "Dos karts compitiendo en una curva",
+"en": "Two karts battling through a corner",
+"ru": "Два карта борются в повороте"
+}
+},
+{
+"f": "kart270",
+"title": "Competing",
+"author": "Vassilis Online",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/42741557@N05/15381394521",
+"alt": {
+"es": "Dos karts en una carrera nocturna con público",
+"en": "Two karts in a night race in front of a crowd",
+"ru": "Два карта в ночной гонке перед зрителями"
+}
+},
+{
+"f": "kart226",
+"title": "Briggs & Stratton Motorplex (07.01.08)",
+"author": "royal_broil",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/56091178@N00/2630391984",
+"alt": {
+"es": "Karts en un circuito con colinas verdes",
+"en": "Karts on a circuit with green hills",
+"ru": "Карты на трассе среди зелёных холмов"
+}
+},
+{
+"f": "kart262",
+"title": "Kart - Guapimirim - RJ",
+"author": "Shinagawa",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/75062593@N00/14243311406",
+"alt": {
+"es": "Piloto con casco amarillo levanta el pulgar a bordo de un kart",
+"en": "Driver in a yellow helmet gives a thumbs-up in a kart",
+"ru": "Пилот в жёлтом шлеме показывает большой палец в карте"
+}
+},
+{
+"f": "kart94",
+"title": "Kart Racing",
+"author": "Thomás",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/21862121@N04/8849121295",
+"alt": {
+"es": "Parrilla de salida con karts numerados y pilotos con casco",
+"en": "Starting grid with numbered karts and helmeted drivers",
+"ru": "Стартовая решётка с карт-номерами и пилотами в шлемах"
+}
+},
+{
+"f": "kart142",
+"title": "'Help for Heroes' charity photoshoot before the start",
+"author": "Supermac1961",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/72752141@N00/4941716752",
+"alt": {
+"es": "Piloto de kart celebra con una bandera tras la carrera",
+"en": "Kart driver celebrating with a flag after the race",
+"ru": "Пилот карта празднует с флагом после гонки"
+}
+},
+{
+"f": "kart34",
+"title": "Familientage - Go-Kart",
+"author": "Special Olympics Oesterreich",
+"lic": "CC0 1.0",
+"src": "https://www.flickr.com/photos/77614900@N03/23526932658",
+"alt": {
+"es": "Dos amigos riendo a bordo de un kart biplaza",
+"en": "Two friends laughing in a two-seater kart",
+"ru": "Двое друзей смеются в двухместном карте"
+}
+},
+{
+"f": "kart266",
+"title": "Racing",
+"author": "jgoge",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/9021032@N02/8671151518",
+"alt": {
+"es": "Piloto con casco rojo y el pulgar arriba en un kart rojo",
+"en": "Driver in a red helmet with a thumbs-up in a red kart",
+"ru": "Пилот в красном шлеме с поднятым пальцем на красном карте"
+}
+},
+{
+"f": "kart279",
+"title": "Driver",
+"author": "jgoge",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/9021032@N02/5601908809",
+"alt": {
+"es": "Piloto joven con mono rojo en un kart de competición",
+"en": "Young driver in a red race suit in a racing kart",
+"ru": "Юный пилот в красном комбинезоне на гоночном карте"
+}
+},
+{
+"f": "kart278",
+"title": "Karting Sils",
+"author": "TheGalleryCars",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/74537521@N02/6761695899",
+"alt": {
+"es": "Niño piloto con casco amarillo en un kart",
+"en": "Child driver in a yellow helmet in a kart",
+"ru": "Юный пилот в жёлтом шлеме на карте"
+}
+},
+{
+"f": "kart20",
+"title": "Go-karting",
+"author": "cobaltfish",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23765024@N05/9610979591",
+"alt": {
+"es": "Piloto con casco plateado en un kart rojo sobre el asfalto",
+"en": "Driver in a silver helmet in a red kart on the tarmac",
+"ru": "Пилот в серебристом шлеме на красном карте по асфальту"
+}
+},
+{
+"f": "kart82",
+"title": "PaulyRacing | Go Kart Racing Charlotte NC",
+"author": "PaulyRacing",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/69059447@N03/7795733536",
+"alt": {
+"es": "Niño junto a su kart en el paddock",
+"en": "A boy next to his kart in the paddock",
+"ru": "Мальчик рядом со своим картом в паддоке"
+}
+},
+{
+"f": "kart96",
+"title": "Kart Racing",
+"author": "das farbamt",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23766028@N00/3392091376",
+"alt": {
+"es": "Grupo de amigos con cascos y pulgares arriba junto a la pista",
+"en": "Group of friends in helmets giving thumbs-up by the track",
+"ru": "Друзья в шлемах показывают большие пальцы у трассы"
+}
+},
+{
+"f": "kart106",
+"title": "3rd position medal in Kart Racing",
+"author": "::Tanty::",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/21073656@N03/16224229199",
+"alt": {
+"es": "Medalla de tercer puesto con cinta de cuadros",
+"en": "Third-place medal with a chequered ribbon",
+"ru": "Медаль за третье место с клетчатой лентой"
+}
+},
+{
+"f": "kart113",
+"title": "Kart Racing",
+"author": "das farbamt",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23766028@N00/3391281087",
+"alt": {
+"es": "Volantes de karts alineados en boxes",
+"en": "Kart steering wheels lined up in the pit lane",
+"ru": "Рули картов в ряд в пит-лейне"
+}
+},
+{
+"f": "kart105",
+"title": "Kart Racing",
+"author": "das farbamt",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23766028@N00/3392092044",
+"alt": {
+"es": "Piloto con casco azul de perfil en un kart",
+"en": "Driver in a blue helmet in profile in a kart",
+"ru": "Пилот в синем шлеме в профиль на карте"
+}
+},
+{
+"f": "kart110",
+"title": "Kart Racing",
+"author": "das farbamt",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23766028@N00/3392092278",
+"alt": {
+"es": "Detalle de un kart de competición en boxes",
+"en": "Close-up of a racing kart in the pits",
+"ru": "Крупный план гоночного карта в боксах"
+}
+},
+{
+"f": "kart115",
+"title": "Karting Race Suits and Helmets",
+"author": "MrT HK",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/52962176@N08/13796602533",
+"alt": {
+"es": "Monos y cascos de piloto colgados en una exposición",
+"en": "Race suits and helmets on display",
+"ru": "Гоночные комбинезоны и шлемы на выставке"
+}
+},
+{
+"f": "kart109",
+"title": "Kart Racing",
+"author": "Thomás",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/21862121@N04/8849120179",
+"alt": {
+"es": "Parrilla de karts saliendo en un circuito rodeado de árboles",
+"en": "A pack of karts leaving the grid on a tree-lined circuit",
+"ru": "Пелотон картов на старте трассы среди деревьев"
+}
+},
+{
+"f": "kart101",
+"title": "Kart Racing",
+"author": "das farbamt",
+"lic": "CC BY-SA 2.0",
+"src": "https://www.flickr.com/photos/23766028@N00/3391281303",
+"alt": {
+"es": "Mecánicos preparando karts en boxes",
+"en": "Mechanics preparing karts in the pit lane",
+"ru": "Механики готовят карты в пит-лейне"
+}
+},
+{
+"f": "kart265",
+"title": "Chris Kart",
+"author": "Fredo in (((Stereo)))",
+"lic": "CC BY 2.0",
+"src": "https://www.flickr.com/photos/24146462@N02/4948134429",
+"alt": {
+"es": "Piloto con casco amarillo tomando una curva en un kart rojo y blanco",
+"en": "Driver in a yellow helmet cornering in a red-and-white kart",
+"ru": "Пилот в жёлтом шлеме в повороте на красно-белом карте"
+}
+}
+];

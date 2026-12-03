@@ -1,4 +1,4 @@
-/* Kart&Fun — концепт редизайна. Логика: i18n, рендер, калькулятор, форма, герой (WebGL / 2D). */
+/* Kart&Fun — концепт редизайна. Логика: i18n, рендер, калькулятор, форма, фото-герой. */
 (function () {
   "use strict";
   const KF = window.KF;
@@ -10,6 +10,15 @@
     "calc.hint": L("Añade pilotos para ver el precio.", "Add drivers to see the price.", "Добавьте пилотов, чтобы увидеть цену."),
     "close": L("Cerrar", "Close", "Закрыть"),
     "tour.hint": L("El tour se carga desde tourmkr.com al pulsar.", "The tour loads from tourmkr.com on click.", "Тур загружается с tourmkr.com по нажатию."),
+    "gal.eyebrow": L("Galería", "Gallery", "Галерея"),
+    "gal.title": L("Pista, casco y adrenalina", "Track, helmet and adrenaline", "Трасса, шлем и адреналин"),
+    "gal.sub": L("Así se vive una carrera en karts: salida, curvas, podio y risas.", "This is what a kart race feels like: the start, the corners, the podium and the laughs.", "Так выглядит гонка на картах: старт, повороты, подиум и смех."),
+    "band.1": L("46 curvas. Cero frenos mentales.", "46 corners. Zero second thoughts.", "46 поворотов. Ни одного сомнения."),
+    "band.2": L("De 5 a 99 años", "From age 5 to 99", "От 5 до 99 лет"),
+    "band.3": L("Salida lanzada. Bandera a cuadros.", "Rolling start. Chequered flag.", "Старт. Клетчатый флаг."),
+    "band.4": L("Tu equipo, tu carrera", "Your crew, your race", "Твоя команда, твоя гонка"),
+    "credits.title": L("Créditos de fotos", "Photo credits", "Авторы фото"),
+    "credits.note": L("Fotos con licencia Creative Commons / dominio público, usadas en este concepto. Pulsa el nombre para ver la fuente.", "Creative Commons / public-domain photos used in this concept. Click a name to see the source.", "Фото по лицензиям Creative Commons / общественное достояние. Нажмите на имя, чтобы открыть источник."),
     "vid.hint": L("YouTube (modo privacidad) al pulsar", "YouTube (privacy mode) on click", "YouTube (режим приватности) по нажатию")
   });
 
@@ -28,6 +37,10 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = (n) => (Math.round(n * 100) / 100).toLocaleString(lang === "ru" ? "ru-RU" : lang === "en" ? "en-GB" : "es-ES") + " €";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const PH = KF.ph;
+  const PM = {}; (KF.photos || []).forEach((p) => { PM[p.f] = p; });
+  const alt = (f) => esc(PM[f] ? T(PM[f].alt) : "");
+  const pic = (f, sizes, extra, lazy) => `<img src="img/${f}-1600.webp" srcset="img/${f}-800.webp 800w, img/${f}-1600.webp 1600w" sizes="${sizes || "100vw"}" alt="${alt(f)}" ${lazy === false ? "" : 'loading="lazy" '}decoding="async" ${extra || ""}>`;
   const site = () => KF.sites[loc];
   const kartById = (id) => KF.karts.find((k) => k.id === id);
 
@@ -80,20 +93,19 @@
     $$("[data-locswitch] button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.loc === loc ? "true" : "false"));
     renderCircuits(); renderTarifas(); renderCalcBody(); updateCalc(); renderBoard(); renderEventsPanel();
     const f = $("#bf [name=loc]"); if (f) f.value = loc;
-    if (window.KFHero) window.KFHero.setTrack(loc);
     observeReveals();
   }
 
   /* ---------- Трассы ---------- */
   function renderCircuits() {
     const s = site();
-    const img = loc === "malaga" ? "road" : "sunset";
+    const img = PH.circ[loc];
     $("#circH").textContent = T(s.title);
     $("#circLead").textContent = T(s.lead);
     const extras = s.extras.map((x) => `<span class="chip">${esc(T(x))}</span>`).join("");
     $("#circPanel").innerHTML = `
       <div class="panel-photo" data-reveal>
-        <img src="img/${img}-1600.webp" srcset="img/${img}-800.webp 800w, img/${img}-1600.webp 1600w" sizes="(max-width:960px) 100vw, 640px" alt="" loading="lazy">
+        ${pic(img, "(max-width:960px) 100vw, 640px")}
         <div class="tag"><small>${esc(T(s.tag))}</small>${esc(s.name)}</div>
       </div>
       <div class="prose" data-reveal>
@@ -284,7 +296,8 @@
     $("#fleetH").textContent = T(f.title);
     $("#fleetIntro").textContent = T(f.sub) + ". " + T(f.intro);
     $("#fleetTags").innerHTML = f.taglines.map((x) => `<span>${esc(T(x))}</span>`).join("");
-    $("#fleetGrid").innerHTML = f.items.map((it, i) => `<article class="fcard" data-reveal style="--d:${i * 0.1}s"><div class="cc">${it.cc}</div><h3>${esc(T(it.name))}</h3><dl>${it.specs.map((s) => `<dt>${esc(T(s.k))}</dt><dd>${esc(T(s.v))}</dd>`).join("")}</dl><a class="btn ghost sm" style="margin-top:18px" href="#tarifas">${esc(T(f.more))}</a></article>`).join("");
+    $("#fleetGrid").innerHTML = f.items.map((it, i) => `<article class="fcard" data-reveal style="--d:${i * 0.1}s"><div class="fph">${pic(PH.fleet[i], "(max-width:900px) 100vw, 420px")}</div><div class="fbody"><div class="cc">${it.cc}</div><h3>${esc(T(it.name))}</h3><dl>${it.specs.map((s) => `<dt>${esc(T(s.k))}</dt><dd>${esc(T(s.v))}</dd>`).join("")}</dl><a class="btn ghost sm" style="margin-top:18px" href="#tarifas">${esc(T(f.more))}</a></div></article>`).join("");
+    $("#kheroImg").innerHTML = pic(PH.kHero, "(max-width:900px) 100vw, 1200px");
     $("#whyH").textContent = T(KF.why.title);
     $("#whyGrid").innerHTML = KF.why.items.map((w, i) => `<div class="card" data-reveal style="--d:${i * 0.07}s"><span class="n">0${i + 1}</span><h3>${esc(T(w.t))}</h3><p>${esc(T(w.p))}</p></div>`).join("");
     $("#brands").innerHTML = `<h3>${esc(T(f.brandsTitle))}</h3><p>${esc(T(f.brandsSub))}</p>` + f.brands.map((b) => `<span class="brand">${esc(b)}</span>`).join("");
@@ -297,7 +310,7 @@
     $("#evH").textContent = T(e.intro.t);
     $("#evLead").textContent = T(e.intro.p);
     const cards = [["despedidas", "🥂", "#evTabs", "despedidas"], ["cumple", "🎂", "#evTabs", "cumple"], ["team", "🏁", "#evTabs", "team"], ["escuela", "🎓", "#escuela", null], ["reserva", "📝", "#reserva", null], ["info", "ℹ️", "#karts", null]];
-    $("#evGrid").innerHTML = cards.map((c, i) => `<a class="evc" data-reveal style="--d:${i * 0.06}s" href="${c[2] === "#evTabs" ? "#eventos" : c[2]}" ${c[3] ? `data-evtab="${c[3]}"` : ""}><span class="ic" aria-hidden="true">${c[1]}</span><h3>${esc(T(e.cards[c[0]].t))}</h3><p>${esc(T(e.cards[c[0]].p))}</p><span class="go">${esc(U("btn.details"))} →</span></a>`).join("");
+    $("#evGrid").innerHTML = cards.map((c, i) => `<a class="evc" data-reveal style="--d:${i * 0.06}s" href="${c[2] === "#evTabs" ? "#eventos" : c[2]}" ${c[3] ? `data-evtab="${c[3]}"` : ""}><div class="evph">${pic(PH.ev[c[0]], "(max-width:700px) 100vw, 420px")}<span class="ic" aria-hidden="true">${c[1]}</span></div><div class="evb"><h3>${esc(T(e.cards[c[0]].t))}</h3><p>${esc(T(e.cards[c[0]].p))}</p><span class="go">${esc(U("btn.details"))} →</span></div></a>`).join("");
     renderEventsPanel();
   }
   function renderEventsPanel() {
@@ -338,7 +351,8 @@
       <h3 class="h2" style="font-size:clamp(1.2rem,3.4vw,2rem);margin:46px 0 20px" data-reveal>${esc(T(s.scheduleTitle))}</h3>
       <div class="sgrid">${s.groups.map((g, i) => `<article class="sc" data-reveal style="--d:${i * 0.06}s"><h3>${esc(T(g.g))}</h3><div class="p">${g.price} € <small>${esc(T(g.unit))}</small></div><div class="when">${esc(T(g.when))}</div>${g.extra ? `<div class="ex">${esc(T(g.extra))}</div>` : ""}<div class="ex">${esc(T(s.guarantee))}</div><a class="btn ghost sm" style="margin-top:10px" href="#reserva">${esc(U("nav.contacto"))}</a></article>`).join("")}</div>
       <div class="cols" style="margin-top:40px">${s.info.map((b) => `<div class="card" data-reveal><h3>${esc(T(b.t))}</h3><ul class="ticks">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join("")}</ul></div>`).join("")}</div>
-      <div class="photo-strip" data-reveal><img src="img/sunset-1600.webp" srcset="img/sunset-800.webp 800w, img/sunset-1600.webp 1600w" sizes="100vw" alt="" loading="lazy"><div><b style="font:800 1.2rem var(--display);text-transform:uppercase">Kart&amp;Fun Estepona</b></div></div>`;
+      <div class="trio" data-reveal>${PH.school.map((f) => `<figure>${pic(f, "(max-width:700px) 100vw, 420px")}</figure>`).join("")}</div>
+      <div class="photo-strip" data-reveal>${pic(PH.schoolStrip, "100vw")}<div><b style="font:800 1.2rem var(--display);text-transform:uppercase">Kart&amp;Fun Estepona</b></div></div>`;
   }
 
   /* ---------- Таблица времени (демо) ---------- */
@@ -381,7 +395,8 @@
     const b = KF.blog;
     $("#blogH").textContent = T(b.title);
     $("#blogCat").textContent = T(b.category);
-    $("#posts").innerHTML = b.posts.map((p, i) => `<button class="post" type="button" data-post="${p.id}" data-reveal style="--d:${i * 0.07}s"><span class="num">0${i + 1}</span><time datetime="${p.date}">${fmtDate(p.date)} · ${esc(T(b.author))}</time><h3>${esc(T(p.title))}</h3><p>${esc(T(p.excerpt))}</p><span class="more">${esc(T(b.read))} →</span></button>`).join("");
+    $("#posts").innerHTML = b.posts.map((p, i) => `<button class="post" type="button" data-post="${p.id}" data-reveal style="--d:${i * 0.07}s"><span class="pph">${pic(PH.blog[i], "(max-width:760px) 100vw, 420px")}</span><span class="pb"><span class="num">0${i + 1}</span><time datetime="${p.date}">${fmtDate(p.date)} · ${esc(T(b.author))}</time><h3>${esc(T(p.title))}</h3><p>${esc(T(p.excerpt))}</p><span class="more">${esc(T(b.read))} →</span></span></button>`).join("");
+    renderExtras();
   }
   let lastFocus = null;
   function openPost(id) {
@@ -405,6 +420,19 @@
     document.body.style.overflow = "";
     $("#mBody").innerHTML = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------- Галерея, фото-полосы, авторы ---------- */
+  function renderExtras() {
+    $("#galEyebrow").textContent = U("gal.eyebrow");
+    $("#galH").textContent = U("gal.title");
+    $("#galSub").textContent = U("gal.sub");
+    $("#galGrid").innerHTML = PH.gal.map((f, i) => `<figure class="g g${i + 1}" data-reveal style="--d:${(i % 4) * 0.06}s">${pic(f, "(max-width:700px) 50vw, 420px")}</figure>`).join("");
+    $$("[data-band]").forEach((b) => {
+      const n = +b.dataset.band;
+      b.innerHTML = `<div class="band-img" data-par>${pic(PH.band[n - 1], "100vw")}</div><div class="band-sh"></div><div class="band-t wrap"><b>${esc(U("band." + n))}</b></div>`;
+    });
+    $("#credits").innerHTML = `<h4>${esc(U("credits.title"))}</h4><p>${esc(U("credits.note"))}</p><ul>${(KF.photos || []).map((p) => `<li><a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.title)}</a> — ${esc(p.author)} · ${esc(p.lic)}</li>`).join("")}</ul>`;
   }
 
   /* ---------- FAQ ---------- */
@@ -571,7 +599,6 @@
     renderForm();
     renderContact();
     heroText();
-    hudUpdate(true);
     observeReveals();
   }
   function setLang(l) {
@@ -628,6 +655,15 @@
     if (Math.abs(p - sp) > 0.0005) { sp = p; document.documentElement.style.setProperty("--sp", p.toFixed(4)); }
     $("#top").classList.toggle("stuck", y > 40);
     $("#toTop").classList.toggle("show", y > 900);
+    if (!reduceMotion) {
+      $$("[data-par]").forEach((b) => {
+        const r = b.parentElement.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > innerHeight + 50) return;
+        const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+        b.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0)`;
+      });
+      const hs = $("#heroSlides"); if (hs && y < innerHeight * 1.2) hs.style.transform = `translate3d(0,${(y * 0.28).toFixed(1)}px,0)`;
+    }
     // бегущая строка
     belt.x -= 0.7 + Math.min(14, Math.abs(vel) * 0.35);
     const half = belt.el.scrollWidth / 2;
@@ -663,306 +699,31 @@
     timers.push(setTimeout(finish, tGo + (reduceMotion ? 150 : 650)));
   }
 
-  /* ---------- HUD героя ---------- */
-  const hud = { lap: 0, spd: 0 };
-  function hudUpdate(force) {
-    const s = site();
-    $("#hudTrk").textContent = s.city.toUpperCase();
-    if (force) { $("#hudLap").textContent = fmtLap(hud.lap); $("#hudSpd").textContent = Math.round(hud.spd); }
-  }
-  function fmtLap(s) { const m = Math.floor(s / 60); const r = s - m * 60; return `${m}:${r.toFixed(2).padStart(5, "0")}`; }
-  function hudSet(lap, spd) {
-    hud.lap = lap; hud.spd = spd;
-    $("#hudLap").textContent = fmtLap(lap); $("#hudSpd").textContent = Math.round(spd);
-  }
-
-  /* ---------- Трассы героя ---------- */
-  const SHAPES = {
-    malaga: [[-34, -12], [-20, -26], [0, -24], [12, -12], [28, -22], [40, -6], [30, 10], [10, 6], [2, 20], [-16, 28], [-34, 18], [-42, 2]],
-    estepona: [[-46, -6], [-38, -26], [-18, -34], [2, -22], [22, -32], [46, -24], [54, -4], [40, 10], [48, 28], [26, 38], [6, 28], [-12, 36], [-34, 32], [-50, 16]]
-  };
-  const KART_COLORS = [0xc6ff2e, 0xff3b3b, 0xffc933, 0x46b0ff, 0xff7ad9, 0xf2f4ee];
-
-  function mouseState() {
-    const m = { x: 0, y: 0, tx: 0, ty: 0 };
-    window.addEventListener("pointermove", (e) => { m.tx = (e.clientX / innerWidth) * 2 - 1; m.ty = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
-    window.addEventListener("deviceorientation", (e) => { if (e.gamma != null) { m.tx = Math.max(-1, Math.min(1, e.gamma / 30)); m.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 40)); } }, { passive: true });
-    return m;
+  /* ---------- Герой: слайдшоу фото (Ken Burns, шторка, параллакс) ---------- */
+  function initHero() {
+    $("#heroSlides").innerHTML = PH.hero.map((f, i) => `<div class="slide" data-i="${i}"><img src="img/${f}-1600.webp" srcset="img/${f}-800.webp 800w, img/${f}-1600.webp 1600w" sizes="100vw" alt="${alt(f)}" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async"></div>`).join("");
+    const slides = $$("#heroSlides .slide"), dots = $("#heroDots");
+    if (!slides.length) return;
+    dots.innerHTML = slides.map((_, i) => `<button type="button" data-slide="${i}" aria-label="${i + 1}"><i></i></button>`).join("");
+    let cur = -1, timer = null;
+    const DUR = 5600;
+    function show(i) {
+      i = (i + slides.length) % slides.length;
+      if (i === cur) return;
+      const prev = slides[cur];
+      slides.forEach((s) => s.classList.remove("prev"));
+      if (prev) { prev.classList.remove("on"); prev.classList.add("prev"); }
+      slides[i].classList.remove("prev"); void slides[i].offsetWidth; slides[i].classList.add("on");
+      cur = i;
+      $$("#heroDots button").forEach((b, k) => { b.classList.toggle("on", k === i); b.style.setProperty("--dur", DUR + "ms"); });
+    }
+    function play() { clearInterval(timer); if (reduceMotion) return; timer = setInterval(() => show(cur + 1), DUR); }
+    show(0); play();
+    $("#heroDots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { show(+b.dataset.slide); play(); } });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(timer); else play(); });
+    heroEl.classList.add("ready");
   }
 
-  /* ---------- Герой: Canvas 2D (запасной) ---------- */
-  function hero2D(canvas, staticOnly) {
-    const ctx = canvas.getContext("2d");
-    const m = mouseState();
-    let w = 0, h = 0, dpr = 1, cur = loc;
-    const cache = {};
-    function sample(name) {
-      if (cache[name]) return cache[name];
-      const P = SHAPES[name], n = P.length, pts = [];
-      for (let i = 0; i < n; i++) {
-        const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
-        for (let k = 0; k < 24; k++) {
-          const t = k / 24, t2 = t * t, t3 = t2 * t;
-          pts.push([0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
-            0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)]);
-        }
-      }
-      return (cache[name] = pts);
-    }
-    function resize() {
-      dpr = Math.min(devicePixelRatio || 1, 1.5);
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      if (staticOnly) draw(0);
-    }
-    function draw(time) {
-      m.x += (m.tx - m.x) * 0.05; m.y += (m.ty - m.y) * 0.05;
-      cur = loc;
-      const pts = sample(cur), n = pts.length;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const a = time * 0.00008 + m.x * 0.4 + sp * 1.2;
-      const tilt = 0.46 - sp * 0.18 + m.y * 0.04;
-      const sc = Math.min(w, h * 1.6) / (cur === "malaga" ? 120 : 140) * (1 + sp * 0.6);
-      const ox = w * (w > 800 ? 0.66 : 0.5), oy = h * (w > 800 ? 0.52 : 0.72);
-      const pr = (p) => { const x = p[0] * Math.cos(a) - p[1] * Math.sin(a), z = p[0] * Math.sin(a) + p[1] * Math.cos(a); return [ox + x * sc, oy + z * sc * tilt]; };
-      const path = () => { ctx.beginPath(); pts.forEach((p, i) => { const q = pr(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }); ctx.closePath(); };
-      ctx.lineJoin = "round"; ctx.lineCap = "round";
-      ctx.shadowColor = "rgba(198,255,46,.5)"; ctx.shadowBlur = 18;
-      path(); ctx.strokeStyle = "#c6ff2e"; ctx.lineWidth = 15 * sc / 6 + 5; ctx.setLineDash([]); ctx.stroke();
-      ctx.shadowBlur = 0;
-      path(); ctx.strokeStyle = "#1b1d21"; ctx.lineWidth = 15 * sc / 6; ctx.stroke();
-      path(); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1.5; ctx.setLineDash([10, 12]); ctx.stroke(); ctx.setLineDash([]);
-      const colors = ["#c6ff2e", "#ff3b3b", "#ffc933", "#46b0ff", "#ff7ad9", "#f2f4ee"];
-      const spd = cur === "malaga" ? 1 : 0.85;
-      for (let k = 0; k < 6; k++) {
-        const base = staticOnly ? k * 0.15 : ((time * 0.00006 * spd * (1 + k * 0.03) + k * 0.15) % 1);
-        const idx = Math.floor(base * n) % n;
-        for (let tr = 6; tr >= 0; tr--) {
-          const q = pr(pts[(idx - tr * 2 + n * 2) % n]);
-          ctx.fillStyle = colors[k]; ctx.globalAlpha = tr === 0 ? 1 : 0.5 - tr * 0.07;
-          ctx.beginPath(); ctx.arc(q[0], q[1], (tr === 0 ? 5.5 : 4 - tr * 0.4) * Math.max(0.8, sc / 8), 0, 7); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      }
-      if (!staticOnly) {
-        const lead = (time * 0.00006 * spd) % 1;
-        hudSet(lead * 15 * (cur === "malaga" ? 1 : 1.17), 48 + Math.sin(time * 0.003) * 14);
-      }
-    }
-    const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
-    let vis = true;
-    new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { threshold: 0 }).observe(heroEl);
-    heroEl.classList.add("ready", "lite");
-    window.KFHero = { setTrack() { if (staticOnly) draw(0); }, mode: "2d" };
-    if (!staticOnly) (function loop(t) { if (vis && !document.hidden) draw(t); requestAnimationFrame(loop); })(0);
-  }
-
-  /* ---------- Герой: WebGL (three.js) ---------- */
-  async function hero3D(THREE, canvas) {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
-    renderer.setClearColor(0x000000, 0);
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0b0c0e, 0.0072);
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 600);
-    scene.add(new THREE.HemisphereLight(0x8fa0b0, 0x0a0a0c, 0.9));
-    const sun = new THREE.DirectionalLight(0xfff2d8, 1.05); sun.position.set(40, 80, 30); scene.add(sun);
-    const rim = new THREE.PointLight(0xc6ff2e, 1.2, 140); rim.position.set(0, 14, 0); scene.add(rim);
-
-    const cv = (w, h, fn) => { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d"), w, h); return c; };
-    const tex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } return t; };
-    const asphaltT = tex(cv(256, 256, (g, w, h) => {
-      g.fillStyle = "#1c1e22"; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 2600; i++) { const v = 20 + Math.random() * 30; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
-      g.fillStyle = "rgba(255,255,255,.85)"; g.fillRect(10, 0, 5, h); g.fillRect(w - 15, 0, 5, h);
-      g.fillStyle = "rgba(198,255,46,.55)"; g.fillRect(w / 2 - 2, 0, 4, h * 0.5);
-    }), true);
-    asphaltT.wrapS = THREE.ClampToEdgeWrapping;
-    const kerbT = tex(cv(32, 64, (g, w, h) => { g.fillStyle = "#c6ff2e"; g.fillRect(0, 0, w, h / 2); g.fillStyle = "#f2f4ee"; g.fillRect(0, h / 2, w, h / 2); }), true);
-    kerbT.wrapS = THREE.ClampToEdgeWrapping;
-    const checkT = tex(cv(128, 32, (g, w, h) => { const s = 16; for (let y = 0; y < h / s; y++) for (let x = 0; x < w / s; x++) { g.fillStyle = (x + y) % 2 ? "#f2f4ee" : "#0b0c0e"; g.fillRect(x * s, y * s, s, s); } }), false);
-    const glowT = tex(cv(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, "rgba(255,240,180,1)"); gr.addColorStop(0.25, "rgba(255,220,120,.5)"); gr.addColorStop(1, "rgba(255,200,80,0)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), false);
-    const trailT = tex(cv(16, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(255,255,255,.85)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); }), false);
-
-    // земля
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(300, 48), new THREE.MeshStandardMaterial({ color: 0x0c0e11, roughness: 1 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; scene.add(ground);
-    const grid = new THREE.GridHelper(400, 80, 0x467e1d, 0x1c2a14); grid.material.transparent = true; grid.material.opacity = 0.28; grid.position.y = -0.02; scene.add(grid);
-
-    const HW = 4.4, KW = 1.1;
-    let track = null;
-    function ribbon(sp, curve, o1, o2, y, vscale) {
-      const N = sp.length - 1, pos = [], uv = [], idx = [];
-      let acc = 0;
-      for (let i = 0; i <= N; i++) {
-        const p = sp[i], tg = curve.getTangentAt(Math.min(1, i / N));
-        const nx = -tg.z, nz = tg.x;
-        if (i) acc += p.distanceTo(sp[i - 1]);
-        pos.push(p.x + nx * o1, y, p.z + nz * o1, p.x + nx * o2, y, p.z + nz * o2);
-        uv.push(0, acc / vscale, 1, acc / vscale);
-        if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-      g.setIndex(idx); g.computeVertexNormals();
-      return g;
-    }
-    function buildTrack(name) {
-      const S = name === "malaga" ? 1.1 : 1.05;
-      const pts = SHAPES[name].map((p) => new THREE.Vector3(p[0] * S, 0, p[1] * S));
-      const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal");
-      const N = 520, sp = curve.getSpacedPoints(N), length = curve.getLength();
-      const group = new THREE.Group();
-      const road = new THREE.Mesh(ribbon(sp, curve, -HW, HW, 0.02, HW * 2), new THREE.MeshStandardMaterial({ map: asphaltT, roughness: 0.85, metalness: 0.05, side: THREE.DoubleSide }));
-      group.add(road);
-      const km = new THREE.MeshStandardMaterial({ map: kerbT, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x223300, emissiveIntensity: 0.4 });
-      group.add(new THREE.Mesh(ribbon(sp, curve, HW, HW + KW, 0.04, KW * 2), km));
-      group.add(new THREE.Mesh(ribbon(sp, curve, -HW - KW, -HW, 0.04, KW * 2), km));
-      // шины
-      const tireGeo = new THREE.CylinderGeometry(0.6, 0.6, 0.9, 10);
-      const count = Math.floor(N / 5) * 2;
-      const tires = new THREE.InstancedMesh(tireGeo, new THREE.MeshStandardMaterial({ roughness: 0.9 }), count);
-      const d = new THREE.Object3D(), col = new THREE.Color();
-      let c = 0;
-      for (let i = 0; i < N - 4 && c < count; i += 5) {
-        const p = sp[i], tg = curve.getTangentAt(i / N), nx = -tg.z, nz = tg.x;
-        [1, -1].forEach((sd) => { if (c >= count) return; const o = (HW + KW + 1.3) * sd; d.position.set(p.x + nx * o, 0.45, p.z + nz * o); d.updateMatrix(); tires.setMatrixAt(c, d.matrix); tires.setColorAt(c, col.set((i / 5 + (sd > 0 ? 1 : 0)) % 2 ? 0x1a1c20 : 0xe6e6e6)); c++; });
-      }
-      tires.count = c; tires.instanceMatrix.needsUpdate = true; if (tires.instanceColor) tires.instanceColor.needsUpdate = true;
-      group.add(tires);
-      // фонари
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.6 });
-      const headMat = new THREE.MeshBasicMaterial({ color: 0xffeaa8 });
-      for (let i = 0; i < 22; i++) {
-        const t = i / 22, p = curve.getPointAt(t), tg = curve.getTangentAt(t), nx = -tg.z, nz = tg.x, sd = i % 2 ? 1 : -1, o = (HW + KW + 3.4) * sd;
-        const px = p.x + nx * o, pz = p.z + nz * o;
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 7, 6), poleMat); pole.position.set(px, 3.5, pz); group.add(pole);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.5), headMat); head.position.set(px - nx * sd * 0.6, 7.1, pz - nz * sd * 0.6); group.add(head);
-        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 })); gl.scale.set(10, 10, 1); gl.position.copy(head.position); group.add(gl);
-      }
-      // старт/финиш
-      const p0 = curve.getPointAt(0), t0 = curve.getTangentAt(0);
-      const sf = new THREE.Group(); sf.position.set(p0.x, 0, p0.z); sf.rotation.y = Math.atan2(t0.x, t0.z);
-      const line = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, 2.4), new THREE.MeshBasicMaterial({ map: checkT })); line.rotation.x = -Math.PI / 2; line.position.y = 0.07; sf.add(line);
-      const postM = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.5 });
-      [-1, 1].forEach((sd) => { const po = new THREE.Mesh(new THREE.BoxGeometry(0.7, 8, 0.7), postM); po.position.set(sd * (HW + KW + 0.8), 4, 0); sf.add(po); });
-      const beam = new THREE.Mesh(new THREE.BoxGeometry((HW + KW + 0.8) * 2 + 0.7, 1.7, 0.7), new THREE.MeshStandardMaterial({ map: checkT, emissive: 0x333333 })); beam.position.set(0, 8, 0); sf.add(beam);
-      const arcGlow = new THREE.Mesh(new THREE.BoxGeometry((HW + KW + 0.8) * 2 + 0.9, 0.18, 0.9), new THREE.MeshBasicMaterial({ color: 0xc6ff2e })); arcGlow.position.set(0, 7.0, 0); sf.add(arcGlow);
-      group.add(sf);
-      scene.add(group);
-      return { group, curve, length };
-    }
-    function disposeTrack(t) {
-      if (!t) return;
-      scene.remove(t.group);
-      t.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && !o.material.map) o.material.dispose(); else if (o.material) o.material.dispose(); });
-    }
-
-    // карты
-    function makeKart(color) {
-      const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.25 });
-      const dark = new THREE.MeshStandardMaterial({ color: 0x0f1012, roughness: 0.8 });
-      const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
-      add(new THREE.BoxGeometry(1.3, 0.08, 2.5), dark, 0, 0.26, 0);
-      add(new THREE.BoxGeometry(1.0, 0.34, 1.8), mat, 0, 0.5, -0.05);
-      add(new THREE.BoxGeometry(0.8, 0.2, 0.9), mat, 0, 0.42, 1.35);
-      [-1, 1].forEach((s) => add(new THREE.BoxGeometry(0.3, 0.32, 1.1), mat, s * 0.75, 0.46, 0.1));
-      add(new THREE.BoxGeometry(1.1, 0.06, 0.4), mat, 0, 1.15, -1.2);
-      [-1, 1].forEach((s) => add(new THREE.BoxGeometry(0.06, 0.5, 0.06), dark, s * 0.4, 0.9, -1.15));
-      add(new THREE.BoxGeometry(0.7, 0.55, 0.3), dark, 0, 0.85, -0.45);
-      add(new THREE.SphereGeometry(0.31, 14, 12), new THREE.MeshStandardMaterial({ color: color === 0xf2f4ee ? 0xc6ff2e : 0xf2f4ee, roughness: 0.3 }), 0, 1.2, -0.15);
-      const wg = new THREE.CylinderGeometry(0.3, 0.3, 0.26, 12); wg.rotateZ(Math.PI / 2);
-      [[-0.78, 0.3, 1.0], [0.78, 0.3, 1.0], [-0.8, 0.3, -0.95], [0.8, 0.3, -0.95]].forEach((p) => add(wg, dark, p[0], p[1], p[2]));
-      const tr = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: trailT, color, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
-      tr.position.set(0, 0.12, -4.2); g.add(tr);
-      g.scale.setScalar(2.1);
-      return g;
-    }
-    const karts = KART_COLORS.map((c, i) => { const k = makeKart(c); scene.add(k); return { obj: k, off: i * 0.058, spd: 1 + (i % 3) * 0.03 - i * 0.012, lat: (i % 2 ? 1 : -1) * 1.4, ph: i * 1.3 }; });
-
-    function setTrackInternal(name) {
-      disposeTrack(track); track = buildTrack(name); curName = name;
-      lapDur = 15 * (track.length / 360);
-    }
-    let curName = loc, lapDur = 15;
-    setTrackInternal(curName);
-
-    // размер
-    const m = mouseState();
-    function resize() {
-      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      if (w > 800) camera.setViewOffset(w, h, -w * 0.12, 0, w, h);
-      else camera.setViewOffset(w, h, 0, -h * 0.22, w, h);
-      camera.updateProjectionMatrix();
-    }
-    new ResizeObserver(resize).observe(canvas); resize();
-
-    let vis = true; new IntersectionObserver((e) => { vis = e[0].isIntersecting; }, { threshold: 0 }).observe(heroEl);
-    const clock = new THREE.Clock();
-    const pos = new THREE.Vector3(), tg = new THREE.Vector3(), tg2 = new THREE.Vector3(), nrm = new THREE.Vector3();
-    const camPos = new THREE.Vector3(), look = new THREE.Vector3(), chasePos = new THREE.Vector3(), chaseLook = new THREE.Vector3();
-    let spS = 0, hudT = 0, first = true;
-    const ease = (x) => x * x * (3 - 2 * x);
-    function frame() {
-      const dt = Math.min(0.05, clock.getDelta()), time = clock.elapsedTime;
-      m.x += (m.tx - m.x) * 0.05; m.y += (m.ty - m.y) * 0.05;
-      spS += (sp - spS) * 0.08;
-      const lapSpeed = 1 / lapDur;
-      let leadT = 0, leadCurv = 0;
-      karts.forEach((k, i) => {
-        const t = (((time * lapSpeed * k.spd + k.off) % 1) + 1) % 1;
-        track.curve.getPointAt(t, pos); track.curve.getTangentAt(t, tg);
-        nrm.set(-tg.z, 0, tg.x);
-        const lat = k.lat + Math.sin(time * 0.9 + k.ph) * 1.1;
-        k.obj.position.set(pos.x + nrm.x * lat, 0.05, pos.z + nrm.z * lat);
-        k.obj.rotation.y = Math.atan2(tg.x, tg.z) + Math.sin(time * 1.2 + k.ph) * 0.05;
-        if (i === 0) { leadT = t; track.curve.getTangentAt((t + 0.012) % 1, tg2); leadCurv = Math.acos(Math.max(-1, Math.min(1, tg.dot(tg2)))); }
-      });
-      const lead = karts[0].obj;
-      // камера: орбита → погоня
-      const portrait = camera.aspect < 1;
-      const R = portrait ? 150 : 108, a = time * 0.06 + m.x * 0.7 + 0.8;
-      const H = 62 - spS * 14 - m.y * 6;
-      camPos.set(Math.cos(a) * R * 0.95, H, Math.sin(a) * R * 0.78);
-      look.set(0, 0, 0);
-      track.curve.getTangentAt(leadT, tg);
-      chasePos.set(lead.position.x - tg.x * 11 + m.x * 3, 5.6 - m.y * 1.2, lead.position.z - tg.z * 11 + m.x * 3 * tg.x);
-      chaseLook.set(lead.position.x + tg.x * 14, 1.2, lead.position.z + tg.z * 14);
-      const e = ease(Math.min(1, spS * 1.15));
-      camera.position.lerpVectors(camPos, chasePos, e);
-      look.lerpVectors(look, chaseLook, e);
-      if (e > 0.5) { camera.position.y += Math.sin(time * 40) * 0.02 * e; }
-      camera.lookAt(look);
-      const fov = 50 + e * 22; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); }
-      rim.position.set(lead.position.x, 10, lead.position.z);
-      renderer.render(scene, camera);
-      hudT += dt;
-      if (hudT > 0.08) { hudT = 0; hudSet(leadT * lapDur, 44 + (1 - Math.min(1, leadCurv * 14)) * 38 + Math.sin(time * 5) * 2.5); }
-      if (first) { first = false; heroEl.classList.add("ready"); }
-    }
-    frame();
-    (function loop() { if (vis && !document.hidden) frame(); requestAnimationFrame(loop); })();
-    window.KFHero = { setTrack(n) { if (n !== curName) setTrackInternal(n); }, mode: "webgl", renderer };
-  }
-
-  async function initHero() {
-    const canvas = $("#heroCanvas");
-    const params = new URLSearchParams(location.search);
-    const weak = (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory && navigator.deviceMemory <= 2);
-    if (reduceMotion || weak || params.get("lite") === "1") { hero2D(canvas, reduceMotion); return; }
-    try {
-      const THREE = await import("./vendor/three.module.min.js");
-      await hero3D(THREE, canvas);
-    } catch (err) {
-      console.warn("WebGL недоступен, включён лёгкий режим:", err && err.message);
-      try { window.KFHero = null; hero2D(canvas, false); } catch (e2) { heroEl.classList.add("ready"); }
-    }
-  }
 
   /* ---------- Глобальные события ---------- */
   function bindGlobal() {
