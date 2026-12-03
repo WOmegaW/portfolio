@@ -9,7 +9,8 @@
     "sum.sessions": L("sesiones", "sessions", "заездов"),
     "calc.hint": L("Añade pilotos para ver el precio.", "Add drivers to see the price.", "Добавьте пилотов, чтобы увидеть цену."),
     "close": L("Cerrar", "Close", "Закрыть"),
-    "tour.hint": L("El tour se carga desde tourmkr.com al pulsar.", "The tour loads from tourmkr.com on click.", "Тур загружается с tourmkr.com по нажатию."),
+    "hero.reelAlt": L("Collage de fotos de karting", "Collage of karting photos", "Коллаж фото картинга"),
+    "tour.hint": L("Se abre en una pestaña nueva", "Opens in a new tab", "Откроется в новой вкладке"),
     "gal.eyebrow": L("Galería", "Gallery", "Галерея"),
     "gal.title": L("Pista, casco y adrenalina", "Track, helmet and adrenaline", "Трасса, шлем и адреналин"),
     "gal.sub": L("Así se vive una carrera en karts: salida, curvas, podio y risas.", "This is what a kart race feels like: the start, the corners, the podium and the laughs.", "Так выглядит гонка на картах: старт, повороты, подиум и смех."),
@@ -19,7 +20,7 @@
     "band.4": L("Tu equipo, tu carrera", "Your crew, your race", "Твоя команда, твоя гонка"),
     "credits.title": L("Créditos de fotos", "Photo credits", "Авторы фото"),
     "credits.note": L("Fotos con licencia Creative Commons / dominio público, usadas en este concepto. Pulsa el nombre para ver la fuente.", "Creative Commons / public-domain photos used in this concept. Click a name to see the source.", "Фото по лицензиям Creative Commons / общественное достояние. Нажмите на имя, чтобы открыть источник."),
-    "vid.hint": L("YouTube (modo privacidad) al pulsar", "YouTube (privacy mode) on click", "YouTube (режим приватности) по нажатию")
+    "vid.hint": L("Se abre en YouTube", "Opens on YouTube", "Откроется на YouTube")
   });
 
   const $ = (s, r) => (r || document).querySelector(s);
@@ -55,7 +56,7 @@
 
   /* ---------- Видео-заглушки ---------- */
   function vthumb(id, title) {
-    return `<button class="vthumb" type="button" data-yt="${id}" aria-label="${esc(U("btn.play"))}: ${esc(T(title))}"><span class="play"></span><span class="yt">${esc(U("vid.hint"))}</span></button>`;
+    return `<a class="vthumb" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="${esc(U("btn.play"))}: ${esc(T(title))} (${esc(U("vid.hint"))})"><img src="img/yt/${id}-640.webp" srcset="img/yt/${id}-640.webp 640w, img/yt/${id}.webp 1280w" sizes="(max-width:700px) 100vw, 420px" alt="${esc(T(title))}" loading="lazy" decoding="async"><span class="play"></span><span class="yt">${esc(U("vid.hint"))}</span></a>`;
   }
   function vcard(id, title, text) {
     return `<article class="video" data-reveal>${vthumb(id, title)}<div class="vbody"><h3>${esc(T(title))}</h3><p>${esc(T(text))}</p></div></article>`;
@@ -297,7 +298,7 @@
     $("#fleetIntro").textContent = T(f.sub) + ". " + T(f.intro);
     $("#fleetTags").innerHTML = f.taglines.map((x) => `<span>${esc(T(x))}</span>`).join("");
     $("#fleetGrid").innerHTML = f.items.map((it, i) => `<article class="fcard" data-reveal style="--d:${i * 0.1}s"><div class="fph">${pic(PH.fleet[i], "(max-width:900px) 100vw, 420px")}</div><div class="fbody"><div class="cc">${it.cc}</div><h3>${esc(T(it.name))}</h3><dl>${it.specs.map((s) => `<dt>${esc(T(s.k))}</dt><dd>${esc(T(s.v))}</dd>`).join("")}</dl><a class="btn ghost sm" style="margin-top:18px" href="#tarifas">${esc(T(f.more))}</a></div></article>`).join("");
-    $("#kheroImg").innerHTML = pic(PH.kHero, "(max-width:900px) 100vw, 1200px");
+    $("#kheroImg").innerHTML = PH.kHero.map((f) => pic(f, "(max-width:900px) 50vw, 600px")).join("");
     $("#whyH").textContent = T(KF.why.title);
     $("#whyGrid").innerHTML = KF.why.items.map((w, i) => `<div class="card" data-reveal style="--d:${i * 0.07}s"><span class="n">0${i + 1}</span><h3>${esc(T(w.t))}</h3><p>${esc(T(w.p))}</p></div>`).join("");
     $("#brands").innerHTML = `<h3>${esc(T(f.brandsTitle))}</h3><p>${esc(T(f.brandsSub))}</p>` + f.brands.map((b) => `<span class="brand">${esc(b)}</span>`).join("");
@@ -351,8 +352,7 @@
       <h3 class="h2" style="font-size:clamp(1.2rem,3.4vw,2rem);margin:46px 0 20px" data-reveal>${esc(T(s.scheduleTitle))}</h3>
       <div class="sgrid">${s.groups.map((g, i) => `<article class="sc" data-reveal style="--d:${i * 0.06}s"><h3>${esc(T(g.g))}</h3><div class="p">${g.price} € <small>${esc(T(g.unit))}</small></div><div class="when">${esc(T(g.when))}</div>${g.extra ? `<div class="ex">${esc(T(g.extra))}</div>` : ""}<div class="ex">${esc(T(s.guarantee))}</div><a class="btn ghost sm" style="margin-top:10px" href="#reserva">${esc(U("nav.contacto"))}</a></article>`).join("")}</div>
       <div class="cols" style="margin-top:40px">${s.info.map((b) => `<div class="card" data-reveal><h3>${esc(T(b.t))}</h3><ul class="ticks">${b.items.map((i) => `<li>${esc(T(i))}</li>`).join("")}</ul></div>`).join("")}</div>
-      <div class="trio" data-reveal>${PH.school.map((f) => `<figure>${pic(f, "(max-width:700px) 100vw, 420px")}</figure>`).join("")}</div>
-      <div class="photo-strip" data-reveal>${pic(PH.schoolStrip, "100vw")}<div><b style="font:800 1.2rem var(--display);text-transform:uppercase">Kart&amp;Fun Estepona</b></div></div>`;
+      <div class="trio" data-reveal>${PH.school.map((f) => `<figure>${pic(f, "(max-width:700px) 100vw, 420px")}</figure>`).join("")}</div>`;
   }
 
   /* ---------- Таблица времени (демо) ---------- */
@@ -373,7 +373,6 @@
   }
 
   /* ---------- Медиа ---------- */
-  const tourState = { which: "malaga" };
   function renderMedia() {
     const c = KF.collab;
     $("#collabH").textContent = T(c.title);
@@ -381,8 +380,7 @@
     $("#collabVideos").innerHTML = c.videos.map((v) => vcard(v.id, v.t, v.p)).join("");
     $("#tourH").textContent = T(c.tourTitle);
     $("#tourP").textContent = T(c.tourP);
-    $("#tourTabs").innerHTML = [["malaga", c.tourMalaga], ["estepona", c.tourEstepona]].map((x) => `<button type="button" role="tab" data-tour="${x[0]}" aria-selected="${tourState.which === x[0]}">${esc(T(x[1]))}</button>`).join("");
-    $("#tourFrame").innerHTML = `<button class="btn lime" type="button" data-tourload="1">${esc(U("btn.openTour"))}</button><span class="yt" style="position:absolute;left:14px;bottom:10px;font:700 .72rem var(--display);color:var(--muted)">${esc(U("tour.hint"))}</span>`;
+    $("#tourCards").innerHTML = [["malaga", c.tourMalaga, PH.tour.malaga], ["estepona", c.tourEstepona, PH.tour.estepona]].map((x) => `<article class="tcard" data-reveal><a class="tph" href="${esc(c.tourUrl)}" target="_blank" rel="noopener" aria-label="${esc(U("btn.openTour"))}: ${esc(T(x[1]))} (${esc(U("tour.hint"))})">${pic(x[2], "(max-width:700px) 100vw, 600px")}<span class="ring360" aria-hidden="true"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="48" fill="none" stroke="rgba(198,255,46,.25)" stroke-width="3"/><path d="M52 4a48 48 0 0 1 48 48" fill="none" stroke="#c6ff2e" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="52" r="5" fill="#c6ff2e"/></svg><b>360°</b></span></a><div class="tbody"><h4>${esc(T(x[1]))}</h4><a class="btn lime" href="${esc(c.tourUrl)}" target="_blank" rel="noopener">${esc(U("btn.openTour"))} ↗</a><small>${esc(U("tour.hint"))}</small></div></article>`).join("");
     $("#tourNote").textContent = T(c.tourNote);
     $("#socBox").innerHTML = `<div><h3>${esc(T(c.social.t))}</h3><p>${esc(T(c.social.p))}</p></div><div class="sl">${KF.contact.social.map((s) => `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>`).join("")}</div>`;
   }
@@ -427,10 +425,11 @@
     $("#galEyebrow").textContent = U("gal.eyebrow");
     $("#galH").textContent = U("gal.title");
     $("#galSub").textContent = U("gal.sub");
-    $("#galGrid").innerHTML = PH.gal.map((f, i) => `<figure class="g g${i + 1}" data-reveal style="--d:${(i % 4) * 0.06}s">${pic(f, "(max-width:700px) 50vw, 420px")}</figure>`).join("");
+    $("#galGrid").innerHTML = PH.gal.map((f, i) => `<figure class="g g${i + 1}" data-reveal style="--d:${(i % 4) * 0.06}s">${pic(f, i === 0 || i === 7 ? "(max-width:700px) 100vw, 50vw" : "(max-width:700px) 50vw, 25vw")}</figure>`).join("");
     $$("[data-band]").forEach((b) => {
-      const n = +b.dataset.band;
-      b.innerHTML = `<div class="band-img" data-par>${pic(PH.band[n - 1], "100vw")}</div><div class="band-sh"></div><div class="band-t wrap"><b>${esc(U("band." + n))}</b></div>`;
+      const n = +b.dataset.band, list = PH.band[n - 1];
+      const card = (f, dup) => `<div class="rcard"${dup ? ' aria-hidden="true"' : ""}><img src="img/${f}-800.webp" srcset="img/${f}-800.webp 800w, img/${f}-1600.webp 1024w" sizes="(max-width:700px) 330px, 560px" alt="${dup ? "" : alt(f)}" loading="lazy" decoding="async"></div>`;
+      b.innerHTML = `<div class="ribbon" data-ribbon="${n % 2 ? 1 : -1}">${list.map((f) => card(f)).join("")}${list.map((f) => card(f, true)).join("")}</div><div class="band-sh"></div><div class="band-t wrap"><b>${esc(U("band." + n))}</b></div>`;
     });
     $("#credits").innerHTML = `<h4>${esc(U("credits.title"))}</h4><p>${esc(U("credits.note"))}</p><ul>${(KF.photos || []).map((p) => `<li><a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.title)}</a> — ${esc(p.author)} · ${esc(p.lic)}</li>`).join("")}</ul>`;
   }
@@ -656,14 +655,17 @@
     $("#top").classList.toggle("stuck", y > 40);
     $("#toTop").classList.toggle("show", y > 900);
     if (!reduceMotion) {
-      $$("[data-par]").forEach((b) => {
-        const r = b.parentElement.getBoundingClientRect();
-        if (r.bottom < -50 || r.top > innerHeight + 50) return;
-        const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-        b.style.transform = `translate3d(0,${(k * -14).toFixed(2)}%,0)`;
-      });
       const hs = $("#heroSlides"); if (hs && y < innerHeight * 1.2) hs.style.transform = `translate3d(0,${(y * 0.28).toFixed(1)}px,0)`;
     }
+    // ленты фото-полос: дрейф + сдвиг от прокрутки
+    ribbons.forEach((r) => {
+      const rect = r.el.parentElement.getBoundingClientRect();
+      if (rect.bottom < -50 || rect.top > innerHeight + 50) return;
+      const half = r.el.scrollWidth / 2; if (!half) return;
+      if (!reduceMotion) r.x += r.dir * (0.45 + Math.min(8, Math.abs(vel) * 0.25));
+      r.x = ((r.x % half) + half) % half;
+      r.el.style.transform = `translate3d(${(-r.x).toFixed(1)}px,0,0)`;
+    });
     // бегущая строка
     belt.x -= 0.7 + Math.min(14, Math.abs(vel) * 0.35);
     const half = belt.el.scrollWidth / 2;
@@ -679,6 +681,7 @@
   }
   const belt = { el: $("#belt"), x: 0 };
   const bgs = $$("[data-bx]");
+  const ribbons = $$("[data-ribbon]").map((el) => ({ el, dir: +el.dataset.ribbon, x: 0 }));
 
   /* ---------- Стартовые огни ---------- */
   function startLights() {
@@ -699,28 +702,18 @@
     timers.push(setTimeout(finish, tGo + (reduceMotion ? 150 : 650)));
   }
 
-  /* ---------- Герой: слайдшоу фото (Ken Burns, шторка, параллакс) ---------- */
+  /* ---------- Герой: наклонные колонки-ленты кадров (каждое фото <= ~1x своего размера) ---------- */
   function initHero() {
-    $("#heroSlides").innerHTML = PH.hero.map((f, i) => `<div class="slide" data-i="${i}"><img src="img/${f}-1600.webp" srcset="img/${f}-800.webp 800w, img/${f}-1600.webp 1600w" sizes="100vw" alt="${alt(f)}" ${i === 0 ? 'fetchpriority="high"' : ""} decoding="async"></div>`).join("");
-    const slides = $$("#heroSlides .slide"), dots = $("#heroDots");
-    if (!slides.length) return;
-    dots.innerHTML = slides.map((_, i) => `<button type="button" data-slide="${i}" aria-label="${i + 1}"><i></i></button>`).join("");
-    let cur = -1, timer = null;
-    const DUR = 5600;
-    function show(i) {
-      i = (i + slides.length) % slides.length;
-      if (i === cur) return;
-      const prev = slides[cur];
-      slides.forEach((s) => s.classList.remove("prev"));
-      if (prev) { prev.classList.remove("on"); prev.classList.add("prev"); }
-      slides[i].classList.remove("prev"); void slides[i].offsetWidth; slides[i].classList.add("on");
-      cur = i;
-      $$("#heroDots button").forEach((b, k) => { b.classList.toggle("on", k === i); b.style.setProperty("--dur", DUR + "ms"); });
-    }
-    function play() { clearInterval(timer); if (reduceMotion) return; timer = setInterval(() => show(cur + 1), DUR); }
-    show(0); play();
-    $("#heroDots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { show(+b.dataset.slide); play(); } });
-    document.addEventListener("visibilitychange", () => { if (document.hidden) clearInterval(timer); else play(); });
+    const dur = [74, 92, 66, 84, 78];
+    const img = (f, first, hidden) => `<img src="img/${f}-800.webp" alt="${hidden ? "" : alt(f)}" ${first ? 'fetchpriority="high"' : ""} decoding="async">`;
+    const html = PH.heroCols.map((col, ci) => {
+      const mk = (copy) => col.map((tile, k) => {
+        const a = Array.isArray(tile) ? tile : [tile];
+        return `<div class="rtile" style="--xd:${((ci * 2 + k) * 1.3).toFixed(1)}s"${copy ? ' aria-hidden="true"' : ""}>${a.map((f, m) => img(f, ci < 3 && k === 0 && m === 0 && !copy, copy || m > 0)).join("")}</div>`;
+      }).join("");
+      return `<div class="reel-col"><div class="reel-track" style="--rd:${dur[ci % dur.length]}s">${mk(false)}${mk(true)}</div></div>`;
+    }).join("");
+    $("#heroSlides").innerHTML = `<div class="hero-reel" role="img" aria-label="${esc(U("hero.reelAlt"))}">${html}</div>`;
     heroEl.classList.add("ready");
   }
 
@@ -738,9 +731,6 @@
       const ec = e.target.closest("[data-evtab]"); if (ec) { evTabState.tab = ec.dataset.evtab; renderEventsPanel(); return; }
       const eb = e.target.closest("[data-evbook]"); if (eb) { fillForm({ type: eb.dataset.evbook, loc, karts: {} }); $("#reserva").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); return; }
       const rt = e.target.closest("#rankTabs button"); if (rt) { rankState.cls = rt.dataset.rank; renderBoard(); return; }
-      const tt = e.target.closest("#tourTabs button"); if (tt) { tourState.which = tt.dataset.tour; $$("#tourTabs button").forEach((b) => b.setAttribute("aria-selected", b === tt)); renderTourFrame(); return; }
-      if (e.target.closest("[data-tourload]")) { loadTour(); return; }
-      const yt = e.target.closest("[data-yt]"); if (yt) { loadYT(yt); return; }
       const pb = e.target.closest("[data-prebook]"); if (pb) { const k = {}; k[pb.dataset.prebook] = 1; fillForm({ type: "general", loc, karts: k }); $("#reserva").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); return; }
       const pg = e.target.closest("[data-prebook-group]"); if (pg) { const m = KF.tarifas.modes.find((x) => x.id === pg.dataset.prebookGroup); const k = {}; k[m.cc === "420cc" ? "comp" : "ext"] = 10; fillForm({ type: "general", loc, karts: k, notes: `${m.name} ${m.cc} · ${m.price} €/${T(KF.tarifas.perPerson).replace("/ ", "")}` }); $("#reserva").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); return; }
       const bk = e.target.closest("[data-book]"); if (bk) { const f = $("#bf"); if (f) f.loc.value = bk.dataset.book; return; }
@@ -782,21 +772,87 @@
     document.body.style.overflow = open ? "hidden" : "";
     if (open) $("#mmenu").removeAttribute("hidden");
   }
-  function loadYT(btn) {
-    const id = btn.dataset.yt;
-    const f = document.createElement("iframe");
-    f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-    f.title = "YouTube"; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
-    btn.replaceWith((() => { const d = document.createElement("div"); d.className = "vthumb"; d.appendChild(f); return d; })());
-  }
-  function renderTourFrame() {
-    const c = KF.collab;
-    $("#tourFrame").innerHTML = `<button class="btn lime" type="button" data-tourload="1">${esc(U("btn.openTour"))} — ${esc(T(tourState.which === "malaga" ? c.tourMalaga : c.tourEstepona))}</button><span style="position:absolute;left:14px;bottom:10px;font:700 .72rem var(--display);color:var(--muted)">${esc(U("tour.hint"))}</span>`;
-  }
-  function loadTour() {
-    const f = document.createElement("iframe");
-    f.src = KF.collab.tourUrl; f.title = "Virtual tour"; f.loading = "lazy"; f.allowFullscreen = true; f.referrerPolicy = "no-referrer";
-    const box = $("#tourFrame"); box.innerHTML = ""; box.appendChild(f);
+  /* ---------- Курсор-карт со следом шин (только мышь, без reduced-motion) ---------- */
+  function initCursor() {
+    if (reduceMotion || !matchMedia("(pointer:fine) and (hover:hover)").matches) return;
+    const root = document.documentElement;
+    const car = document.createElement("div");
+    car.id = "kcCar"; car.setAttribute("aria-hidden", "true");
+    car.innerHTML = '<svg viewBox="0 0 32 32"><g fill="#15171a" stroke="#000" stroke-width=".6"><rect x="3" y="3.5" width="6" height="8" rx="2"/><rect x="23" y="3.5" width="6" height="8" rx="2"/><rect x="2.4" y="19.5" width="7" height="9.5" rx="2.2"/><rect x="22.6" y="19.5" width="7" height="9.5" rx="2.2"/></g><rect x="9" y="7" width="14" height="2" rx="1" fill="#2b2f36"/><rect x="8" y="26" width="16" height="3.2" rx="1.2" fill="#2b2f36"/><path d="M16 1.5c2.6 0 4 1.8 4.6 4.2l1.2 7.3 2.2 2.6v7.2c0 2.2-1.4 3.4-3.2 3.4h-9.6c-1.8 0-3.2-1.2-3.2-3.4v-7.2l2.2-2.6 1.2-7.3C12 3.3 13.400 1.500 16 1.500z" fill="#a8f01a" stroke="#4d7a0c" stroke-width=".9"/><path d="M13 5.500h6l.6 5h-7.200z" fill="#d9ff6b"/><rect x="10.500" y="15" width="11" height="3.500" rx="1.200" fill="#4d7a0c"/><circle cx="16" cy="18.200" r="4.300" fill="#f2f4ee" stroke="#15171a" stroke-width="1"/><path d="M12.200 16.600c1.200-1.400 6.400-1.400 7.600 0v1.800c-2.400-.9-5.200-.9-7.600 0z" fill="#15171a"/><rect x="14.200" y="10.800" width="3.600" height="1.600" rx=".8" fill="#15171a"/></svg>';
+    const cv = document.createElement("canvas");
+    cv.id = "kcTrail"; cv.setAttribute("aria-hidden", "true");
+    const ctx = cv.getContext("2d");
+    let dpr = 1, W = 0, H = 0;
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + "px"; cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize(); addEventListener("resize", resize);
+    document.body.append(cv, car);
+
+    const LIFE = 1300, HALF = 7, BACK = 9;
+    let tx = -100, ty = -100, x = -100, y = -100, px = -100, py = -100, ang = 0, tilt = 0, sc = 1;
+    let started = false, hover = false, press = false, inText = false, away = true, lastT = 0;
+    const pts = [];
+    const TEXTSEL = "input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]),textarea,select";
+    const HOVERSEL = "a,button,[role=button],[role=tab],label,summary,[data-post],input[type=checkbox],input[type=radio],input[type=range]";
+
+    function sync() { car.classList.toggle("on", started && !away && !inText); }
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      tx = e.clientX; ty = e.clientY; away = false;
+      if (!started) { started = true; x = px = tx; y = py = ty; root.classList.add("kcur"); requestAnimationFrame(frame); }
+      sync();
+    }, { passive: true });
+    document.addEventListener("pointerover", (e) => {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      const t = e.target; if (!t || !t.closest) return;
+      inText = !!t.closest(TEXTSEL); hover = !inText && !!t.closest(HOVERSEL); sync();
+    }, { passive: true });
+    document.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") press = true; }, { passive: true });
+    addEventListener("pointerup", () => { press = false; }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => { away = true; sync(); });
+    document.documentElement.addEventListener("mouseenter", () => { away = false; sync(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) pts.length = 0; });
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (document.hidden) return;
+      x += (tx - x) * 0.24; y += (ty - y) * 0.24;
+      const dx = x - px, dy = y - py, sp = Math.hypot(dx, dy);
+      if (sp > 0.8) {
+        const target = Math.atan2(dy, dx);
+        let d = target - ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+        ang += d * Math.min(1, 0.1 + Math.min(sp, 12) * 0.012);
+        px = x; py = y;
+        const last = pts[pts.length - 1];
+        if (!last || Math.hypot(x - last.x, y - last.y) > 2.5) pts.push({ x, y, a: ang, t: now });
+      }
+      tilt += ((hover ? -10 : 0) - tilt) * 0.2;
+      sc += ((press ? 1.3 : hover ? 1.2 : 1) - sc) * 0.25;
+      car.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${((ang * 180) / Math.PI + 90 + tilt).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      while (pts.length && now - pts[0].t > LIFE) pts.shift();
+      if (!pts.length) { if (lastT) { ctx.clearRect(0, 0, W, H); lastT = 0; } return; }
+      lastT = now;
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = "round";
+      for (const pass of [0, 1]) for (const side of [-1, 1]) {
+        let prev = null;
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i], nx = -Math.sin(p.a), ny = Math.cos(p.a);
+          const cur = { x: p.x - Math.cos(p.a) * BACK + nx * HALF * side, y: p.y - Math.sin(p.a) * BACK + ny * HALF * side };
+          if (prev) {
+            const al = Math.max(0, 1 - (now - p.t) / LIFE);
+            ctx.lineWidth = pass ? 2 : 4;
+            ctx.strokeStyle = pass ? `rgba(6,7,8,${(al * al * 0.85).toFixed(3)})` : `rgba(200,210,190,${(al * al * 0.16).toFixed(3)})`;
+            ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(cur.x, cur.y); ctx.stroke();
+          }
+          prev = cur;
+        }
+      }
+    }
   }
 
   /* ---------- Старт ---------- */
@@ -805,4 +861,5 @@
   startLights();
   requestAnimationFrame(scrollLoop);
   initHero();
+  initCursor();
 })();
