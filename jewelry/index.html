@@ -176,7 +176,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 .hero .bgimg{filter:brightness(.95);animation:kb 14s cubic-bezier(.22,.6,.3,1) both;object-position:50% 70%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%);mask-image:linear-gradient(180deg,transparent 0,#000 18%)}
 @keyframes kb{from{scale:1.14}to{scale:1}}
 .rm .hero .bgimg{animation:none}
-@media (min-aspect-ratio:1/1){.hero .cc{padding-top:clamp(60px,11vh,120px)}.hero .bgimg{inset:auto 0 -34px 0;height:52%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 52%,#000 45%,transparent 98%);mask-image:radial-gradient(ellipse 48% 50% at 50% 52%,#000 45%,transparent 98%)}.hero .shade{background:linear-gradient(180deg,rgba(5,7,13,.3) 0,rgba(5,7,13,0) 40%,rgba(5,7,13,.35) 100%)}}
+@media (min-aspect-ratio:1/1){#hero>.cc{padding-top:clamp(56px,7vh,84px)}.hero .bgimg{inset:auto 0 -84px 0;height:58%;object-fit:contain;object-position:50% 100%;-webkit-mask-image:radial-gradient(ellipse 25% 54% at 50% 52%,#000 42%,transparent 98%);mask-image:radial-gradient(ellipse 25% 54% at 50% 52%,#000 42%,transparent 98%)}.hero .shade{background:linear-gradient(180deg,rgba(5,7,13,.3) 0,rgba(5,7,13,0) 40%,rgba(5,7,13,.35) 100%)}}
 .hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,13,.78) 0,rgba(5,7,13,.45) 34%,rgba(5,7,13,.05) 60%,rgba(5,7,13,.5) 100%)}
 .hero .cc{position:relative;z-index:3;padding:clamp(70px,15vh,150px) var(--pad) 0;width:100%}
 .hero .pre-t{font:400 11px var(--sans);letter-spacing:.5em;text-transform:uppercase;color:var(--silver);margin-bottom:clamp(14px,3vh,28px);opacity:0}
@@ -195,7 +195,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 .night .beam{position:absolute;right:-12%;top:-20%;width:46%;height:150%;transform:rotate(24deg);transform-origin:50% 0;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(210,220,245,.13) 45%,rgba(255,236,240,.2) 52%,rgba(210,220,245,.08) 62%,transparent);
   -webkit-mask:linear-gradient(180deg,#000 10%,transparent 90%);mask:linear-gradient(180deg,#000 10%,transparent 90%);filter:blur(10px)}
-.night .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,13,.78),rgba(5,7,13,.2) 70%)}
+.night .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,13,.86),rgba(5,7,13,.45) 60%,rgba(5,7,13,.1))}
 .night .txt{position:absolute;z-index:4;left:var(--pad);right:var(--pad);top:calc(var(--bar) + 128px);bottom:calc(var(--bar) + 130px);display:flex;align-items:center;max-width:1250px}
 .night p.big{font:italic 300 clamp(28px,3.9vw,66px)/1.1 var(--serif);max-width:31ch;letter-spacing:-.01em}
 .night p.big .w{display:inline-block;opacity:.12;will-change:opacity}
@@ -283,14 +283,14 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 @media (max-width:860px){
   :root{--bar:4.6vh}
   .nav ul{display:none}
-  .hero .bgimg{inset:auto 0 0 0;height:56%;object-position:50% 58%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%);mask-image:linear-gradient(180deg,transparent 0,#000 22%)}
+  .hero .bgimg{inset:auto 0 0 0;height:46%;object-position:50% 60%;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%);mask-image:linear-gradient(180deg,transparent 0,#000 22%)}
   .logo{font-size:20px}
   .sc-top{top:calc(var(--bar) + 64px)}
   .night .txt{top:calc(var(--bar) + 112px);bottom:calc(var(--bar) + 100px)}
   .night p.big{font-size:clamp(26px,8vw,50px);max-width:none}
   .night .stats{grid-template-columns:repeat(3,1fr);gap:10px}
   .night .stats span{font-size:8.5px;letter-spacing:.08em}
-  .night .shade{background:linear-gradient(180deg,rgba(5,7,13,.5),rgba(5,7,13,.62))}
+  .night .shade{background:linear-gradient(180deg,rgba(5,7,13,.72),rgba(5,7,13,.8))}
   .light .ttl h2{font-size:clamp(38px,12.5vw,76px);max-width:9ch}
   .light .hint{font-size:10px;letter-spacing:.2em;bottom:calc(var(--bar) + 44px)}
   .craft .cap h3{font-size:clamp(46px,15vw,84px)}
@@ -384,7 +384,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 <main id="top">
   <!-- 1. Титры -->
   <section class="scene hero" id="hero">
-    <img class="bgimg" src="img/bracelet-1600.webp" srcset="img/bracelet-800.webp 800w, img/bracelet-1600.webp 1600w" sizes="100vw" alt="Браслет с бриллиантами NOCTIS">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/hero-sq-800.webp 800w, img/hero-sq-1600.webp 1600w, img/hero-sq-2400.webp 2400w, img/hero-sq-3200.webp 3200w" sizes="100vw"><img class="bgimg" src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1600.webp 1600w, img/hero-2400.webp 2400w, img/hero-3200.webp 3200w" sizes="100vw" alt="Браслет с бриллиантами NOCTIS" width="3200" height="2134"></picture>
     <div class="shade"></div>
     <div class="cc">
       <div class="pre-t" data-i18n="hero.pre">Дом представляет</div>
@@ -397,7 +397,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 
   <!-- 2. Ночь -->
   <section class="scene night" id="night">
-    <img class="bgimg" src="img/night-1600.webp" srcset="img/night-800.webp 800w, img/night-1600.webp 1600w" sizes="100vw" alt="">
+    <img class="bgimg" src="img/night-1600.webp" srcset="img/night-800.webp 800w, img/night-1600.webp 1600w, img/night-2400.webp 2400w, img/night-3200.webp 3200w" sizes="(max-aspect-ratio:1/1) 300vw, 100vw" alt="">
     <div class="shade"></div><div class="beam" aria-hidden="true"></div>
     <div class="sc-top"><div class="eyebrow" data-i18n="sc.night">Кадр I · Ночь</div><div class="tc" aria-hidden="true">00:00:24:00</div></div>
     <div class="txt"><p class="big" id="manText"></p></div>
@@ -410,10 +410,10 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 
   <!-- 3. Свет -->
   <section class="scene light" id="light">
-    <img class="bgimg base" src="img/silver-1600.webp" srcset="img/silver-800.webp 800w, img/silver-1600.webp 1600w" sizes="100vw" alt="" style="object-position:40% 50%">
+    <img class="bgimg base" src="img/light-1600.webp" srcset="img/light-800.webp 800w, img/light-1600.webp 1600w, img/light-2400.webp 2400w, img/light-3200.webp 3200w" sizes="(max-aspect-ratio:1/1) 300vw, 100vw" alt="" style="object-position:40% 50%">
     <div class="ttl" aria-hidden="true"><h2 class="base-ttl" data-i18n="light.h">Серебро живёт там, где его видят</h2></div>
     <div class="rev" id="rev" aria-hidden="true">
-      <img class="bgimg" src="img/silver-1600.webp" srcset="img/silver-800.webp 800w, img/silver-1600.webp 1600w" sizes="100vw" alt="" style="object-position:40% 50%">
+      <img class="bgimg" src="img/light-1600.webp" srcset="img/light-800.webp 800w, img/light-1600.webp 1600w, img/light-2400.webp 2400w, img/light-3200.webp 3200w" sizes="(max-aspect-ratio:1/1) 300vw, 100vw" alt="" style="object-position:40% 50%">
       <div class="ttl"><h2 data-i18n="light.h">Серебро живёт там, где его видят</h2></div>
     </div>
     <h2 class="sr" data-i18n="light.h">Серебро живёт там, где его видят</h2>
@@ -451,7 +451,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 
   <!-- 6. Финал -->
   <section class="scene fin" id="finale">
-    <div class="iris" id="iris"><img src="img/ring-1600.webp" srcset="img/ring-800.webp 800w, img/ring-1600.webp 1600w" sizes="100vw" alt=""></div>
+    <div class="iris" id="iris"><img src="img/finale-1600.webp" srcset="img/finale-800.webp 800w, img/finale-1600.webp 1600w, img/finale-2400.webp 2400w, img/finale-3200.webp 3200w" sizes="(max-aspect-ratio:1/1) 300vw, 100vw" alt=""></div>
     <div class="core" id="core" aria-hidden="true"></div>
     <div class="credits" id="credits"></div>
   </section>
@@ -506,7 +506,7 @@ footer .fine b{font-weight:500;color:var(--silver);letter-spacing:.14em;text-tra
 <script src="vendor/gsap.min.js?v=1"></script>
 <script src="vendor/ScrollTrigger.min.js?v=1"></script>
 <script src="vendor/lenis.min.js?v=1"></script>
-<script src="data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

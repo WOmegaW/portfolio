@@ -1,16 +1,16 @@
 /* NOCTIS — контент (концепт, компания вымышлена). Тексты RU/EN, цены в евро. */
 window.NOCTIS_DATA = {
   collections: [
-    { id: 'sanguis', img: 'img/ring', pos: '50% 50%', col: [0.86, 0.07, 0.25],
+    { id: 'sanguis', img: 'img/coll-sanguis', pos: '50% 50%', col: [0.86, 0.07, 0.25],
       ru: { name: 'Sanguis', tag: 'Рубины · кольца', text: 'Бирманские рубины «голубиной крови» в платине. Камень входит в оправу, как свеча в ночь: сначала кажется тёмным, потом загорается изнутри.', meta: '12 изделий · платина 950' },
       en: { name: 'Sanguis', tag: 'Rubies · rings', text: 'Burmese pigeon-blood rubies set in platinum. The stone enters the setting like a candle into the night: dark at first, then glowing from within.', meta: '12 pieces · platinum 950' } },
-    { id: 'umbra', img: 'img/bracelet', pos: '50% 50%', col: [0.5, 0.1, 0.5],
+    { id: 'umbra', img: 'img/coll-umbra', pos: '50% 50%', col: [0.5, 0.1, 0.5],
       ru: { name: 'Umbra', tag: 'Чёрные бриллианты · браслеты', text: 'Браслеты из белого золота с паве: сотни мелких огней на чёрной глади. Тень здесь не отсутствие света, а его рама.', meta: '9 изделий · белое золото 750' },
       en: { name: 'Umbra', tag: 'Black diamonds · bracelets', text: 'White-gold bracelets with pavé: hundreds of tiny fires on a black surface. Shadow here is not the absence of light but its frame.', meta: '9 pieces · white gold 750' } },
-    { id: 'glacies', img: 'img/necklace', pos: '50% 50%', col: [0.5, 0.7, 1.0],
+    { id: 'glacies', img: 'img/coll-glacies', pos: '50% 50%', col: [0.5, 0.7, 1.0],
       ru: { name: 'Glacies', tag: 'Жемчуг · колье', text: 'Ледяная коллекция: кружево из жемчуга и серебра, подвески тонкой работы. Холодный свет на коже.', meta: '14 изделий · жемчуг, серебро' },
       en: { name: 'Glacies', tag: 'Pearls · necklaces', text: 'The ice collection: lace of pearls and silver, finely worked pendants. Cold light on the skin.', meta: '14 pieces · pearls, silver' } },
-    { id: 'eclipsis', img: 'img/flower', pos: '50% 50%', col: [0.86, 0.07, 0.25],
+    { id: 'eclipsis', img: 'img/coll-eclipsis', pos: '50% 50%', col: [0.86, 0.07, 0.25],
       ru: { name: 'Eclipsis', tag: 'Цветные камни · кольца', text: 'Рубины на серебряных орбитах. Затмение: один камень на мгновение закрывает другой, и кольцо будто движется.', meta: '7 изделий · серебро 925 и камни' },
       en: { name: 'Eclipsis', tag: 'Coloured stones · rings', text: 'Rubies on silver orbits. An eclipse: one stone briefly covers another, and the ring seems to move.', meta: '7 pieces · silver 925 and stones' } }
   ],

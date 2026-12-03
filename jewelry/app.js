@@ -89,15 +89,15 @@
   D.collections.forEach(function (c, i) {
     var p = document.createElement('article'); p.className = 'panel';
     p.innerHTML = '<div class="num" aria-hidden="true">0' + (i + 1) + '</div>' +
-      '<div class="fr"><img src="' + c.img + '-1600.webp" srcset="' + c.img + '-800.webp 800w, ' + c.img + '-1600.webp 1600w" sizes="(max-width:860px) 80vw, 48vw" alt="" loading="lazy" style="object-position:' + c.pos + '"></div>' +
+      '<div class="fr"><img src="' + c.img + '-1600.webp" srcset="' + c.img + '-800.webp 800w, ' + c.img + '-1600.webp 1600w, ' + c.img + '-2400.webp 2400w" sizes="(max-width:860px) 160vw, 60vw" alt="" loading="lazy" style="object-position:' + c.pos + '"></div>' +
       '<div class="tx"><div class="tg"></div><h3></h3><p></p><div class="mt"></div></div>';
     collTrack.appendChild(p);
   });
   var shotsEl = $('#shots');
-  var SHOT_IMG = ['img/shot-raw', 'img/shot-cut', 'img/shot-set', 'img/shot-heart'];
+  var SHOT_IMG = ['img/craft-raw', 'img/craft-cut', 'img/craft-set', 'img/craft-heart'];
   SHOT_IMG.forEach(function (src, i) {
     var s = document.createElement('div'); s.className = 'shot';
-    s.innerHTML = '<img src="' + src + '-1600.webp" srcset="' + src + '-800.webp 800w, ' + src + '-1600.webp 1600w" sizes="100vw" alt="" loading="lazy">' +
+    s.innerHTML = '<img src="' + src + '-1600.webp" srcset="' + src + '-800.webp 800w, ' + src + '-1600.webp 1600w, ' + src + '-2400.webp 2400w, ' + src + '-3200.webp 3200w" sizes="(max-aspect-ratio:1/1) 300vw, 100vw" alt="" loading="lazy">' +
       '<div class="rt" aria-hidden="true">0' + (i + 1) + '</div><div class="cap"><div class="tcx"></div><h3></h3><p></p></div>';
     shotsEl.appendChild(s);
   });
@@ -360,13 +360,13 @@
     /* 1 Титры: уход камеры */
     var hs = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true };
     gsap.to('#hero h1', { scale: 1.3, opacity: 0, ease: 'none', scrollTrigger: hs });
-    gsap.to('#hero .bgimg', { scale: 1.25, ease: 'none', scrollTrigger: hs });
+    gsap.to('#hero .bgimg', { scale: 1.1, ease: 'none', scrollTrigger: hs });
     gsap.to('#hero .pre-t,#hero .sub,#hero .tag,#hero .scroll', { opacity: 0, y: -30, ease: 'none', scrollTrigger: { trigger: '#hero', start: '5% top', end: '35% top', scrub: true } });
 
     /* 2 Ночь */
     var nw = { p: 0 };
     var nt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#night', pin: true, scrub: 0.8, start: 'top top', end: function () { return '+=' + Math.round(vh() * 2.2 * K); }, invalidateOnRefresh: true } });
-    nt.fromTo('#night .bgimg', { scale: 1.05, xPercent: 2 }, { scale: 1.32, xPercent: -4, duration: 3 }, 0)
+    nt.fromTo('#night .bgimg', { scale: 1.0, xPercent: 1 }, { scale: 1.12, xPercent: -1.5, duration: 3 }, 0)
       .fromTo('#night .beam', { opacity: 0.5 }, { opacity: 1, duration: 1.5 }, 0)
       .to(nw, { p: 1, duration: 2.4, onUpdate: function () { setWords(nw.p); } }, 0.1)
       .fromTo('#night .stats', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 2.3)
@@ -374,7 +374,7 @@
 
     /* 3 Свет */
     var lt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#light', pin: true, scrub: 0.6, start: 'top top', end: function () { return '+=' + Math.round(vh() * 1.8 * K); }, invalidateOnRefresh: true } });
-    lt.fromTo('#light .bgimg', { scale: 1.08 }, { scale: 1.2, duration: 3 }, 0)
+    lt.fromTo('#light .bgimg', { scale: 1.0 }, { scale: 1.08, duration: 3 }, 0)
       .fromTo('#flare', { x: '-30vw' }, { x: '150vw', duration: 1.6 }, 0.9)
       .fromTo('#flare', { opacity: 0 }, { opacity: 1, duration: 0.5 }, 0.9)
       .to('#flare', { opacity: 0, duration: 0.5 }, 2.0)
@@ -388,7 +388,7 @@
     shots.forEach(function (s, i) {
       var e = i === 0 ? 0 : i - 0.25, img = $('img', s), cap = $('.cap', s), rt = $('.rt', s);
       if (i > 0) ct.fromTo(s, { clipPath: wipes[i][0] }, { clipPath: wipes[i][1], duration: 0.45, ease: 'power2.inOut' }, e);
-      ct.fromTo(img, { scale: 1.4, xPercent: i % 2 ? 3 : -3 }, { scale: 1.02, xPercent: 0, duration: 1.45 }, e);
+      ct.fromTo(img, { scale: 1.14, xPercent: i % 2 ? 1.5 : -1.5 }, { scale: 1.0, xPercent: 0, duration: 1.45 }, e);
       ct.fromTo([cap, rt], { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' }, e + (i === 0 ? 0.1 : 0.25));
     });
     ct.to({}, { duration: 0.35 }, '>');
@@ -421,7 +421,7 @@
     var ft = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#finale', pin: true, scrub: 0.8, start: 'top top', end: function () { return '+=' + Math.round(vh() * 3.6 * K); }, invalidateOnRefresh: true,
       onEnter: function () { barsTo(innerHeight * 0.2, 1.4); }, onLeave: function () { barsTo(thin(), 1); }, onEnterBack: function () { barsTo(innerHeight * 0.2, 1.2); }, onLeaveBack: function () { barsTo(thin(), 1); } } });
     ft.fromTo('#iris', { clipPath: 'circle(150% at 40% 40%)' }, { clipPath: 'circle(6% at 40% 40%)', ease: 'power2.in', duration: 1.3 }, 0)
-      .fromTo('#iris img', { scale: 1 }, { scale: 1.7, duration: 1.6 }, 0)
+      .fromTo('#iris img', { scale: 1 }, { scale: 1.3, duration: 1.6 }, 0)
       .fromTo('#core', { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.25 }, 1.05)
       .to('#iris', { clipPath: 'circle(0% at 40% 40%)', ease: 'power2.in', duration: 0.3 }, 1.3)
       .to('#core', { opacity: 0, scale: 6, duration: 0.7, ease: 'power2.out' }, 1.55)
