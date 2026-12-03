@@ -1,0 +1,2 @@
+GSAP 3.15.1 (gsap.min.js, ScrollTrigger.min.js) from npm package "gsap".
+Free under the GreenSock Standard "no charge" license: https://gsap.com/standard-license
