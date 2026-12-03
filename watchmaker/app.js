@@ -6,17 +6,25 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var NS = 'http://www.w3.org/2000/svg';
+  function f1(n) { return Math.round(n * 10) / 10; }
+  function spiral(cx, cy, r0, r1, turns, n) {
+    var d = '', i, a, r;
+    for (i = 0; i <= n; i++) { a = i / n * turns * Math.PI * 2; r = r0 + (r1 - r0) * i / n; d += (i ? 'L' : 'M') + f1(cx + Math.cos(a) * r) + ' ' + f1(cy + Math.sin(a) * r); }
+    return d;
+  }
 
   /* ---------- i18n ---------- */
   var EN = {
     'nav.services': 'Services', 'nav.process': 'Process', 'nav.works': 'Our work', 'nav.vintage': 'Vintage', 'nav.master': 'The master', 'nav.contact': 'Contact',
     'hero.eye': 'Watchmaker’s workshop · since 1987', 'hero.h1a': 'Time demands', 'hero.h1b': 'patience',
     'hero.lead': 'We repair and restore mechanical watches by the hands of a single master. We also sell vetted vintage pieces with a warranty.',
+    'hero.time': 'Workshop time',
+    'lg.1': 'Winding crown', 'lg.2': 'Mainspring barrel', 'lg.3': 'Centre wheel', 'lg.4': 'Third wheel', 'lg.5': 'Fourth (seconds) wheel', 'lg.6': 'Escape wheel', 'lg.7': 'Pallet fork', 'lg.8': 'Balance wheel', 'lg.9': 'Hairspring', 'lg.10': 'Ruby jewels', 'lg.11': 'Bridge screws', 'lg.12': 'Hands',
     'hero.cta1': 'Get a valuation', 'hero.cta2': 'Vintage watches',
     'st.1': 'years at the master’s bench', 'st.2': 'movements brought back to life', 'st.3': 'months warranty on repairs',
     'sv.eye': 'Services & prices', 'sv.h': 'To repair is to understand the movement',
     'sv.p': 'Prices are approximate. We name the exact cost and timeline after diagnosis, which is free.',
-    'sv.note': '* Diagnosis is free when you leave the watch with us for repair.',
+    'sv.note': 'Diagnosis is free when you leave the watch with us for repair.',
     'pr.eye': 'How we work', 'pr.h': 'Four steps, no surprises',
     'ba.eye': 'Before & after', 'ba.h': 'What remains after the master', 'ba.p': 'Drag the handle or touch the photo to see the difference.', 'ba.before': 'Before', 'ba.after': 'After',
     'vt.eye': 'In stock', 'vt.h': 'Vintage watches with a story', 'vt.p': 'Every piece has been fully serviced in our workshop and carries a 12-month warranty.',
@@ -62,21 +70,40 @@
   function picture(img, alt, sizes, lazy, w, h) {
     return '<picture><source type="image/webp" srcset="img/' + img + '-800.webp 800w, img/' + img + '-1600.webp 1600w" sizes="' + sizes + '"><img src="img/' + img + '-800.webp" alt="' + alt + '" width="' + w + '" height="' + h + '"' + (lazy ? ' loading="lazy"' : '') + '></picture>';
   }
+  /* ---------- свои иконки: 48x48, линия 2px, квадратные окончания ---------- */
+  function ip(d, c) { return '<path class="dr' + (c ? ' ' + c : '') + '" pathLength="1" d="' + d + '"/>'; }
+  var NSV = '<svg viewBox="0 0 48 48" aria-hidden="true">';
+  var ICONS = {
+    screwdriver: function () { return NSV + '<g transform="rotate(-45 24 24)">' + ip('M2 19h15v10H2z') + ip('M6 19v10M10 19v10', 'r') + ip('M17 24h18') + ip('M35 21l9 3-9 3z') + '</g></svg>'; },
+    gear: function () {
+      var d = '', n = 8, i, a, h = '', k, hl, cx;
+      for (i = 0; i < n; i++) { a = i * Math.PI / 4; [[14, -.2], [19, -.1], [19, .1], [14, .2]].forEach(function (p, j) { d += (i + j === 0 ? 'M' : 'L') + f1(24 + Math.cos(a + p[1] * 2) * p[0]) + ' ' + f1(24 + Math.sin(a + p[1] * 2) * p[0]); }); }
+      for (k = -4; k <= 4; k += 4) { hl = Math.sqrt(64 - k * k) * .7071; cx = 24 + k * .7071; h += 'M' + f1(cx - hl) + ' ' + f1(cx + hl) + 'L' + f1(cx + hl) + ' ' + f1(cx - hl); }
+      return NSV + ip(d + 'Z') + '<circle class="dr" pathLength="1" cx="24" cy="24" r="8"/>' + ip(h, 'r') + '</svg>';
+    },
+    crown: function () { return NSV + ip('M5 6v36') + ip('M5 18h11v12H5') + ip('M16 24h8') + ip('M24 12h14v24H24z') + ip('M29 17v14M33 17v14', 'r') + '</svg>'; },
+    tweezers: function () { return NSV + '<g transform="rotate(38 24 24)">' + ip('M22 45L15 4') + ip('M26 45L33 4') + ip('M22 45h4') + ip('M15 4h5M33 4h-5') + ip('M18.5 27h11', 'r') + '</g></svg>'; },
+    loupe: function () { return NSV + '<circle class="dr" pathLength="1" cx="20" cy="20" r="13"/>' + ip('M28 32l4-4 11 11-4 4z') + ip('M14 20h12M20 14v12', 'r') + '</svg>'; },
+    balance: function () { return NSV + '<circle class="dr" pathLength="1" cx="24" cy="24" r="17"/>' + ip('M7 24h34') + ip(spiral(24, 24, 2, 11, 2.5, 40), 'r') + '<circle class="rf" cx="24" cy="24" r="2.5"/></svg>'; },
+    stamp: function () { return NSV + ip('M7 7h34v34H7z') + ip('M14 25l7 7 13-15', 'r') + '</svg>'; }
+  };
+  var SV_IC = ['balance', 'gear', 'crown', 'tweezers'], ST_IC = ['loupe', 'screwdriver', 'tweezers', 'stamp'];
+  var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
   function renderServices() {
     $('#svc').innerHTML = D.services.map(function (s, i) {
       var x = s[lang];
-      return '<article class="sv rv" style="--d:' + i + '"><span class="n">' + s.n + '</span><h3>' + x.t + '</h3><p>' + x.d + '</p><div class="meta"><span>' + x.time + '</span><b>' + t('from') + fmt(s.price) + '</b></div></article>';
+      return '<article class="sv rv" style="--d:' + i + '"><span class="ic">' + ICONS[SV_IC[i]]() + '</span><span class="n">' + s.n + '</span><div class="tx"><h3>' + x.t + '</h3><p>' + x.d + '</p></div><div class="meta"><span>' + x.time + '</span><b>' + t('from') + fmt(s.price) + '</b></div></article>';
     }).join('');
     $('#steps').innerHTML = D.steps.map(function (s, i) {
       var x = s[lang];
-      return '<div class="st rv" style="--d:' + i + '"><div class="dot">' + (i + 1) + '</div><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
+      return '<div class="st rv" style="--d:' + i + '"><span class="ic">' + ICONS[ST_IC[i]]() + '</span><span class="num">' + p2(i + 1) + '</span><h3>' + x.t + '</h3><p>' + x.d + '</p></div>';
     }).join('');
     observeReveal();
   }
   function renderCatalog() {
     $('#cat').innerHTML = D.catalog.map(function (c, i) {
       var x = c[lang];
-      return '<article class="it rv" data-type="' + c.type + '" style="--d:' + (i % 3) + '"><div class="ph">' + picture(c.img, x.n, '(max-width:620px) 92vw, (max-width:1020px) 45vw, 380px', true, 800, 1000) + '<span class="yr">' + c.year + '</span></div><h3>' + x.n + '</h3><p>' + x.d + '</p><div class="row"><b>' + fmt(c.price) + '</b><a href="#contact" data-buy="' + c.id + '">' + t('ask') + '</a></div></article>';
+      return '<article class="it rv" data-type="' + c.type + '" style="--d:' + (i % 3) + '"><div class="fr"><div class="dim"><span>80 mm</span></div><div class="dimv"><span>100 mm</span></div><div class="ph">' + picture(c.img, x.n, '(max-width:620px) 92vw, (max-width:1020px) 45vw, 380px', true, 800, 1000) + '<i></i><span class="yr">' + c.year + '</span></div></div><div class="no">№ ' + p2(i + 1) + '</div><h3>' + x.n + '</h3><p>' + x.d + '</p><div class="row"><b>' + fmt(c.price) + '</b><a href="#contact" data-buy="' + c.id + '">' + t('ask') + '</a></div></article>';
     }).join('');
     $$('#cat .it').forEach(function (el) { el.classList.toggle('hide', filter !== 'all' && el.dataset.type !== filter); });
     $$('#cat [data-buy]').forEach(function (a) {
@@ -112,116 +139,163 @@
     $$('.rv:not(.in)').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); });
   }
 
-  /* ---------- gears ---------- */
-  function gearPath(n, ro, ri, hole, spokes) {
-    var d = '', a = Math.PI * 2 / n, i, p;
+  /* ---------- чертёж механизма ---------- */
+  var mov = $('#mov'), movbox = $('#movbox'), di = 0;
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  /* линия, которая прорисовывается (pathLength=1 + stroke-dashoffset) */
+  function dr(tag, attrs, parent, step) {
+    attrs.pathLength = 1; attrs['class'] = 'dr mv-l ' + (attrs['class'] || '');
+    attrs.style = '--d:' + (di += (step == null ? 1 : step));
+    return el(tag, attrs, parent);
+  }
+  function gearD(cx, cy, ro, n, depth, rot) {
+    var rr = ro - depth, st = Math.PI * 2 / n, d = '', i, pts, a;
     for (i = 0; i < n; i++) {
-      var a0 = i * a;
-      p = [[ri, a0], [ro, a0 + a * .18], [ro, a0 + a * .46], [ri, a0 + a * .64]];
-      d += p.map(function (q, j) { return (i + j === 0 ? 'M' : 'L') + (Math.cos(q[1]) * q[0]).toFixed(1) + ' ' + (Math.sin(q[1]) * q[0]).toFixed(1); }).join('');
+      a = (rot || 0) + i * st;
+      pts = [[rr, -.3], [ro, -.15], [ro, .15], [rr, .3]];
+      d += pts.map(function (p, j) { return (i + j === 0 ? 'M' : 'L') + f1(cx + Math.cos(a + p[1] * st) * p[0]) + ' ' + f1(cy + Math.sin(a + p[1] * st) * p[0]); }).join('');
     }
-    d += 'Z M' + hole + ' 0A' + hole + ' ' + hole + ' 0 1 0 ' + -hole + ' 0A' + hole + ' ' + hole + ' 0 1 0 ' + hole + ' 0Z';
-    var rr = ri * .78, hh = hole * 1.8;
-    d += 'M' + rr + ' 0A' + rr + ' ' + rr + ' 0 1 0 ' + -rr + ' 0A' + rr + ' ' + rr + ' 0 1 0 ' + rr + ' 0Z';
-    for (i = 0; i < spokes; i++) {
-      var s = i * Math.PI * 2 / spokes;
-      d += 'M' + (Math.cos(s) * hh).toFixed(1) + ' ' + (Math.sin(s) * hh).toFixed(1) + 'L' + (Math.cos(s) * rr).toFixed(1) + ' ' + (Math.sin(s) * rr).toFixed(1);
-    }
+    return d + 'Z';
+  }
+  function spokes(cx, cy, r0, r1, n, rot) {
+    var d = '', i, a; for (i = 0; i < n; i++) { a = (rot || 0) + i * Math.PI * 2 / n; d += 'M' + f1(cx + Math.cos(a) * r0) + ' ' + f1(cy + Math.sin(a) * r0) + 'L' + f1(cx + Math.cos(a) * r1) + ' ' + f1(cy + Math.sin(a) * r1); }
     return d;
   }
-  var gears = [
-    { n: 28, r: 260, x: '-12vw', y: '4vh', sp: .06, rot: .02 },
-    { n: 18, r: 190, x: '78vw', y: '38vh', sp: .12, rot: -.035 },
-    { n: 36, r: 330, x: '30vw', y: '88vh', sp: .04, rot: .012 },
-    { n: 12, r: 120, x: '90vw', y: '8vh', sp: .18, rot: -.06 }
-  ];
-  var gEls = [];
-  (function () {
-    var host = $('#gears');
-    gears.forEach(function (g) {
-      var sv = document.createElementNS(NS, 'svg'), s = g.r * 2 + 8;
-      sv.setAttribute('viewBox', -s / 2 + ' ' + -s / 2 + ' ' + s + ' ' + s);
-      sv.style.width = s + 'px'; sv.style.height = s + 'px';
-      sv.style.left = 'calc(' + g.x + ' - ' + s / 2 + 'px)'; sv.style.top = 'calc(' + g.y + ' - ' + s / 2 + 'px)';
-      var p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', gearPath(g.n, g.r, g.r * .9, g.r * .1, 6)); p.setAttribute('fill-rule', 'evenodd');
-      sv.appendChild(p); host.appendChild(sv); gEls.push(sv);
+  var K = 260;
+  var P = { B: [171, 349], T: [302, 333], F: [362, 355], E: [409, 333], Fk: [446, 318], Bal: [368, 192] };
+  function buildMovement() {
+    var defs = el('defs', {}, mov), pat = el('pattern', { id: 'hch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: '#141414', 'stroke-width': 1.3 }, pat);
+    var g = el('g', {}, mov), i, a, d;
+    /* корпус в разрезе: штриховка */
+    el('path', { d: 'M' + (K + 246) + ' ' + K + 'A246 246 0 1 0 ' + (K - 246) + ' ' + K + 'A246 246 0 1 0 ' + (K + 246) + ' ' + K + 'ZM' + (K + 238) + ' ' + K + 'A238 238 0 1 1 ' + (K - 238) + ' ' + K + 'A238 238 0 1 1 ' + (K + 238) + ' ' + K + 'Z', 'fill-rule': 'evenodd', fill: 'url(#hch)', stroke: 'none' }, g);
+    dr('circle', { cx: K, cy: K, r: 246, 'class': 'mv-b' }, g);
+    dr('circle', { cx: K, cy: K, r: 238 }, g);
+    d = '';
+    for (i = 0; i < 60; i++) { a = i * Math.PI / 30; var r2 = i % 5 === 0 ? 212 : 220; d += 'M' + f1(K + Math.sin(a) * 229) + ' ' + f1(K - Math.cos(a) * 229) + 'L' + f1(K + Math.sin(a) * r2) + ' ' + f1(K - Math.cos(a) * r2); }
+    dr('path', { d: d, 'class': 'mv-t' }, g);
+    dr('circle', { cx: K, cy: K, r: 205, 'class': 'mv-t' }, g, 2);
+    /* заводная головка и стержень */
+    dr('path', { d: 'M506 242h24v36h-24z', 'class': 'mv-f' }, g);
+    dr('path', { d: 'M512 242v36M518 242v36M524 242v36', 'class': 'mv-t' }, g, 0);
+    dr('path', { d: 'M456 255H506M456 265H506' }, g, 0);
+    dr('circle', { cx: 440, cy: 260, r: 16 }, g);
+    dr('path', { d: gearD(440, 260, 16, 10, 4), 'class': 'mv-t' }, g, 0);
+    /* штриховка стенки барабана */
+    var B = P.B;
+    el('path', { d: 'M' + (B[0] + 66) + ' ' + B[1] + 'A66 66 0 1 0 ' + (B[0] - 66) + ' ' + B[1] + 'A66 66 0 1 0 ' + (B[0] + 66) + ' ' + B[1] + 'ZM' + (B[0] + 58) + ' ' + B[1] + 'A58 58 0 1 1 ' + (B[0] - 58) + ' ' + B[1] + 'A58 58 0 1 1 ' + (B[0] + 58) + ' ' + B[1] + 'Z', 'fill-rule': 'evenodd', fill: 'url(#hch)', stroke: 'none', 'class': 'spin', style: '--s:240s' }, g);
+    /* колёсная передача */
+    function wheel(c, ro, n, depth, spd, rev, extra) {
+      var w = el('g', { 'class': 'spin' + (rev ? ' rev' : ''), style: '--s:' + spd + 's' }, g);
+      dr('path', { d: gearD(c[0], c[1], ro, n, depth, .3) }, w, 3);
+      extra(w);
+      return w;
+    }
+    wheel(B, 76, 44, 5, 240, false, function (w) {
+      dr('circle', { cx: B[0], cy: B[1], r: 66, 'class': 'mv-t' }, w, 0);
+      dr('circle', { cx: B[0], cy: B[1], r: 58, 'class': 'mv-t' }, w, 0);
+      dr('path', { d: spiral(B[0], B[1], 12, 52, 3.4, 90), 'class': 'mv-t' }, w, 3);
+      dr('circle', { cx: B[0], cy: B[1], r: 10, 'class': 'mv-f' }, w, 0);
     });
-  })();
-  var ticking = false;
-  function onScroll() {
-    var y = window.scrollY;
-    $('#top').classList.toggle('sc', y > 30);
-    if (reduced) return;
-    gEls.forEach(function (el, i) { el.style.transform = 'translate3d(0,' + (-y * gears[i].sp).toFixed(1) + 'px,0) rotate(' + (y * gears[i].rot).toFixed(2) + 'deg)'; });
+    wheel([K, K], 50, 28, 4.5, 120, true, function (w) {
+      dr('circle', { cx: K, cy: K, r: 38, 'class': 'mv-t' }, w, 0);
+      dr('path', { d: spokes(K, K, 12, 38, 4, .4) }, w, 0);
+    });
+    wheel(P.T, 34, 20, 3.5, 60, false, function (w) {
+      dr('circle', { cx: P.T[0], cy: P.T[1], r: 24, 'class': 'mv-t' }, w, 0);
+      dr('path', { d: spokes(P.T[0], P.T[1], 8, 24, 3, 1) }, w, 0);
+    });
+    wheel(P.F, 30, 18, 3.5, 30, true, function (w) {
+      dr('circle', { cx: P.F[0], cy: P.F[1], r: 20, 'class': 'mv-t' }, w, 0);
+      dr('path', { d: spokes(P.F[0], P.F[1], 6, 20, 3, .2) }, w, 0);
+    });
+    wheel(P.E, 22, 15, 5, 14, false, function (w) {
+      dr('circle', { cx: P.E[0], cy: P.E[1], r: 13, 'class': 'mv-t' }, w, 0);
+    });
+    /* анкерная вилка */
+    var Fk = P.Fk;
+    dr('path', { d: 'M436 322L370 216L379 211L451 314Z', 'class': 'mv-f' }, g, 3);
+    dr('path', { d: 'M446 318L431.5 324.8M446 318L417.2 310.4M431.5 324.8l-3 5M417.2 310.4l-5-1', 'class': 'mv-b' }, g, 1);
+    /* баланс и волосок */
+    var Bl = P.Bal, bw = el('g', { 'class': 'osc' }, g);
+    dr('circle', { cx: Bl[0], cy: Bl[1], r: 62, 'class': 'mv-b mv-f' }, bw, 3);
+    dr('circle', { cx: Bl[0], cy: Bl[1], r: 54 }, bw, 0);
+    dr('path', { d: spokes(Bl[0], Bl[1], 8, 54, 4, .3) }, bw, 0);
+    dr('path', { d: spiral(Bl[0], Bl[1], 9, 44, 6.5, 130), 'class': 'mv-r mv-t' }, bw, 3);
+    for (i = 0; i < 6; i++) { a = i * Math.PI / 3 + .2; el('circle', { cx: f1(Bl[0] + Math.cos(a) * 58), cy: f1(Bl[1] + Math.sin(a) * 58), r: 3, fill: '#141414' }, bw); }
+    /* винты моста */
+    [[150, 150], [235, 80], [440, 215], [275, 455]].forEach(function (p) {
+      dr('circle', { cx: p[0], cy: p[1], r: 8, 'class': 'mv-f' }, g, 1);
+      dr('path', { d: 'M' + (p[0] - 5) + ' ' + (p[1] + 5) + 'L' + (p[0] + 5) + ' ' + (p[1] - 5), 'class': 'mv-t' }, g, 0);
+    });
+    /* камни */
+    [[K, K], P.T, P.F, P.E, P.Fk, P.Bal, P.B].forEach(function (p, j) {
+      el('circle', { cx: p[0], cy: p[1], r: j === 5 ? 8 : 6.5, 'class': 'mv-rf', 'fill-opacity': 1 }, g);
+    });
+    /* линия разреза A—A */
+    el('path', { d: 'M-30 ' + K + 'H500', 'class': 'cut' }, g);
+    el('path', { d: 'M-24 ' + K + 'V240M-24 240l-6 9M-24 240l6 9M548 226V250M548 226l-6 9M548 226l6 9', 'class': 'cut', style: 'stroke-dasharray:none' }, g);
+    var cm = el('text', { x: -24, y: 222, 'class': 'cut-m' }, g); cm.textContent = 'A';
+    cm = el('text', { x: 548, y: 206, 'class': 'cut-m' }, g); cm.textContent = 'A';
+    /* стрелки: живое время */
+    var hg = el('g', { transform: 'translate(' + K + ' ' + K + ')' }, g);
+    hHour = el('g', {}, hg); minH = el('g', {}, hg); secH = el('g', {}, hg);
+    dr('path', { d: 'M-6 24L-6 -64L0 -90L6 -64L6 24Z', 'class': 'mv-f mv-b' }, hHour, 4);
+    dr('path', { d: 'M-4.5 24L-4.5 -128L0 -184L4.5 -128L4.5 24Z', 'class': 'mv-f mv-b' }, minH, 2);
+    dr('path', { d: 'M0 44V-206', 'class': 'mv-r mv-b', style: '--d:' + di }, secH, 0);
+    el('circle', { cx: 0, cy: 36, r: 7, 'class': 'mv-rf' }, secH);
+    el('circle', { r: 10, 'class': 'mv-l mv-f' }, hg); el('circle', { r: 4, fill: '#e8392b' }, hg);
+    /* выноски 1–12 */
+    var CO = [
+      [1, -20, [516, 243]], [2, 165, [B[0] - 62, B[1] - 20]], [3, 230, [K + 50 * Math.cos(3.49), K + 50 * Math.sin(3.49)]],
+      [4, 85, [P.T[0] - 6, P.T[1] + 33]], [5, 60, [P.F[0] + 10, P.F[1] + 28]], [6, 38, [P.E[0] + 17, P.E[1] + 14]],
+      [7, 18, [449, 320]], [8, -50, [P.Bal[0] + 37, P.Bal[1] - 44]], [9, -85, [358, 164]],
+      [10, 118, [P.T[0], P.T[1]]], [11, -105, [235, 80]], [12, 195, [K, K]]
+    ];
+    CO.forEach(function (c) {
+      var an = c[1] * Math.PI / 180, cx = K + Math.cos(an) * 268, cy = K + Math.sin(an) * 268, tx = c[2][0], ty = c[2][1];
+      var L = Math.sqrt(Math.pow(tx - cx, 2) + Math.pow(ty - cy, 2)), ux = (tx - cx) / L, uy = (ty - cy) / L;
+      dr('path', { d: 'M' + f1(cx + ux * 15) + ' ' + f1(cy + uy * 15) + 'L' + f1(tx) + ' ' + f1(ty), 'class': 'mv-t' }, g, 1);
+      el('circle', { cx: f1(tx), cy: f1(ty), r: 3.4, fill: '#e8392b', stroke: '#141414', 'stroke-width': 1 }, g);
+      var co = el('g', { 'class': 'co', 'data-n': c[0], style: '--d:' + c[0] }, g);
+      el('circle', { cx: f1(cx), cy: f1(cy), r: 15 }, co);
+      var tt = el('text', { x: f1(cx), y: f1(cy) + 1, 'class': 'mv-n' }, co); tt.textContent = c[0];
+    });
   }
-  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; onScroll(); }); } }, { passive: true });
-  onScroll();
-
-  /* ---------- dial ---------- */
-  var dial = $('#dial'), C = 200;
-  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-  (function buildDial() {
-    var defs = el('defs', {}, dial);
-    var g1 = el('radialGradient', { id: 'dg', cx: '50%', cy: '40%', r: '70%' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#f3ecda' }, g1); el('stop', { offset: '1', 'stop-color': '#e2d8bf' }, g1);
-    var g2 = el('linearGradient', { id: 'bz', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#e2c27a' }, g2); el('stop', { offset: '.5', 'stop-color': '#8d6f2b' }, g2); el('stop', { offset: '1', 'stop-color': '#d8b567' }, g2);
-    var INK = '#1c1a17', BLUE = '#1d2a4d';
-    // корпус: тонкий золотой ободок, плоский циферблат
-    el('circle', { cx: C, cy: C, r: 197, fill: 'none', stroke: 'url(#bz)', 'stroke-width': 3 }, dial);
-    el('circle', { cx: C, cy: C, r: 194, fill: '#0e0e10' }, dial);
-    el('circle', { cx: C, cy: C, r: 190, fill: 'url(#dg)' }, dial);
-    // минутный ободок
-    el('circle', { cx: C, cy: C, r: 180, fill: 'none', stroke: INK, 'stroke-width': .7 }, dial);
-    el('circle', { cx: C, cy: C, r: 166, fill: 'none', stroke: INK, 'stroke-width': .7 }, dial);
-    for (var i = 0; i < 60; i++) {
-      var a = i * 6 * Math.PI / 180, big = i % 5 === 0;
-      el('line', { x1: C + Math.sin(a) * 180, y1: C - Math.cos(a) * 180, x2: C + Math.sin(a) * 166, y2: C - Math.cos(a) * 166, stroke: INK, 'stroke-width': big ? 1.5 : .6, 'stroke-opacity': big ? .9 : .7 }, dial);
-    }
-    // плоские римские цифры
-    var rom = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-    rom.forEach(function (n, i) {
-      var a = i * 30 * Math.PI / 180, r = 140, x = C + Math.sin(a) * r, y = C - Math.cos(a) * r;
-      var tx = el('text', { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: INK, 'font-family': 'Prata,serif', 'font-size': 21 }, dial);
-      tx.textContent = n;
-    });
-    var tb = el('text', { x: C, y: 112, 'text-anchor': 'middle', fill: INK, 'font-family': 'Prata,serif', 'font-size': 11, 'letter-spacing': 4 }, dial); tb.textContent = 'ХРОНОС';
-    var tm = el('text', { x: C, y: 276, 'text-anchor': 'middle', fill: '#6b655a', 'font-family': 'Onest,sans-serif', 'font-size': 6.5, 'letter-spacing': 2.4 }, dial); tm.textContent = 'MECHANICAL · SINCE 1987';
-    // стрелки breguet: тонкий стержень, полое «яблоко», игольчатый кончик
-    function breguet(g, ringR, ringY, tipY, stemW) {
-      el('path', { d: 'M' + (C - stemW) + ' ' + (C + 20) + 'L' + (C - stemW) + ' ' + (C - ringY + ringR) + 'L' + (C + stemW) + ' ' + (C - ringY + ringR) + 'L' + (C + stemW) + ' ' + (C + 20) + 'Z', fill: BLUE }, g);
-      el('circle', { cx: C, cy: C - ringY, r: ringR, fill: 'none', stroke: BLUE, 'stroke-width': 2 }, g);
-      el('path', { d: 'M' + (C - stemW) + ' ' + (C - ringY - ringR) + 'L' + C + ' ' + (C - tipY) + 'L' + (C + stemW) + ' ' + (C - ringY - ringR) + 'Z', fill: BLUE }, g);
-    }
-    hHour = el('g', {}, dial); minH = el('g', {}, dial); secH = el('g', {}, dial);
-    breguet(hHour, 7, 74, 104, 1.5);
-    breguet(minH, 6.5, 114, 162, 1.1);
-    el('line', { x1: C, y1: C + 34, x2: C, y2: C - 172, stroke: '#9b2226', 'stroke-width': .9 }, secH);
-    el('circle', { cx: C, cy: C + 26, r: 4, fill: '#9b2226' }, secH);
-    el('circle', { cx: C, cy: C, r: 5.5, fill: BLUE }, dial);
-    el('circle', { cx: C, cy: C, r: 2, fill: '#c9a24b' }, dial);
-  })();
-  var hHour, minH, secH, lastSec = -1, dtime = $('#dtime');
+  var hHour, minH, secH, lastSec = -1, dtime = $('#dtime'), rafId = 0, movVisible = true;
+  buildMovement();
   function tick() {
     var n = new Date(), ms = n.getMilliseconds(), s = n.getSeconds(), m = n.getMinutes(), h = n.getHours() % 12;
     var sf = reduced ? s : s + ms / 1000, mf = m + sf / 60, hf = h + mf / 60;
-    secH.setAttribute('transform', 'rotate(' + (sf * 6).toFixed(2) + ' 200 200)');
-    minH.setAttribute('transform', 'rotate(' + (mf * 6).toFixed(2) + ' 200 200)');
-    hHour.setAttribute('transform', 'rotate(' + (hf * 30).toFixed(2) + ' 200 200)');
-    if (s !== lastSec) { lastSec = s; var p = function (x) { return (x < 10 ? '0' : '') + x; }; dtime.textContent = p(n.getHours()) + ':' + p(m) + ':' + p(s); }
-    if (!reduced) rafId = requestAnimationFrame(tick);
+    secH.setAttribute('transform', 'rotate(' + (sf * 6).toFixed(2) + ')');
+    minH.setAttribute('transform', 'rotate(' + (mf * 6).toFixed(2) + ')');
+    hHour.setAttribute('transform', 'rotate(' + (hf * 30).toFixed(2) + ')');
+    if (s !== lastSec) { lastSec = s; var p = function (x) { return (x < 10 ? '0' : '') + x; }; dtime.innerHTML = p(n.getHours()) + '<i>:</i>' + p(m) + '<i>:</i>' + p(s); }
+    if (!reduced && movVisible) rafId = requestAnimationFrame(tick);
   }
-  var rafId = 0, dialVisible = true;
   tick();
   if (reduced) setInterval(tick, 1000);
-  else {
-    if (io) new IntersectionObserver(function (es) {
+  else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
       var v = es[0].isIntersecting;
-      if (v && !dialVisible) rafId = requestAnimationFrame(tick); else if (!v) cancelAnimationFrame(rafId);
-      dialVisible = v;
-    }).observe($('.dial-box'));
+      if (v && !movVisible) { movVisible = true; rafId = requestAnimationFrame(tick); }
+      else if (!v) { movVisible = false; cancelAnimationFrame(rafId); }
+      movbox.classList.toggle('paused', !v);
+    }).observe(movbox);
   }
+  /* линии чертежа начинают рисоваться, когда сайт показан (после входа) */
+  function whenReady(fn) {
+    if (root.classList.contains('ready')) return fn();
+    var mo = new MutationObserver(function () { if (root.classList.contains('ready')) { mo.disconnect(); fn(); } });
+    mo.observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+  whenReady(function () { setTimeout(function () { movbox.classList.add('in'); }, 150); });
+  /* выноски <-> легенда */
+  ['mouseover', 'mouseout'].forEach(function (ev) {
+    var on = ev === 'mouseover';
+    $('#legend').addEventListener(ev, function (e) { var li = e.target.closest('li'); if (li) { var c = $('.co[data-n="' + li.dataset.n + '"]', mov); if (c) c.classList.toggle('hot', on); } });
+    mov.addEventListener(ev, function (e) { var c = e.target.closest('.co'); if (c) { var l = $('#legend li[data-n="' + c.getAttribute('data-n') + '"]'); if (l) l.classList.toggle('hot', on); } });
+  });
 
   /* ---------- menu ---------- */
   var burger = $('#burger');
