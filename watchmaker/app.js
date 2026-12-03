@@ -163,41 +163,44 @@
   function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   (function buildDial() {
     var defs = el('defs', {}, dial);
-    var g1 = el('radialGradient', { id: 'dg', cx: '50%', cy: '42%', r: '65%' }, defs);
-    el('stop', { offset: '0', 'stop-color': '#232220' }, g1); el('stop', { offset: '1', 'stop-color': '#0f0f11' }, g1);
+    var g1 = el('radialGradient', { id: 'dg', cx: '50%', cy: '40%', r: '70%' }, defs);
+    el('stop', { offset: '0', 'stop-color': '#f3ecda' }, g1); el('stop', { offset: '1', 'stop-color': '#e2d8bf' }, g1);
     var g2 = el('linearGradient', { id: 'bz', x1: '0', y1: '0', x2: '1', y2: '1' }, defs);
     el('stop', { offset: '0', 'stop-color': '#e2c27a' }, g2); el('stop', { offset: '.5', 'stop-color': '#8d6f2b' }, g2); el('stop', { offset: '1', 'stop-color': '#d8b567' }, g2);
+    var INK = '#1c1a17', BLUE = '#1d2a4d';
+    // корпус: тонкий золотой ободок, плоский циферблат
     el('circle', { cx: C, cy: C, r: 197, fill: 'none', stroke: 'url(#bz)', 'stroke-width': 3 }, dial);
-    el('circle', { cx: C, cy: C, r: 191, fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .35, 'stroke-width': .6 }, dial);
-    el('circle', { cx: C, cy: C, r: 186, fill: 'url(#dg)' }, dial);
-    // skeleton gears behind hands
-    var s1 = el('g', { 'class': 'sk', style: 'transform-origin:200px 200px' }, dial);
-    el('path', { d: gearPath(30, 100, 92, 10, 5), transform: 'translate(200 200)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .22, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s1);
-    var s2 = el('g', { 'class': 'sk2', style: 'transform-origin:274px 268px' }, dial);
-    el('path', { d: gearPath(14, 44, 38, 5, 4), transform: 'translate(274 268)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .4, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s2);
-    var s3 = el('g', { 'class': 'sk3', style: 'transform-origin:130px 126px' }, dial);
-    el('path', { d: gearPath(10, 30, 25, 4, 3), transform: 'translate(130 126)', fill: 'none', stroke: '#c9a24b', 'stroke-opacity': .4, 'stroke-width': .8, 'fill-rule': 'evenodd' }, s3);
-    // ticks
+    el('circle', { cx: C, cy: C, r: 194, fill: '#0e0e10' }, dial);
+    el('circle', { cx: C, cy: C, r: 190, fill: 'url(#dg)' }, dial);
+    // минутный ободок
+    el('circle', { cx: C, cy: C, r: 180, fill: 'none', stroke: INK, 'stroke-width': .7 }, dial);
+    el('circle', { cx: C, cy: C, r: 166, fill: 'none', stroke: INK, 'stroke-width': .7 }, dial);
     for (var i = 0; i < 60; i++) {
-      var a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = 180, r2 = big ? 168 : 174;
-      el('line', { x1: C + Math.sin(a) * r1, y1: C - Math.cos(a) * r1, x2: C + Math.sin(a) * r2, y2: C - Math.cos(a) * r2, stroke: big ? '#e2c27a' : '#a49d8c', 'stroke-width': big ? 1.6 : .6, 'stroke-opacity': big ? 1 : .6 }, dial);
+      var a = i * 6 * Math.PI / 180, big = i % 5 === 0;
+      el('line', { x1: C + Math.sin(a) * 180, y1: C - Math.cos(a) * 180, x2: C + Math.sin(a) * 166, y2: C - Math.cos(a) * 166, stroke: INK, 'stroke-width': big ? 1.5 : .6, 'stroke-opacity': big ? .9 : .7 }, dial);
     }
+    // плоские римские цифры
     var rom = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
     rom.forEach(function (n, i) {
-      var a = i * 30 * Math.PI / 180, r = 144;
-      var tx = el('text', { x: C + Math.sin(a) * r, y: C - Math.cos(a) * r, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#efe6d2', 'font-family': 'Prata,serif', 'font-size': i % 3 === 0 ? 21 : 15 }, dial);
+      var a = i * 30 * Math.PI / 180, r = 140, x = C + Math.sin(a) * r, y = C - Math.cos(a) * r;
+      var tx = el('text', { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: INK, 'font-family': 'Prata,serif', 'font-size': 21 }, dial);
       tx.textContent = n;
     });
-    var tb = el('text', { x: C, y: 112, 'text-anchor': 'middle', fill: '#c9a24b', 'font-family': 'Prata,serif', 'font-size': 12, 'letter-spacing': 5 }, dial); tb.textContent = 'ХРОНОС';
-    var tm = el('text', { x: C, y: 288, 'text-anchor': 'middle', fill: '#a49d8c', 'font-family': 'Onest,sans-serif', 'font-size': 6.5, 'letter-spacing': 3 }, dial); tm.textContent = 'MECHANICAL · SINCE 1987';
+    var tb = el('text', { x: C, y: 112, 'text-anchor': 'middle', fill: INK, 'font-family': 'Prata,serif', 'font-size': 11, 'letter-spacing': 4 }, dial); tb.textContent = 'ХРОНОС';
+    var tm = el('text', { x: C, y: 276, 'text-anchor': 'middle', fill: '#6b655a', 'font-family': 'Onest,sans-serif', 'font-size': 6.5, 'letter-spacing': 2.4 }, dial); tm.textContent = 'MECHANICAL · SINCE 1987';
+    // стрелки breguet: тонкий стержень, полое «яблоко», игольчатый кончик
+    function breguet(g, ringR, ringY, tipY, stemW) {
+      el('path', { d: 'M' + (C - stemW) + ' ' + (C + 20) + 'L' + (C - stemW) + ' ' + (C - ringY + ringR) + 'L' + (C + stemW) + ' ' + (C - ringY + ringR) + 'L' + (C + stemW) + ' ' + (C + 20) + 'Z', fill: BLUE }, g);
+      el('circle', { cx: C, cy: C - ringY, r: ringR, fill: 'none', stroke: BLUE, 'stroke-width': 2 }, g);
+      el('path', { d: 'M' + (C - stemW) + ' ' + (C - ringY - ringR) + 'L' + C + ' ' + (C - tipY) + 'L' + (C + stemW) + ' ' + (C - ringY - ringR) + 'Z', fill: BLUE }, g);
+    }
     hHour = el('g', {}, dial); minH = el('g', {}, dial); secH = el('g', {}, dial);
-    el('path', { d: 'M196 212L198 128L200 100L202 128L204 212Z', fill: '#e2c27a', stroke: '#0e0e10', 'stroke-width': .8 }, hHour);
-    el('path', { d: 'M197 214L198.4 70L200 42L201.6 70L203 214Z', fill: '#efe6d2', stroke: '#0e0e10', 'stroke-width': .8 }, minH);
-    el('line', { x1: C, y1: 232, x2: C, y2: 34, stroke: '#c9a24b', 'stroke-width': 1.2 }, secH);
-    el('circle', { cx: C, cy: 224, r: 5, fill: '#c9a24b' }, secH);
-    el('circle', { cx: C, cy: 70, r: 3.4, fill: 'none', stroke: '#c9a24b', 'stroke-width': 1 }, secH);
-    el('circle', { cx: C, cy: C, r: 7, fill: '#c9a24b' }, dial);
-    el('circle', { cx: C, cy: C, r: 2.4, fill: '#0e0e10' }, dial);
+    breguet(hHour, 7, 74, 104, 1.5);
+    breguet(minH, 6.5, 114, 162, 1.1);
+    el('line', { x1: C, y1: C + 34, x2: C, y2: C - 172, stroke: '#9b2226', 'stroke-width': .9 }, secH);
+    el('circle', { cx: C, cy: C + 26, r: 4, fill: '#9b2226' }, secH);
+    el('circle', { cx: C, cy: C, r: 5.5, fill: BLUE }, dial);
+    el('circle', { cx: C, cy: C, r: 2, fill: '#c9a24b' }, dial);
   })();
   var hHour, minH, secH, lastSec = -1, dtime = $('#dtime');
   function tick() {
@@ -219,9 +222,6 @@
       dialVisible = v;
     }).observe($('.dial-box'));
   }
-  var style = document.createElement('style');
-  style.textContent = '#dial g{transform-box:view-box}.sk{animation:spin 90s linear infinite}.sk2{animation:spin 45s linear infinite reverse}.sk3{animation:spin 30s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}';
-  document.head.appendChild(style);
 
   /* ---------- menu ---------- */
   var burger = $('#burger');

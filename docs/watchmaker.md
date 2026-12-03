@@ -1,7 +1,8 @@
 # watchmaker/ — «Хронос», мастерская часовщика (концепт)
 
-- `index.html` — разметка, стили, подключение интро; `app.js` — логика, EN-словарь; `data.js` — услуги, каталог; `intro.js` — WebGL-пролёт через шестерни (`startIntro({container,onDone,reduced})`, возвращает `{skip()}`); `vendor/` — three.js r170 (MIT); `fonts/` — Prata + Onest.
-- Интро один раз за сессию (sessionStorage); `?nointro` отключает. Fallback: 2D-версия или сразу сайт.
+- `index.html` — разметка, стили, подключение интро; `app.js` — логика, EN-словарь; `data.js` — услуги, каталог; `intro.js` — вход «занавес из шестерён» без WebGL: две створки из сцепленных SVG-шестерён (эвольвента, латунь, рубины, винты), WAAPI transform/opacity (`startIntro({container,onDone,reduced})`, возвращает `{skip()}`; версия в `import('./intro.js?v=3')`); `fonts/` — Prata + Onest.
+- Интро ~4.5 с, один раз за сессию (sessionStorage); `?nointro` отключает; reduced — сразу сайт. Шестерни зацеплены по формуле фазы зубьев (дерево раскладки, seed 11/29).
+- Hero: классический ivory-циферблат (breguet-стрелки), `.dial-box` max 450px / 300px на мобильном.
 - Цвета: #0e0e10, #c9a24b, #efe6d2. Фото — стоковые часы Unsplash (на циферблатах видны реальные бренды — при желании заменить).
-- Проверка: Playwright с `--use-gl=swiftshader --enable-webgl --ignore-gpu-blocklist`, 1440×900 и iPhone 13, `?nointro` и без.
+- Проверка: Playwright, 1440×900 и iPhone 13, `?nointro` и без.
 - Реальный fps интро на iPhone не измерен.

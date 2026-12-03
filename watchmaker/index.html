@@ -92,7 +92,7 @@ html.menu-open #burger i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 #hero h1 em{font-style:normal;color:var(--brass)}
 .lead{color:var(--mute);max-width:46ch;font-size:clamp(17px,1.5vw,20px)}
 .ctas{display:flex;flex-wrap:wrap;gap:16px;margin-top:44px}
-.dial-box{position:relative;aspect-ratio:1;width:100%;max-width:640px;justify-self:center}
+.dial-box{position:relative;aspect-ratio:1;width:100%;max-width:450px;justify-self:center}
 .dial-box::before{content:"";position:absolute;inset:-4%;border-radius:50%;background:radial-gradient(circle,rgba(201,162,75,.16),transparent 62%)}
 #dial{position:relative;width:100%;height:100%;overflow:visible}
 .dial-time{position:absolute;left:0;right:0;bottom:-34px;text-align:center;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
@@ -240,7 +240,7 @@ footer{border-top:1px solid var(--line2);padding:46px 0 50px;font-size:13px;colo
  #burger{display:block}
  .hb{height:68px}
  .hg{grid-template-columns:1fr}
- .dial-box{max-width:420px;order:-1;margin-top:10px;margin-bottom:30px}
+ .dial-box{max-width:300px;order:-1;margin-top:10px;margin-bottom:30px}
  #hero{padding-top:96px;align-items:flex-start}
  .hr{gap:10px}
  .hb{position:relative;z-index:60}
@@ -432,7 +432,7 @@ noscript style{display:none}
 </footer>
 
 <script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=3"></script>
 <script type="module">
 /* интро: контракт startIntro({container,onDone,reduced}) -> {skip()}; при ошибке сразу показываем сайт */
 const root=document.documentElement,box=document.getElementById('intro');
@@ -452,7 +452,7 @@ if(root.classList.contains('intro-on')){
   });
   setTimeout(done,25000);
   try{
-    const m=await import('./intro.js?v=1');
+    const m=await import('./intro.js?v=3');
     ctl=m.startIntro({container:document.getElementById('intro-stage'),onDone:done,reduced})||null;
   }catch(e){done()}
 }
