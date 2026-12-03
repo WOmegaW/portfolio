@@ -33,6 +33,7 @@
 | `factura/` | `docs/factura.md` |
 | `alba/` | `docs/alba.md` |
 | `yachts/` | `docs/yachts.md` |
+| `malagamotor/` | `docs/malagamotor.md` |
 | `watchmaker/` | `docs/watchmaker.md` |
 | `jewelry/` | `docs/jewelry.md` |
 
