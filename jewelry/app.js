@@ -253,48 +253,9 @@
   document.addEventListener('pointerover', function (e) { var t = e.target.closest && e.target.closest('a,button,.card,.chip,input,select,textarea,label'); cur.classList.toggle('hov', !!t); });
   var dimEl = $('#dim'), glowEl = $('#lglow'), revEl = $('#rev');
 
-  /* ---------- частицы: пыль и искры ---------- */
+  /* частицы (пыль/искры) убраны: владелец против зерна и «ряби» */
   var vis = { night: false, light: false, craft: false };
-  var dust = $('#dust'), dg = dust.getContext('2d'), sparks = $('#sparks'), sg = sparks.getContext('2d');
-  var DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75);
-  var P = [], SP = [];
-  var NP = MOBILE ? 8 : 16;
-  function fitCanvas(c) { c.width = Math.round(c.clientWidth * DPR) || 2; c.height = Math.round(c.clientHeight * DPR) || 2; }
-  function fitAll() { fitCanvas(dust); fitCanvas(sparks); }
-  function mkDust() { return { x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 0.8, vx: (Math.random() - 0.3) * 0.012, vy: 0.004 + Math.random() * 0.012, ph: Math.random() * 6.28, hot: Math.random() < 0.35 }; }
-  for (var pi = 0; pi < NP; pi++) P.push(mkDust());
-  function drawDust(t, dt) {
-    var w = dust.width, h = dust.height; dg.clearRect(0, 0, w, h);
-    for (var i = 0; i < P.length; i++) {
-      var p = P[i]; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); } if (p.x < -0.05) p.x = 1.05; if (p.x > 1.05) p.x = -0.05;
-      /* луч: диагональ от верхнего правого угла */
-      var bx = 0.82 - p.y * 0.42, d = Math.abs(p.x - bx), inb = Math.exp(-(d * d) / 0.012);
-      var a = (0.1 + 0.9 * inb) * (0.4 + 0.6 * Math.sin(t * 1.3 + p.ph) * 0.5 + 0.3) * 0.32;
-      dg.fillStyle = p.hot ? 'rgba(255,170,185,' + a.toFixed(3) + ')' : 'rgba(225,232,248,' + a.toFixed(3) + ')';
-      dg.beginPath(); dg.arc(p.x * w, p.y * h, p.r * DPR, 0, 6.283); dg.fill();
-    }
-  }
-  var spawnAcc = 0;
-  function drawSparks(dt, prog) {
-    var w = sparks.width, h = sparks.height; sg.clearRect(0, 0, w, h);
-    spawnAcc += dt * (MOBILE ? 1.5 : 3);
-    var ox = w * (0.52 + 0.12 * Math.sin(prog * 8)), oy = h * 0.66;
-    while (spawnAcc > 1 && SP.length < (MOBILE ? 6 : 10)) {
-      spawnAcc -= 1;
-      SP.push({ x: ox + (Math.random() - 0.5) * w * 0.12, y: oy, vx: (Math.random() - 0.5) * 120 * DPR, vy: -(40 + Math.random() * 190) * DPR, life: 0, max: 0.7 + Math.random() * 1.1, r: (0.5 + Math.random() * 0.7) * DPR });
-    }
-    spawnAcc = Math.min(spawnAcc, 3);
-    sg.globalCompositeOperation = 'lighter';
-    for (var i = SP.length - 1; i >= 0; i--) {
-      var s = SP[i]; s.life += dt; if (s.life > s.max) { SP.splice(i, 1); continue; }
-      s.vy += 90 * DPR * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.99;
-      var k = 1 - s.life / s.max;
-      sg.fillStyle = 'rgba(255,' + Math.round(110 + 90 * k) + ',' + Math.round(110 + 60 * k) + ',' + (k * 0.45).toFixed(3) + ')';
-      sg.beginPath(); sg.arc(s.x, s.y, s.r * (0.5 + k), 0, 6.283); sg.fill();
-    }
-    sg.globalCompositeOperation = 'source-over';
-  }
+  function fitAll() {}
 
   /* ---------- звук: ambient на WebAudio ---------- */
   var au = { ctx: null, master: null, on: false, pings: 0 };
@@ -370,8 +331,6 @@
     if (FINE) { ptr.cx += (ptr.rx - ptr.cx) * 0.25; ptr.cy += (ptr.ry - ptr.cy) * 0.25; cur.style.transform = 'translate3d(' + ptr.cx.toFixed(1) + 'px,' + ptr.cy.toFixed(1) + 'px,0)'; }
     if (vis.light) { var r = revEl.parentNode.getBoundingClientRect(); revEl.style.setProperty('--lx', (ptr.sx - r.left).toFixed(1) + 'px'); revEl.style.setProperty('--ly', (ptr.sy - r.top).toFixed(1) + 'px'); }
     if (NOMOTION) return;
-    if (vis.night) drawDust(time, dt);
-    if (vis.craft) drawSparks(dt, craftProg);
     /* таймкод */
     var s = tcStr(scrollSec + 0); var fr = Math.floor((now / 1000 * 24) % 24);
     var str = s.slice(0, 9) + pad(fr);
