@@ -360,7 +360,7 @@
     /* 1 Титры: уход камеры */
     var hs = { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true };
     gsap.to('#hero h1', { scale: 1.3, opacity: 0, ease: 'none', scrollTrigger: hs });
-    gsap.to('#hero .bgimg', { scale: 1.1, ease: 'none', scrollTrigger: hs });
+    gsap.to('#hero .bgimg', { scale: 1.06, ease: 'none', scrollTrigger: hs });
     gsap.to('#hero .pre-t,#hero .sub,#hero .tag,#hero .scroll', { opacity: 0, y: -30, ease: 'none', scrollTrigger: { trigger: '#hero', start: '5% top', end: '35% top', scrub: true } });
 
     /* 2 Ночь */
@@ -465,8 +465,9 @@
   function titles() {
     barsTo(thinBar(), 2.6);
     var letters = $$('#hero h1 span');
-    var start = MOBILE ? '0.4em' : '0.85em';
-    gsap.fromTo('#hero h1', { letterSpacing: start, paddingLeft: start }, { letterSpacing: '0.16em', paddingLeft: '0.16em', duration: 4, ease: 'power3.out' });
+    var DESK = matchMedia('(min-aspect-ratio:1/1) and (min-width:861px)').matches;
+    var start = MOBILE ? '0.4em' : '0.85em', padEnd = DESK ? '0em' : '0.16em', padStart = DESK ? '0em' : start;
+    gsap.fromTo('#hero h1', { letterSpacing: start, paddingLeft: padStart }, { letterSpacing: '0.16em', paddingLeft: padEnd, duration: 4, ease: 'power3.out' });
     gsap.to(letters, { opacity: 1, filter: 'blur(0px)', duration: 2.2, stagger: 0.16, ease: 'power2.out' });
     gsap.to('#hero .pre-t', { opacity: 1, duration: 1.6, delay: 0.2 });
     gsap.to('#hero .sub', { opacity: 1, duration: 1.8, delay: 1.9 });
