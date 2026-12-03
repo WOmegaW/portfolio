@@ -322,7 +322,14 @@ footer a:hover{color:var(--red)}
 .legal strong{color:var(--red);font-weight:500}
 @media (max-width:899px){footer{grid-template-columns:1fr}}
 
-@media (max-width:899px){#hero .bg{inset:0 0 auto 0;height:70%}#hero .bg img{object-position:50% 50%}.hero-in h1{font-size:clamp(64px,19vw,110px)}.hero-in .sub{font-size:15px;margin:14px 0 20px}.sun{top:14%;right:-6%}}
+@media (max-width:899px){#hero .bg{inset:-9% 0 0 0;height:auto}#hero .bg img{object-position:50% 62%}
+#hero::after{background:linear-gradient(180deg,rgba(18,16,14,.6) 0,rgba(18,16,14,0) 28%,rgba(18,16,14,0) 52%,rgba(18,16,14,.75) 74%,rgba(18,16,14,.95) 100%),linear-gradient(90deg,rgba(18,16,14,.35),rgba(18,16,14,0) 55%)}
+.hero-in{top:calc(var(--bar) + 112px);bottom:calc(var(--bar) + 20px);display:flex;flex-direction:column}
+.hero-in h1{font-size:clamp(38px,11vw,54px);line-height:.95}
+.hero-in .sub{font-size:15px;margin:auto 0 16px;max-width:34ch}
+.hero-cta{flex-wrap:nowrap;gap:10px}.hero-cta .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding-inline:10px}
+.hero-in h1{text-shadow:0 2px 18px rgba(18,16,14,.55)}.tc{font-size:12px}.scrollhint{top:calc(var(--bar) + 118px);font-size:11px}.scrollhint::after{height:36px}
+.sun{top:14%;right:-6%}}
 
 /* living backgrounds: только transform/opacity; пауза вне экрана ([data-live]:not(.live)), выкл. при reduced-motion / save-data */
 .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
