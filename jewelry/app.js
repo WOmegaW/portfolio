@@ -21,7 +21,7 @@
     ru: {
       'pre.cap': 'Фильм в шести кадрах', 'pre.enter': 'Войти', 'pre.hint': 'Со звуком. Так задумано.',
       'nav.coll': 'Коллекции', 'nav.craft': 'Ремесло', 'nav.jw': 'Украшения', 'nav.book': 'Запись',
-      'hero.pre': 'Дом представляет', 'hero.sub': 'Короткометражный фильм о <em>рубине</em>', 'hero.tag': 'Haute Joaillerie · Основан в 1897', 'hero.scroll': 'Листайте',
+      'hero.pre': 'Дом представляет', 'hero.sub': 'Высокое ювелирное искусство', 'hero.tag': 'Haute Joaillerie · Основан в 1897', 'hero.scroll': 'Листайте',
       'sc.night': 'Кадр I · Ночь', 'sc.light': 'Кадр II · Свет', 'sc.craft': 'Кадр III · Ремесло', 'sc.coll': 'Кадр IV · Коллекции',
       'man.s1': 'год основания дома', 'man.s2': 'ручной оправы на одно кольцо', 'man.s3': 'камень без двойника',
       'man.text': 'Мы не создаём украшения. Мы *ловим свет*, который камень хранил миллионы лет в темноте, и учим его *говорить*. Каждый NOCTIS — одна ночь работы мастера, один камень без двойника и *тишина*, в которой он вспыхивает.',
@@ -49,7 +49,7 @@
     en: {
       'pre.cap': 'A film in six scenes', 'pre.enter': 'Enter', 'pre.hint': 'With sound. As intended.',
       'nav.coll': 'Collections', 'nav.craft': 'Craft', 'nav.jw': 'Jewellery', 'nav.book': 'Book',
-      'hero.pre': 'The House presents', 'hero.sub': 'A short film about a <em>ruby</em>', 'hero.tag': 'Haute Joaillerie · Est. 1897', 'hero.scroll': 'Scroll',
+      'hero.pre': 'The House presents', 'hero.sub': 'High jewellery', 'hero.tag': 'Haute Joaillerie · Est. 1897', 'hero.scroll': 'Scroll',
       'sc.night': 'Scene I · Night', 'sc.light': 'Scene II · Light', 'sc.craft': 'Scene III · Craft', 'sc.coll': 'Scene IV · Collections',
       'man.s1': 'year the house was founded', 'man.s2': 'of hand setting for one ring', 'man.s3': 'stone with no twin',
       'man.text': 'We do not make jewellery. We catch the *light* a stone has kept in darkness for millions of years and teach it to *speak*. Every NOCTIS is one night of a master’s work, one stone with no twin, and the *silence* in which it ignites.',
@@ -253,32 +253,15 @@
   document.addEventListener('pointerover', function (e) { var t = e.target.closest && e.target.closest('a,button,.card,.chip,input,select,textarea,label'); cur.classList.toggle('hov', !!t); });
   var dimEl = $('#dim'), glowEl = $('#lglow'), revEl = $('#rev');
 
-  /* ---------- зерно ---------- */
-  var gc = $('#grain'), gx = gc.getContext('2d'), GS = MOBILE ? 128 : 256, GD = MOBILE ? 2.2 : 2;
-  var tile = document.createElement('canvas'); tile.width = tile.height = GS;
-  var tx2 = tile.getContext('2d'), gid = tx2.createImageData(GS, GS), gpat = null;
-  function fitGrain() { gc.width = Math.ceil(innerWidth / GD); gc.height = Math.ceil(innerHeight / GD); gpat = null; }
-  function drawGrain() {
-    var d = gid.data, n = d.length;
-    for (var i = 0; i < n; i += 4) { var r = Math.random(); d[i] = d[i + 1] = d[i + 2] = 255; d[i + 3] = r * r * r * 190; }
-    tx2.putImageData(gid, 0, 0);
-    if (!gpat) gpat = gx.createPattern(tile, 'repeat');
-    gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, gc.width, gc.height);
-    gx.setTransform(1, 0, 0, 1, -Math.floor(Math.random() * GS), -Math.floor(Math.random() * GS));
-    gx.fillStyle = gpat; gx.fillRect(0, 0, gc.width + GS, gc.height + GS);
-  }
-  fitGrain(); drawGrain();
-  if (RM) gc.style.opacity = '.07';
-
   /* ---------- частицы: пыль и искры ---------- */
   var vis = { night: false, light: false, craft: false };
   var dust = $('#dust'), dg = dust.getContext('2d'), sparks = $('#sparks'), sg = sparks.getContext('2d');
   var DPR = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 1.75);
   var P = [], SP = [];
-  var NP = MOBILE ? 38 : 90;
+  var NP = MOBILE ? 8 : 16;
   function fitCanvas(c) { c.width = Math.round(c.clientWidth * DPR) || 2; c.height = Math.round(c.clientHeight * DPR) || 2; }
   function fitAll() { fitCanvas(dust); fitCanvas(sparks); }
-  function mkDust() { return { x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.8, vx: (Math.random() - 0.3) * 0.012, vy: 0.004 + Math.random() * 0.012, ph: Math.random() * 6.28, hot: Math.random() < 0.35 }; }
+  function mkDust() { return { x: Math.random(), y: Math.random(), r: 0.5 + Math.random() * 0.8, vx: (Math.random() - 0.3) * 0.012, vy: 0.004 + Math.random() * 0.012, ph: Math.random() * 6.28, hot: Math.random() < 0.35 }; }
   for (var pi = 0; pi < NP; pi++) P.push(mkDust());
   function drawDust(t, dt) {
     var w = dust.width, h = dust.height; dg.clearRect(0, 0, w, h);
@@ -287,7 +270,7 @@
       if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); } if (p.x < -0.05) p.x = 1.05; if (p.x > 1.05) p.x = -0.05;
       /* луч: диагональ от верхнего правого угла */
       var bx = 0.82 - p.y * 0.42, d = Math.abs(p.x - bx), inb = Math.exp(-(d * d) / 0.012);
-      var a = (0.1 + 0.9 * inb) * (0.4 + 0.6 * Math.sin(t * 1.3 + p.ph) * 0.5 + 0.3) * 0.8;
+      var a = (0.1 + 0.9 * inb) * (0.4 + 0.6 * Math.sin(t * 1.3 + p.ph) * 0.5 + 0.3) * 0.32;
       dg.fillStyle = p.hot ? 'rgba(255,170,185,' + a.toFixed(3) + ')' : 'rgba(225,232,248,' + a.toFixed(3) + ')';
       dg.beginPath(); dg.arc(p.x * w, p.y * h, p.r * DPR, 0, 6.283); dg.fill();
     }
@@ -295,11 +278,11 @@
   var spawnAcc = 0;
   function drawSparks(dt, prog) {
     var w = sparks.width, h = sparks.height; sg.clearRect(0, 0, w, h);
-    spawnAcc += dt * (MOBILE ? 16 : 34);
+    spawnAcc += dt * (MOBILE ? 1.5 : 3);
     var ox = w * (0.52 + 0.12 * Math.sin(prog * 8)), oy = h * 0.66;
-    while (spawnAcc > 1 && SP.length < (MOBILE ? 30 : 70)) {
+    while (spawnAcc > 1 && SP.length < (MOBILE ? 6 : 10)) {
       spawnAcc -= 1;
-      SP.push({ x: ox + (Math.random() - 0.5) * w * 0.12, y: oy, vx: (Math.random() - 0.5) * 120 * DPR, vy: -(40 + Math.random() * 190) * DPR, life: 0, max: 0.7 + Math.random() * 1.1, r: (0.7 + Math.random() * 1.5) * DPR });
+      SP.push({ x: ox + (Math.random() - 0.5) * w * 0.12, y: oy, vx: (Math.random() - 0.5) * 120 * DPR, vy: -(40 + Math.random() * 190) * DPR, life: 0, max: 0.7 + Math.random() * 1.1, r: (0.5 + Math.random() * 0.7) * DPR });
     }
     spawnAcc = Math.min(spawnAcc, 3);
     sg.globalCompositeOperation = 'lighter';
@@ -307,7 +290,7 @@
       var s = SP[i]; s.life += dt; if (s.life > s.max) { SP.splice(i, 1); continue; }
       s.vy += 90 * DPR * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.99;
       var k = 1 - s.life / s.max;
-      sg.fillStyle = 'rgba(255,' + Math.round(110 + 90 * k) + ',' + Math.round(110 + 60 * k) + ',' + (k * 0.85).toFixed(3) + ')';
+      sg.fillStyle = 'rgba(255,' + Math.round(110 + 90 * k) + ',' + Math.round(110 + 60 * k) + ',' + (k * 0.45).toFixed(3) + ')';
       sg.beginPath(); sg.arc(s.x, s.y, s.r * (0.5 + k), 0, 6.283); sg.fill();
     }
     sg.globalCompositeOperation = 'source-over';
@@ -371,7 +354,7 @@
   $$('[data-go]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); goTo(a.dataset.go); }); });
 
   /* ---------- главный цикл ---------- */
-  var scrollSec = 0, lastGrain = 0, lastTc = '', craftProg = 0, tStart = performance.now();
+  var scrollSec = 0, lastTc = '', craftProg = 0, tStart = performance.now();
   function frame(time, dtMs) {
     var now = performance.now(), dt = Math.min(0.05, (dtMs || 16) / 1000);
     /* свет: курсор / палец / гироскоп / автодрейф */
@@ -387,7 +370,6 @@
     if (FINE) { ptr.cx += (ptr.rx - ptr.cx) * 0.25; ptr.cy += (ptr.ry - ptr.cy) * 0.25; cur.style.transform = 'translate3d(' + ptr.cx.toFixed(1) + 'px,' + ptr.cy.toFixed(1) + 'px,0)'; }
     if (vis.light) { var r = revEl.parentNode.getBoundingClientRect(); revEl.style.setProperty('--lx', (ptr.sx - r.left).toFixed(1) + 'px'); revEl.style.setProperty('--ly', (ptr.sy - r.top).toFixed(1) + 'px'); }
     if (NOMOTION) return;
-    if (now - lastGrain > 83) { lastGrain = now; drawGrain(); }
     if (vis.night) drawDust(time, dt);
     if (vis.craft) drawSparks(dt, craftProg);
     /* таймкод */
@@ -539,7 +521,7 @@
   /* ---------- старт ---------- */
   applyLang(lang, true);
   fitAll();
-  window.addEventListener('resize', function () { setBarVar(); fitAll(); fitGrain(); drawGrain(); if (!NOMOTION && !B.busy) { /* бары: пересчёт */ B.h = Math.min(B.h, innerHeight / 2); applyBars(); } });
+  window.addEventListener('resize', function () { setBarVar(); fitAll(); if (!NOMOTION && !B.busy) { /* бары: пересчёт */ B.h = Math.min(B.h, innerHeight / 2); applyBars(); } });
   if (NOMOTION) {
     $('#pre').style.display = 'none'; document.body.classList.remove('locked');
     $('#hud').style.opacity = 1; updateSndLabel();
