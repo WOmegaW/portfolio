@@ -24,7 +24,7 @@
 | `malagamotor/` | автосалон | `docs/malagamotor.md` |
 | `watchmaker/` | Хронос | `docs/watchmaker.md` |
 | `jewelry/` | NOCTIS | `docs/jewelry.md` |
-| `b-5a483a9ee2be/`, `k-b96005d37005/` | закрытые по ссылке (реальные чужие проекты) | не в списке, noindex, имя не менять |
+| `b-5a483a9ee2be/` BEERLOG, `k-b96005d37005/` Kart&Fun (`docs/kartfun.md`) | закрытые по ссылке (реальные чужие проекты) | не в списке, noindex, имя не менять |
 
 ## 4. Рабочий цикл
 1. Новый сайт/большое изменение → `plans/<имя>.md` → показать → «да» → код. Мелочь — сразу.

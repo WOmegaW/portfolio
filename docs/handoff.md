@@ -6,7 +6,7 @@
 ## Чаты с несохранённой в main работой
 | Ветка | Что там | Что делать |
 |---|---|---|
-| `inspiring-keller-01p93o` | Kart&Fun (`kartfun/`, 7 коммитов впереди main): ленты фото, курсор-карт, **звук мотора `audio.js`**, `docs/kartfun.md` (подробно), `plans/kartfun.md` | В main лежит более старая закрытая копия `k-b96005d37005/` (без звука, v6). Если владелец хочет звук — перенести `audio.js` и правки `app.js/data.js/index.html` в `k-b96005d37005/`, поднять `?v=`. Папку НЕ переименовывать и в список работ НЕ добавлять. |
+| `inspiring-keller-01p93o` | Kart&Fun — ПЕРЕНЕСЕНО в `k-b96005d37005/` (см. ниже) | Ничего. |
 | `ecstatic-heisenberg-4dbw7c` | Старая линия AIR//GAP + WI·RAY (без общей истории с main) | Содержимое уже в main (`air/`, `wiray/`, `docs/air.md`, `docs/wiray.md`). Ничего не переносить. |
 | `zen-hamilton-u4wxx3` | Старая линия ALBA + Factura + вынос руководств в `docs/` (без общей истории с main) | Уже в main. В ветке ALBA `scene.js` старее — не брать. |
 
@@ -25,6 +25,9 @@
 - `k-b96005d37005/` — Kart&Fun, концепт редизайна реального kartfun.es. Правила те же, что у BEERLOG.
 
 ## Известные хвосты
-- Kart&Fun: нет крупных фото (≥1600 px), см. `docs/kartfun.md` в ветке `inspiring-keller-01p93o`.
+- Kart&Fun (`docs/kartfun.md`): нет крупных фото (≥1600 px), см. `docs/kartfun.md`.
 - Корневой `index.html` — убраны из списка: Chronos, Factura, AIR//GAP, WI·RAY (решение владельца). Папки остались.
 - Контакты владельца в `oferta.html` (`CONTACT`) пустые.
+
+## Перенос 2026-12-04
+Kart&Fun целиком (v7 + `audio.js`) перенесён из ветки `inspiring-keller-01p93o` в `k-b96005d37005/`; `docs/kartfun.md` и `plans/kartfun.md` — в main. Остальные ветки сверены: уникальной работы нет.
