@@ -25,6 +25,7 @@
 
 | Папка | Руководство |
 |---|---|
+| начало сессии | `docs/MASTER.md`, `docs/handoff.md` |
 | новый сайт | `docs/new-site.md` |
 | `villas/`, `oferta.html` | `docs/villas.md` |
 | `nails/` | `docs/nails.md` |
