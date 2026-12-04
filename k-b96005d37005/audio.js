@@ -130,7 +130,7 @@
   let r = 0.1, gas = 0, shiftT0 = -9, frameDist = 0, mouseN = 0, scrollN = 0, lastY = window.scrollY, lastT = 0, lastSet = 0, effR = 0.1;
   let lastX = null, lastYm = null;
   let lastAct = -9, gateOn = false, crackled = true;
-  const HOLD = 0.65;   // с без движения до затухания
+  const HOLD = 0.8;   // с без движения до затухания
   function poke() { lastAct = performance.now() / 1000; }
 
   function frame(now) {
@@ -142,7 +142,7 @@
     scrollN += (Math.min(1, ss) - scrollN) * (1 - Math.exp(-dt / (ss > scrollN ? 0.08 : 0.4)));
     gas *= Math.exp(-dt / 0.38);
     const target = clamp(0.1 + 0.5 * mouseN + 0.55 * scrollN + 0.6 * gas, 0.1, 1.15);
-    r += (target - r) * (1 - Math.exp(-dt / (target > r ? 0.16 : 0.5)));   // маховик
+    r += (target - r) * (1 - Math.exp(-dt / (target > r ? 0.16 : 1.1)));   // маховик
     const st = now / 1000 - shiftT0;
     const dip = st < 0 || st > 1 ? 0 : st < 0.07 ? st / 0.07 : Math.exp(-(st - 0.07) / 0.14);
     effR = r * (1 - 0.42 * dip);
@@ -150,7 +150,7 @@
     if (eng && ctx.state === "running") {
       if (act !== gateOn) {
         gateOn = act; eng.gate.gain.cancelScheduledValues(ctx.currentTime);
-        eng.gate.gain.setTargetAtTime(act ? 1 : 0, ctx.currentTime, act ? 0.03 : 0.09);   // вверх ~0.1 c, вниз ~0.4 c
+        eng.gate.gain.setTargetAtTime(act ? 1 : 0, ctx.currentTime, act ? 0.03 : 0.38);   // вверх ~0.1 c, вниз ~1.3 c (обороты падают вместе с громкостью)
       }
       if (target > 0.45) crackled = false;
       else if (!crackled && r > 0.5 && target < 0.3) { crackled = true; eng.crackle(ctx.currentTime, 3 + Math.round(r * 4)); }
