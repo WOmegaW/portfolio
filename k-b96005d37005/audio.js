@@ -142,7 +142,7 @@
     scrollN += (Math.min(1, ss) - scrollN) * (1 - Math.exp(-dt / (ss > scrollN ? 0.08 : 0.4)));
     gas *= Math.exp(-dt / 0.38);
     const target = clamp(0.1 + 0.5 * mouseN + 0.55 * scrollN + 0.6 * gas, 0.1, 1.15);
-    r += (target - r) * (1 - Math.exp(-dt / (target > r ? 0.16 : 1.1)));   // маховик
+    r += (target - r) * (1 - Math.exp(-dt / (target > r ? 0.32 : 1.1)));   // маховик
     const st = now / 1000 - shiftT0;
     const dip = st < 0 || st > 1 ? 0 : st < 0.07 ? st / 0.07 : Math.exp(-(st - 0.07) / 0.14);
     effR = r * (1 - 0.42 * dip);
@@ -150,7 +150,7 @@
     if (eng && ctx.state === "running") {
       if (act !== gateOn) {
         gateOn = act; eng.gate.gain.cancelScheduledValues(ctx.currentTime);
-        eng.gate.gain.setTargetAtTime(act ? 1 : 0, ctx.currentTime, act ? 0.03 : 0.38);   // вверх ~0.1 c, вниз ~1.3 c (обороты падают вместе с громкостью)
+        eng.gate.gain.setTargetAtTime(act ? 1 : 0, ctx.currentTime, act ? 0.11 : 0.38);   // вверх ~0.4 c, вниз ~1.3 c (обороты падают вместе с громкостью)
       }
       if (target > 0.45) crackled = false;
       else if (!crackled && r > 0.5 && target < 0.3) { crackled = true; eng.crackle(ctx.currentTime, 3 + Math.round(r * 4)); }
@@ -170,7 +170,7 @@
       poke(); gateOn = false;
       const p = ctx.resume(); if (p && p.catch) p.catch(() => {});
       eng.master.gain.cancelScheduledValues(ctx.currentTime);
-      eng.master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.03);
+      eng.master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.1);
       running = true; hiddenPaused = false; startLoop();
     } catch (e) { running = false; }
     ui();
