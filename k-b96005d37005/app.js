@@ -706,14 +706,14 @@
 
   /* ---------- Герой: наклонные колонки-ленты кадров (каждое фото <= ~1x своего размера) ---------- */
   function initHero() {
-    const dur = [74, 92, 66, 84, 78];
+    const dur = [74, 92, 66, 84, 78], durM = [34, 44, 38];
     const img = (f, first, hidden) => `<img src="img/${f}-800.webp" alt="${hidden ? "" : alt(f)}" ${first ? 'fetchpriority="high"' : ""} decoding="async">`;
     const html = PH.heroCols.map((col, ci) => {
       const mk = (copy) => col.map((tile, k) => {
         const a = Array.isArray(tile) ? tile : [tile];
         return `<div class="rtile" style="--xd:${((ci * 2 + k) * 1.3).toFixed(1)}s"${copy ? ' aria-hidden="true"' : ""}>${a.map((f, m) => img(f, ci < 3 && k === 0 && m === 0 && !copy, copy || m > 0)).join("")}</div>`;
       }).join("");
-      return `<div class="reel-col"><div class="reel-track" style="--rd:${dur[ci % dur.length]}s">${mk(false)}${mk(true)}</div></div>`;
+      return `<div class="reel-col"><div class="reel-track" style="--rd:${dur[ci % dur.length]}s;--rdm:${durM[ci % 3]}s">${mk(false)}${mk(true)}${mk(true)}</div></div>`;
     }).join("");
     $("#heroSlides").innerHTML = `<div class="hero-reel" role="img" aria-label="${esc(U("hero.reelAlt"))}">${html}</div>`;
     heroEl.classList.add("ready");
