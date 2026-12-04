@@ -695,11 +695,11 @@
     };
     $(".skipbtn", box).addEventListener("click", finish);
     box.addEventListener("click", finish);
-    const step = reduceMotion ? 0 : 340;
-    lamps.forEach((l, i) => timers.push(setTimeout(() => l.classList.add("on"), 300 + i * step)));
-    const tGo = 300 + lamps.length * step + (reduceMotion ? 150 : 650);
+    const step = reduceMotion ? 0 : 130;
+    lamps.forEach((l, i) => timers.push(setTimeout(() => l.classList.add("on"), 150 + i * step)));
+    const tGo = 150 + lamps.length * step + (reduceMotion ? 100 : 250);
     timers.push(setTimeout(() => { lamps.forEach((l) => l.classList.remove("on")); box.classList.add("go"); }, tGo));
-    timers.push(setTimeout(finish, tGo + (reduceMotion ? 150 : 650)));
+    timers.push(setTimeout(finish, tGo + (reduceMotion ? 100 : 300)));
   }
 
   /* ---------- Герой: наклонные колонки-ленты кадров (каждое фото <= ~1x своего размера) ---------- */
