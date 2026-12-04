@@ -580,6 +580,46 @@ footer a:hover{color:var(--lime)}
   .reel-track,.rtile img+img,.vthumb .play,.ring360 svg{animation:none!important}
 }
 
+/* звук мотора */
+.snd{position:relative;display:flex}
+.sndbtn{width:44px;height:44px;border-radius:50%;background:var(--bg3);border:1px solid var(--line);display:grid;place-items:center;color:var(--text);transition:background .2s,color .2s,border-color .2s;position:relative}
+.sndbtn svg{width:22px;height:22px;fill:currentColor;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill-rule:evenodd}
+.sndbtn .sp{stroke-linejoin:round}
+.sndbtn .son,.sndbtn .soff{fill:none}
+.sndbtn .son{display:none}
+.sndbtn[aria-pressed=true]{background:var(--lime);color:#000;border-color:var(--lime)}
+.sndbtn[aria-pressed=true] .son{display:inline}
+.sndbtn[aria-pressed=true] .soff{display:none}
+.sndbtn[aria-pressed=true] .son path{animation:sndw 1s ease-in-out infinite alternate}
+.sndbtn[aria-pressed=true] .son path+path{animation-delay:.3s}
+@keyframes sndw{from{opacity:.35}to{opacity:1}}
+.sndbtn.pending{border-color:var(--lime);animation:sndp 1.6s ease-in-out infinite}
+@keyframes sndp{50%{box-shadow:0 0 0 5px rgba(198,255,46,.22)}}
+.sndbtn:hover{border-color:var(--lime)}
+.sndbtn:focus-visible,.sndinv button:focus-visible,.snd-m input:focus-visible,.sndpop input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.sndbtn::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;background:#14171c;border:1px solid #3a3f48;border-radius:8px;padding:5px 9px;font:600 .74rem var(--body);color:var(--text);opacity:0;pointer-events:none;transition:opacity .15s;z-index:5}
+@media(hover:hover){.sndbtn:hover::after{opacity:1;transition-delay:.4s}}
+.sndbtn:focus-visible::after{opacity:1}
+.sndpop{position:absolute;top:100%;right:-6px;padding-top:10px;display:none;z-index:6}
+.sndpop input{display:block;width:120px;background:#14171c;padding:10px 12px;border:1px solid #3a3f48;border-radius:12px;box-sizing:content-box}
+@media(hover:hover){.snd.on:hover .sndpop{display:block}.snd.on:hover .sndbtn::after{opacity:0}}
+.snd.on:has(:focus-visible) .sndpop{display:block}
+input[type=range][data-vol]{accent-color:var(--lime);height:20px}
+.snd-m{margin:0 0 10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.snd-m .btn{margin-top:0!important}
+.snd-m input{flex:1 1 140px;min-width:120px}
+.sndinv{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:120;display:flex;align-items:center;gap:10px;max-width:min(440px,calc(100vw - 86px));background:#14171c;border:1px solid #3a3f48;border-radius:16px;padding:10px 8px 10px 16px;box-shadow:0 14px 40px rgba(0,0,0,.6);font-size:.9rem;font-weight:600;opacity:0;transform:translateY(12px);transition:opacity .35s,transform .35s}
+.sndinv.show{opacity:1;transform:none}
+.sndinv[hidden]{display:none}
+.sndinv-t{flex:1 1 auto;line-height:1.3}
+.sndinv .btn{flex:none}
+.sndinv-x{flex:none;width:36px;height:36px;border-radius:50%;font-size:1.4rem;line-height:1;color:var(--muted)}
+.sndinv-x:hover{color:var(--lime)}
+body:has(#cookie.show) .sndinv{display:none}
+@media(max-width:560px){.bar{gap:8px}.bar .right{gap:6px}.logo{font-size:1rem;gap:7px}.logo svg{width:30px;height:30px}.langs button{padding:7px 6px;min-width:30px;font-size:.7rem}.sndbtn,.burger{width:40px;height:40px}}
+@media(max-width:520px){.sndinv{flex-wrap:wrap;padding-right:10px}.sndinv-t{flex-basis:100%;padding-right:34px}.sndinv-x{position:absolute;top:6px;right:6px}}
+@media(prefers-reduced-motion:reduce){.sndbtn[aria-pressed=true] .son path,.sndbtn.pending{animation:none}}
+
 /* курсор-карт (только мышь) */
 html.kcur,html.kcur *{cursor:none!important}
 html.kcur input,html.kcur textarea,html.kcur select{cursor:text!important}
@@ -612,6 +652,7 @@ html.kcur input[type=checkbox],html.kcur input[type=radio],html.kcur input[type=
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
         <button type="button" data-lang="ru" aria-pressed="false">RU</button>
       </div>
+      <div class="snd" id="snd"><button class="sndbtn" type="button" data-snd aria-pressed="false" aria-label="Sonido de motor"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><g class="son"><path d="M15.3 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></g><g class="soff"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg></button><div class="sndpop"><input type="range" min="0" max="100" step="1" data-vol aria-label="Volumen del motor"></div></div>
       <a class="btn lime sm head-cta" href="#reserva" data-i18n="nav.reserva">Reserva</a>
       <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="mmenu" data-i18n-aria="nav.menu"><span></span></button>
     </div>
@@ -854,9 +895,11 @@ html.kcur input[type=checkbox],html.kcur input[type=radio],html.kcur input[type=
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="sheet"><button class="x" type="button" id="mClose" aria-label="Cerrar">✕</button><div id="mBody"></div></div></div>
 <div class="cookie" id="cookie" role="dialog" aria-label="Cookies"><p data-i18n="cookie.text"></p><div><button class="btn ghost sm" type="button" data-cookie="n" data-i18n="cookie.necessary"></button><button class="btn lime sm" type="button" data-cookie="y" data-i18n="cookie.accept"></button></div></div>
+<div class="sndinv" id="sndInv" role="region" aria-label="Sonido de motor" hidden><span class="sndinv-t" id="sndInvT"></span><button class="btn lime sm" type="button" data-sndinv="y" id="sndInvY"></button><button class="sndinv-x" type="button" data-sndinv="x" id="sndInvX">&times;</button></div>
 <button class="toTop" id="toTop" type="button" aria-label="Top">↑</button>
 
 <script src="data.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
+<script src="audio.js?v=1"></script>
 </body>
 </html>

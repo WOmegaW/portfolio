@@ -50,7 +50,7 @@
 
   function renderNav() {
     $("#navMain").innerHTML = NAV.map((n) => `<a href="#${n[0]}">${esc(U(n[1]))}</a>`).join("");
-    $("#mmenu").innerHTML = NAV.map((n) => `<a href="#${n[0]}">${esc(U(n[1]))}</a>`).join("") + `<a class="btn lime" href="#reserva" style="font-family:var(--body);font-size:1rem;border:0">${esc(U("nav.reserva"))}</a>`;
+    $("#mmenu").innerHTML = `<div class="snd-m" data-snd-menu></div>` + NAV.map((n) => `<a href="#${n[0]}">${esc(U(n[1]))}</a>`).join("") + `<a class="btn lime" href="#reserva" style="font-family:var(--body);font-size:1rem;border:0">${esc(U("nav.reserva"))}</a>`;
     $("#fNav").innerHTML = NAV.map((n) => `<li><a href="#${n[0]}">${esc(U(n[1]))}</a></li>`).join("") + `<li><a href="#reserva">${esc(U("nav.reserva"))}</a></li>`;
   }
 
@@ -91,6 +91,7 @@
   function setLoc(id) {
     if (!KF.sites[id] || id === loc) return;
     loc = id;
+    if (KF.audio) KF.audio.shift();
     $$("[data-locswitch] button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.loc === loc ? "true" : "false"));
     renderCircuits(); renderTarifas(); renderCalcBody(); updateCalc(); renderBoard(); renderEventsPanel();
     const f = $("#bf [name=loc]"); if (f) f.value = loc;
@@ -599,6 +600,7 @@
     renderContact();
     heroText();
     observeReveals();
+    if (KF.audio) KF.audio.refresh();
   }
   function setLang(l) {
     if (l === lang || LANGS.indexOf(l) < 0) return;
@@ -698,7 +700,7 @@
     const step = reduceMotion ? 0 : 130;
     lamps.forEach((l, i) => timers.push(setTimeout(() => l.classList.add("on"), 150 + i * step)));
     const tGo = 150 + lamps.length * step + (reduceMotion ? 100 : 250);
-    timers.push(setTimeout(() => { lamps.forEach((l) => l.classList.remove("on")); box.classList.add("go"); }, tGo));
+    timers.push(setTimeout(() => { lamps.forEach((l) => l.classList.remove("on")); box.classList.add("go"); if (KF.audio) KF.audio.go(); }, tGo));
     timers.push(setTimeout(finish, tGo + (reduceMotion ? 100 : 300)));
   }
 
