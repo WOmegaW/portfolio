@@ -24,8 +24,7 @@
 | `malagamotor/` | автосалон | `docs/malagamotor.md` |
 | `watchmaker/` | Хронос | `docs/watchmaker.md` |
 | `jewelry/` | NOCTIS | `docs/jewelry.md` |
-| `b-5a483a9ee2be/` BEERLOG | закрытый по ссылке (реальный чужой проект) | не в списке, noindex, имя не менять |
-| `kartfun/` Kart&Fun (`docs/kartfun.md`) | только в `main`, НЕ на сайте (владелец 2026-12-04) | не класть в tender-ride, не в списке работ |
+| `b-5a483a9ee2be/` BEERLOG, `k-b96005d37005/` Kart&Fun (`docs/kartfun.md`) | закрытые по ссылке (реальные чужие проекты) | не в списке, noindex, имя не менять |
 
 ## 4. Рабочий цикл
 1. Новый сайт/большое изменение → `plans/<имя>.md` → показать → «да» → код. Мелочь — сразу.

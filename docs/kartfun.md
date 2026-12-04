@@ -1,6 +1,6 @@
-# Kart&Fun (`kartfun/`) — концепт редизайна kartfun.es
+# Kart&Fun (`k-b96005d37005/`) — концепт редизайна kartfun.es
 
-Концепт, НЕ официальный сайт: noindex, футер-плашка ES/EN/RU + ссылка на kartfun.es. Не в корневом `index.html`, не публиковать без решения владельца. Ветка работы: `claude/inspiring-keller-01p93o`.
+Концепт, НЕ официальный сайт: noindex, футер-плашка ES/EN/RU + ссылка на kartfun.es. Не в корневом `index.html`, не публиковать без решения владельца. Папка на Pages: `k-b96005d37005/` (перенесено из ветки inspiring-keller, 2026-12-04). Ссылка: https://womegaw.github.io/portfolio/k-b96005d37005/
 
 ## Что где
 - `index.html` — разметка + весь CSS. Секции: hero, marquee, stats, circuitos, tarifas, calc, karts, eventos, escuela, ranking (демо), media, blog, faq, reserva, contacto, footer.
@@ -23,6 +23,6 @@
 - Таблица лидеров — вымышленные данные, помечена «DEMO».
 
 ## Проверка
-`cd kartfun && python3 -m http.server 8765`, Playwright (chromium): 1440×900 и iPhone 13, нет горизонтальной прокрутки и ошибок консоли; пройти языки, переключатель трасс, вкладки, калькулятор, форму, FAQ, блог-модалку, ссылки видео и туров (target=_blank, без iframe), карты, курсор-карт (mouse.move по дуге), меню.
+`cd k-b96005d37005 && python3 -m http.server 8765`, Playwright (chromium): 1440×900 и iPhone 13, нет горизонтальной прокрутки и ошибок консоли; пройти языки, переключатель трасс, вкладки, калькулятор, форму, FAQ, блог-модалку, ссылки видео и туров (target=_blank, без iframe), карты, курсор-карт (mouse.move по дуге), меню.
 При правке `app.js`/`data.js` (сейчас v7) / `audio.js` (v1) поднять `?v=` в `index.html`.
 Звук: chromium с `--autoplay-policy=no-user-gesture-required`; `KF.audio.debug()` даёт rpm/gain/ctx; офлайн-рендер: `OfflineAudioContext` + `KF.audio._build(off, off.destination)` + `e.set(r, t, 0.05)`, анализ WAV numpy (пик ≤ −3 dBFS, энергия 80–2000 Гц).
