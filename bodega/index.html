@@ -197,24 +197,36 @@ html.rm .badge svg{animation:none}
 .st{position:absolute;inset:0;overflow:hidden;background:var(--ink);isolation:isolate}
 .st>img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;will-change:transform}
 .st::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(27,20,16,.55),transparent 45%),linear-gradient(90deg,rgba(27,20,16,.5),transparent 60%)}
-.st.s1>img{filter:sepia(.55) saturate(1.7) hue-rotate(-14deg) brightness(.82)}
-.st.s2>img{filter:grayscale(.45) sepia(.2) brightness(1.08) contrast(1.12)}
-.st.s3>img{filter:grayscale(.85) brightness(.62) contrast(1.2) hue-rotate(170deg) sepia(.35)}
-.cap{position:absolute;z-index:5;left:var(--pad);bottom:7vh;width:min(440px,calc(100vw - 2*var(--pad)));background:var(--ink);color:var(--bone);padding:22px 24px 24px;border-left:4px solid var(--clay)}
-.cap .k{color:var(--clayl);margin-bottom:8px}
-.cap h3{font:italic 400 clamp(2rem,3.3vw,3.2rem)/1 var(--ff);margin-bottom:10px}
-.cap p{font-size:.95rem;opacity:.92}
+.st>img{filter:sepia(.2) saturate(.8) contrast(1.06) brightness(.86)}
+.st.s1>img{filter:sepia(.4) saturate(1.15) hue-rotate(-8deg) contrast(1.08) brightness(.7)}
+.st.s2>img{filter:grayscale(.35) sepia(.28) brightness(.98) contrast(1.06)}
+.st.s3>img{filter:grayscale(.75) sepia(.3) brightness(.56) contrast(1.18)}
+.st::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(130% 100% at 50% 45%,transparent 45%,rgba(10,6,4,.6)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-blend-mode:normal;opacity:1}
+.grain{position:absolute;inset:0;z-index:4;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.1;mix-blend-mode:overlay}
+.cap{position:absolute;z-index:5;left:var(--pad);bottom:11vh;width:min(420px,calc(100vw - 2*var(--pad)));padding:2px 0 2px 22px;border-left:1px solid rgba(239,230,214,.5);color:var(--bone);text-shadow:0 1px 22px rgba(12,7,4,.75)}
+.cap .k{color:var(--clayl);margin-bottom:12px}
+.cap h3{font:italic 400 clamp(2.4rem,4.4vw,4.6rem)/.94 var(--ff);letter-spacing:-.015em;margin-bottom:14px}
+.cap p{font-size:.98rem;line-height:1.55;max-width:32ch;opacity:.9}
 .cap .meta{display:flex;gap:16px;margin-top:14px;font:500 .72rem/1 var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--clayl)}
-.ter-up{position:absolute;inset:0;overflow:hidden;background:var(--bone2);clip-path:circle(150% at 50% 100%)}
-.ter-up>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-.ter-up::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,20,16,.6),transparent 65%)}
-.ter-svg{position:absolute;right:0;bottom:0;height:100%;width:62%;z-index:2;overflow:visible}
-.ter-svg .ln{fill:none;stroke:#2c1a10;stroke-linecap:round;stroke-linejoin:round}
-.ter-up .cap{bottom:auto;top:50%;transform:translateY(-50%)}
+.ter-up{position:absolute;inset:0;overflow:hidden;background:var(--ink);clip-path:circle(150% at 50% 100%)}
+.ua{position:absolute;inset:0;overflow:hidden;background:var(--ink);z-index:1;isolation:isolate}
+.ua>.ub{position:absolute;inset:-6%;will-change:transform}
+.ub img{width:100%;height:100%;object-fit:cover;filter:saturate(.78) sepia(.2) contrast(1.06) brightness(.86)}
+.ua::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 95% at 62% 45%,transparent 42%,rgba(10,6,4,.7)),linear-gradient(90deg,rgba(18,10,6,.78),rgba(18,10,6,.1) 62%),linear-gradient(0deg,rgba(18,10,6,.55),transparent 38%),linear-gradient(180deg,rgba(18,10,6,.55),transparent 34%)}
+.ua::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:rgba(181,87,47,.1);mix-blend-mode:multiply}
+.uw{position:absolute;z-index:3;right:calc(var(--pad) + 2vw);top:27vh;height:60vh;aspect-ratio:4/5;border-radius:999px 999px 0 0;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.uw::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(239,230,214,.35);pointer-events:none}
+.uw>.ub{position:absolute;inset:-9% 0}
+.uw img{filter:sepia(.5) saturate(.72) contrast(1.06) brightness(.84)}
+.botwrap{position:absolute;z-index:3;right:6vw;top:12vh;height:80vh;width:min(40vw,520px);display:none}
+.botwrap.on{display:block}.botwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.botfb{position:absolute;z-index:3;right:calc(var(--pad) + 2vw);top:20vh;height:68vh;aspect-ratio:4/5;display:none;border-radius:999px 999px 0 0;overflow:hidden}
+.botfb img{width:100%;height:100%;object-fit:cover;object-position:60% 50%;filter:saturate(.8) sepia(.2) brightness(.9)}
+.nogl .botfb,.nobot .botfb{display:block}.nogl .botwrap,.nobot .botwrap{display:none}
 .ter-h{position:absolute;z-index:6;left:var(--pad);top:calc(var(--nav) + 2.2vh);font:italic 400 clamp(1.4rem,2.2vw,2.2rem)/1 var(--ff);text-shadow:0 2px 14px rgba(27,20,16,.8);pointer-events:none}
 .ter-depth{position:absolute;z-index:6;right:var(--pad);top:calc(var(--nav) + 2vh);text-align:right;pointer-events:none;text-shadow:0 2px 20px rgba(27,20,16,.7)}
 .ter-depth b{display:block;font:italic 400 clamp(4rem,10vw,10rem)/.85 var(--ff);font-variant-numeric:tabular-nums;color:var(--bone)}
-.ter-depth small{display:inline-block;background:rgba(27,20,16,.72);padding:6px 10px;margin-top:6px;font:500 .74rem/1 var(--fb);letter-spacing:.22em;text-transform:uppercase;color:var(--clayl)}
+.ter-depth small{display:inline-block;border-top:1px solid rgba(239,230,214,.55);padding:9px 0 0;margin-top:8px;font:500 .72rem/1 var(--fb);letter-spacing:.22em;text-transform:uppercase;color:var(--clayl)}
 .ter-ruler{position:absolute;z-index:6;left:0;top:0;bottom:0;width:18px;background-image:repeating-linear-gradient(180deg,rgba(239,230,214,.7) 0 1.5px,transparent 1.5px 18px);background-position:0 var(--ry,0);-webkit-mask:linear-gradient(90deg,#000 0 60%,transparent 60%);mask:linear-gradient(90deg,#000 0 60%,transparent 60%);opacity:.8;pointer-events:none}
 .ter-bar{position:absolute;z-index:6;left:var(--pad);right:var(--pad);bottom:2.2vh;height:2px;background:rgba(239,230,214,.25)}
 .ter-bar i{display:block;height:100%;background:var(--clayl);transform:scaleX(0);transform-origin:0 50%}
@@ -222,9 +234,10 @@ html.rm .badge svg{animation:none}
 html.rm .ter-stage{height:auto;overflow:visible}
 html.rm .st{position:relative;height:70vh}
 html.rm .st .cap{position:absolute}
-html.rm .ter-up{position:relative;height:auto;min-height:100vh;clip-path:none;display:grid;grid-template-columns:1fr 1fr;align-items:end;padding:90px var(--pad) 0}
-html.rm .ter-up .cap{position:relative;transform:none;top:auto;left:auto;width:auto;margin:0 0 18px;z-index:5}
-html.rm .ter-svg{position:relative;grid-column:1/3;width:100%;height:60vh;right:auto}
+html.rm .ter-up{position:relative;height:auto;clip-path:none}
+html.rm .ua{position:relative;height:100svh;min-height:520px}
+html.rm .ua>.ub{inset:0}
+html.rm .ua .cap{transform:none}
 html.rm .ter-depth,html.rm .ter-ruler,html.rm .ter-bar,html.rm .ter-h{display:none}
 
 /* ВИНА */
@@ -385,11 +398,13 @@ html.rm .cos-bar{display:none}
   .badge{right:52%;top:2%}
   .stats{margin:0 calc(var(--pad)*-1)}
   .stat{padding:18px 5vw}
-  .cap{bottom:auto;top:calc(var(--nav) + 8vh);padding:16px 18px;width:min(380px,calc(100vw - 10vw))}
-  .cap h3{font-size:2rem}
+  .cap{bottom:auto;top:calc(var(--nav) + 6vh);padding:2px 0 2px 16px;width:min(380px,calc(100vw - 2*var(--pad)))}
+  .cap h3{font-size:2.3rem}
   .cap p{font-size:.88rem}
-  .ter-up .cap{top:calc(var(--nav) + 8vh);transform:none}
-  .ter-svg{width:100%;height:68%}
+  .ua .cap{top:calc(var(--nav) + 5vh);bottom:auto;transform:none}
+  .uw{right:var(--pad);top:auto;bottom:9vh;height:auto;width:50vw}
+  .botwrap{right:0;top:auto;bottom:4vh;height:56svh;width:78vw}
+  .botfb{right:var(--pad);top:auto;bottom:8vh;height:auto;width:56vw}
   .ter-depth{top:auto;bottom:4.2vh;right:auto;left:var(--pad);text-align:left}
   .ter-depth b{font-size:4.2rem}
   .ter-h{display:none}
@@ -416,6 +431,19 @@ html.rm .cos-bar{display:none}
 }
 @media (hover:none){.btn:hover::before{transform:translateY(101%)}.btn:hover{color:inherit;border-color:currentColor}.btn.fill:hover{border-color:var(--ink)}.btn.clay:hover{border-color:var(--clay)}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.btn::before{transition:none}}
+/* единый грейд фото: тёплый, чуть десатурированный, зерно */
+.card .ph img,.tile img,.mo .ph img,.man-media img,.cata-bg img,.cata-ph img{filter:sepia(.26) saturate(.82) contrast(1.05) brightness(.93)}
+.hero-bg img{filter:sepia(.2) saturate(.8)}
+.card .ph::after,.tile::after,.mo .ph::after,.hero-bg::before,.man-media .m1::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.09;mix-blend-mode:overlay}
+.tile figcaption{z-index:2}
+.badge{background:rgba(27,20,16,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(239,230,214,.6)}
+.man-media .m2{border-width:2px}
+.cata-ph{border-width:2px}
+.uw img{filter:sepia(.5) saturate(.72) contrast(1.06) brightness(.84)}
+#ua2 .uw img{filter:sepia(.4) hue-rotate(40deg) saturate(.8) contrast(1.06) brightness(.84)}
+.card:nth-child(1) .ph img{filter:sepia(.35) hue-rotate(42deg) saturate(.85) contrast(1.05) brightness(.9)}
+.card:nth-child(2) .ph img{filter:sepia(.55) saturate(.6) contrast(1.06) brightness(.82)}
+#ua0>.ub img{object-position:50% 78%;filter:saturate(.8) sepia(.24) contrast(1.08) brightness(.72)}
 </style>
 <noscript><style>#pre{display:none}.man-p .w{opacity:1}</style></noscript>
 </head>
@@ -524,34 +552,28 @@ html.rm .cos-bar{display:none}
     <div class="st s3"><img src="img/soil-hand-1600.webp" srcset="img/soil-hand-800.webp 800w, img/soil-hand-1600.webp 1600w" sizes="100vw" width="800" height="1200" alt="Roca de pizarra oscura bajo el viñedo" data-alt="soil3" loading="lazy" decoding="async">
       <div class="cap" data-st="3"></div></div>
     <div class="ter-up" id="terUp">
-      <img src="img/vineyard-sunset-1600.webp" srcset="img/vineyard-sunset-800.webp 800w, img/vineyard-sunset-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Hileras de viñas al amanecer" data-alt="vineyard-sunset" loading="lazy" decoding="async">
-      <svg class="ter-svg" id="terSvg" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <defs>
-          <radialGradient id="gb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#9a2a4c"/><stop offset=".55" stop-color="#5b1636"/><stop offset="1" stop-color="#25091a"/></radialGradient>
-          <path id="leaf" d="M0 0C-22-10-34-38-20-54-12-48-8-60 0-78 8-60 12-48 20-54 34-38 22-10 0 0Z"/>
-        </defs>
-        <rect x="-2000" y="560" width="4800" height="700" fill="#3a2518"/>
-        <path d="M-2000 560H2800" stroke="#6b4630" stroke-width="4"/>
-        <g id="roots"><path class="ln" pathLength="1" stroke-width="5" d="M300 560C280 600 240 620 200 690"/><path class="ln" pathLength="1" stroke-width="5" d="M300 560C300 610 312 650 300 700"/><path class="ln" pathLength="1" stroke-width="5" d="M300 560C330 600 380 630 420 690"/><path class="ln" pathLength="1" stroke-width="4" d="M300 560C260 580 190 590 120 622"/><path class="ln" pathLength="1" stroke-width="4" d="M300 560C350 580 430 590 500 612"/></g>
-        <path class="ln" id="trunk" pathLength="1" stroke-width="16" d="M300 560C295 500 330 460 310 400C292 345 322 300 305 240"/>
-        <g id="canes"><path class="ln" pathLength="1" stroke-width="8" d="M312 410C380 398 440 360 520 340"/><path class="ln" pathLength="1" stroke-width="8" d="M300 300C240 290 190 250 130 250"/><path class="ln" pathLength="1" stroke-width="8" d="M305 240C320 200 360 170 400 150"/></g>
-        <g id="leaves" fill="#7d8a3c" stroke="#3f4a1c" stroke-width="2">
-          <use href="#leaf" transform="translate(400 150) rotate(30)"/><use href="#leaf" transform="translate(345 190) rotate(-35) scale(.9)"/>
-          <use href="#leaf" transform="translate(130 250) rotate(-70)"/><use href="#leaf" transform="translate(205 262) rotate(-20) scale(1.1)"/><use href="#leaf" transform="translate(270 292) rotate(-50) scale(.85)"/>
-          <use href="#leaf" transform="translate(440 372) rotate(55)" fill="#8b9a45"/><use href="#leaf" transform="translate(375 405) rotate(10) scale(1.1)"/><use href="#leaf" transform="translate(500 328) rotate(80) scale(.9)"/><use href="#leaf" transform="translate(318 330) rotate(-80) scale(.8)"/>
-        </g>
-        <g id="cluster"></g>
-        <g id="bottle" transform="translate(690 160)">
-          <path d="M-15 0H15V12H17V112C17 142 54 160 54 212V402C54 416 46 424 34 424H-34C-46 424-54 416-54 402V212C-54 160-17 142-17 112V12H-15Z" fill="#14100d" stroke="#efe6d6" stroke-opacity=".35" stroke-width="2"/>
-          <rect x="-16" y="-2" width="32" height="40" rx="3" fill="#5b1626"/>
-          <rect x="-42" y="252" width="84" height="120" rx="3" fill="#efe6d6"/>
-          <path d="M-30 275H30M-30 345H30" stroke="#1b1410" stroke-width="1.5"/>
-          <text x="0" y="305" text-anchor="middle" font-family="Spectral,serif" font-style="italic" font-size="19" fill="#1b1410">Tajo Alto</text>
-          <text x="0" y="326" text-anchor="middle" font-family="Onest,sans-serif" font-size="7.5" letter-spacing="1" fill="#5b1626">TEMPRANILLO</text>
-          <path d="M-40 218V398" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>
-        </g>
-      </svg>
-      <div class="cap" data-step="0"></div><div class="cap" data-step="1"></div><div class="cap" data-step="2"></div><div class="cap" data-step="3"></div>
+      <div class="ua" id="ua0">
+        <div class="ub"><img src="img/vineyard-sunset-1600.webp" srcset="img/vineyard-sunset-800.webp 800w, img/vineyard-sunset-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Hileras de viñas al amanecer" data-alt="vineyard-sunset" loading="lazy" decoding="async"></div>
+        <div class="uw"><div class="ub"><img src="img/soil-1600.webp" srcset="img/soil-800.webp 800w, img/soil-1600.webp 1600w" sizes="(max-width:860px) 50vw, 32vw" width="800" height="1067" alt="Tierra seca de viñedo" data-alt="soil" loading="lazy" decoding="async"></div></div>
+        <div class="cap" data-step="0"></div>
+      </div>
+      <div class="ua" id="ua1">
+        <div class="ub"><img src="img/vineyard-dusk-1600.webp" srcset="img/vineyard-dusk-800.webp 800w, img/vineyard-dusk-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Cepa vieja al atardecer" data-alt="vineyard-dusk" loading="lazy" decoding="async"></div>
+        <div class="uw"><div class="ub"><img src="img/vineyard-hills-1600.webp" srcset="img/vineyard-hills-800.webp 800w, img/vineyard-hills-1600.webp 1600w" sizes="(max-width:860px) 50vw, 32vw" width="1600" height="1067" alt="Viñedo en la ladera" data-alt="vineyard-hills" loading="lazy" decoding="async"></div></div>
+        <div class="cap" data-step="1"></div>
+      </div>
+      <div class="ua" id="ua2">
+        <div class="ub"><img src="img/harvest-cut-1600.webp" srcset="img/harvest-cut-800.webp 800w, img/harvest-cut-1600.webp 1600w" sizes="100vw" width="1600" height="1067" alt="Vendimiador cortando un racimo" data-alt="harvest-cut" loading="lazy" decoding="async"></div>
+        <div class="uw"><div class="ub"><img src="img/grapes-hand-1600.webp" srcset="img/grapes-hand-800.webp 800w, img/grapes-hand-1600.webp 1600w" sizes="(max-width:860px) 50vw, 32vw" width="1600" height="900" alt="Racimo de uva tinta en la mano" data-alt="grapes-hand" loading="lazy" decoding="async"></div></div>
+        <div class="cap" data-step="2"></div>
+      </div>
+      <div class="ua" id="ua3">
+        <div class="ub"><img src="img/barrels-1600.webp" srcset="img/barrels-800.webp 800w, img/barrels-1600.webp 1600w" sizes="100vw" width="800" height="1200" alt="Barricas en la bodega" data-alt="barrels" loading="lazy" decoding="async"></div>
+        <div class="botwrap" id="botWrap" aria-hidden="true"><canvas id="bot"></canvas></div>
+        <div class="botfb"><img src="img/wine-bottle-800.webp" srcset="img/wine-bottle-800.webp 800w, img/wine-bottle-1600.webp 1600w" sizes="(max-width:860px) 70vw, 34vw" width="800" height="712" alt="Botella y copa de vino tinto sobre una mesa" data-alt="wine-bottle" loading="lazy" decoding="async"></div>
+        <div class="cap" data-step="3"></div>
+      </div>
+      <div class="grain" aria-hidden="true"></div>
     </div>
     <div class="ter-h" data-i="ter.h">Del suelo a la copa</div>
     <div class="ter-ruler" id="terRuler"></div>
@@ -663,7 +685,7 @@ html.rm .cos-bar{display:none}
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

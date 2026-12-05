@@ -3,7 +3,7 @@ window.BODEGA_DATA = {
   /* Вина: цвет в бокале (hex), цена в €, ноты и описание на трёх языках */
   wines: [
     {
-      id: 'tempranillo', color: '#7a1224', price: 24, abv: '14,0', year: 2021, months: 14, img: 'grapes-hand',
+      id: 'tempranillo', color: '#7c1329', price: 24, abv: '14,0', year: 2021, months: 14, img: 'grapes-hand',
       name: 'Tempranillo',
       tag: { es: 'Tinto crianza', ru: 'Красное, выдержка', en: 'Red, aged' },
       notes: {
@@ -18,7 +18,7 @@ window.BODEGA_DATA = {
       }
     },
     {
-      id: 'garnacha', color: '#b3263a', price: 19, abv: '14,5', year: 2022, months: 8, img: 'harvest-gloves',
+      id: 'garnacha', color: '#8e1830', price: 19, abv: '14,5', year: 2022, months: 8, img: 'harvest-gloves',
       name: 'Garnacha',
       tag: { es: 'Tinto joven', ru: 'Красное, молодое', en: 'Red, young' },
       notes: {
@@ -33,7 +33,7 @@ window.BODEGA_DATA = {
       }
     },
     {
-      id: 'syrah', color: '#3a0f2b', price: 32, abv: '14,5', year: 2020, months: 18, img: 'wine-dark',
+      id: 'syrah', color: '#431246', price: 32, abv: '14,5', year: 2020, months: 18, img: 'wine-dark',
       name: 'Syrah',
       tag: { es: 'Reserva', ru: 'Резерва', en: 'Reserva' },
       notes: {

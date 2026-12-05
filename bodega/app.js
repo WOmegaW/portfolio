@@ -307,84 +307,162 @@
     if (HAS_GSAP && !RM) gsap.fromTo('#wcard > *', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: 'power2.out' });
   }
 
-  /* ---------- WebGL-бокал ---------- */
+  /* ---------- 3D: студия, бокал, бутылка (Three.js) ---------- */
+  var GL_OK = !!window.THREE && !/[?&]nogl/.test(location.search);
+  function makeRenderer(canvas) {
+    var T3 = THREE;
+    var probe = document.createElement('canvas');
+    if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return null;
+    var r = new T3.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    r.setClearColor(0x000000, 0);
+    r.outputColorSpace = T3.SRGBColorSpace;
+    r.toneMapping = T3.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.0;
+    return r;
+  }
+  function gradTex(T3, kind) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d'), gr;
+    if (kind === 'soft') { gr = g.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, '#fff'); gr.addColorStop(0.55, '#c9c9c9'); gr.addColorStop(1, '#1a1a1a'); }
+    else { gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#303030'); gr.addColorStop(0.5, '#fff'); gr.addColorStop(0.78, '#2a2a2a'); gr.addColorStop(1, '#050505'); }
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    var t = new T3.CanvasTexture(c); t.colorSpace = T3.SRGBColorSpace; return t;
+  }
+  /* процедурная HDR-студия: софтбоксы, полосы, тёмные флаги */
+  function buildStudio(T3) {
+    var s = new T3.Scene(); s.background = new T3.Color(0.006, 0.004, 0.003);
+    var add = function (w, h, pos, rgb, k, tex) {
+      var mat = new T3.MeshBasicMaterial({ color: new T3.Color(rgb[0] * k, rgb[1] * k, rgb[2] * k), side: T3.DoubleSide });
+      if (tex) mat.map = tex;
+      var m = new T3.Mesh(new T3.PlaneGeometry(w, h), mat); m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 1.4, 0); s.add(m); return m;
+    };
+    add(4.5, 2.6, [0.8, 7.5, -0.6], [1, 0.95, 0.88], 9, gradTex(T3, 'soft'));   // верхний софтбокс
+    add(1.1, 10, [-6.2, 1.6, 1.4], [0.92, 0.96, 1], 14);                      // левая полоса, холодная
+    add(0.55, 10, [5.8, 1.6, 2.2], [1, 0.82, 0.62], 10);                      // правая узкая, тёплая
+    add(0.35, 9, [-3.6, 1.6, -5.6], [1, 0.9, 0.8], 9);                        // контровая полоса
+    add(11, 7, [0, 4.2, -7.5], [1, 0.74, 0.5], 3.2, gradTex(T3, 'grad'));     // задний мягкий свет — просвечивает вино
+    var floor = new T3.Mesh(new T3.PlaneGeometry(40, 40), new T3.MeshBasicMaterial({ color: new T3.Color(0.035, 0.016, 0.009) }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.2; s.add(floor);       // тёплый стол
+    [[-2.2, 4, 5.5, 1.2, 4], [3.2, 3.6, 5, 1.6, 4.5]].forEach(function (f) {       // тёмные флаги перед камерой
+      var m = new T3.Mesh(new T3.PlaneGeometry(f[3], f[4]), new T3.MeshBasicMaterial({ color: 0x000000, side: T3.DoubleSide }));
+      m.position.set(f[0], f[1], f[2]); m.lookAt(0, 1.4, 0); s.add(m);
+    });
+    return s;
+  }
+  function envFrom(renderer, T3, studio) {
+    var pm = new T3.PMREMGenerator(renderer);
+    var tex = pm.fromScene(studio, 0.0).texture; pm.dispose();
+    return tex;
+  }
+  /* утолщение профиля по нормали внутрь */
+  function offsetIn(pts, t) {
+    return pts.map(function (p, i) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      var tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty) || 1;
+      var nx = ty / l, ny = -tx / l; // наружу (профиль идёт снизу вверх)
+      return new THREE.Vector2(Math.max(0.001, p.x - nx * t), p.y - ny * t);
+    });
+  }
+  function smoothProfile(T3, ctrl, n) {
+    var c = new T3.CatmullRomCurve3(ctrl.map(function (p) { return new T3.Vector3(p[0], p[1], 0); }), false, 'centripetal');
+    return c.getPoints(n).map(function (p) { return new T3.Vector2(Math.max(p.x, 0.001), p.y); });
+  }
+
+  /* ---------- бокал ---------- */
   function initGlass() {
     var wrap = $('#glass'), canvas = $('#gl');
     var fail = function () { html.classList.add('nogl'); };
-    if (!window.THREE || /[?&]nogl/.test(location.search)) return fail();
+    if (!GL_OK) return fail();
     var T3 = THREE, renderer;
-    try {
-      if (T3.ColorManagement) T3.ColorManagement.enabled = false;
-      var probe = document.createElement('canvas');
-      if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return fail();
-      renderer = new T3.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch (e) { return fail(); }
-    renderer.setClearColor(0x000000, 0);
+    try { renderer = makeRenderer(canvas); } catch (e) { return fail(); }
+    if (!renderer) return fail();
     var scene = new T3.Scene();
     var cam = new T3.PerspectiveCamera(28, 1, 0.1, 60);
     var FOV = 28 * Math.PI / 180;
 
-    /* профиль бокала */
-    var ctrl = [[0.001, 0], [0.62, 0], [0.64, 0.035], [0.6, 0.075], [0.36, 0.1], [0.13, 0.15], [0.062, 0.24], [0.052, 0.5], [0.05, 0.9], [0.07, 1.02], [0.22, 1.12], [0.46, 1.28], [0.63, 1.55], [0.71, 1.9], [0.72, 2.2], [0.66, 2.58], [0.585, 2.92], [0.57, 3.0]];
-    var outer = new T3.SplineCurve(ctrl.map(function (p) { return new T3.Vector2(p[0], p[1]); })).getPoints(260).map(function (p) { return new T3.Vector2(Math.max(p.x, 0.001), p.y); });
-    var bowl = outer.filter(function (p) { return p.y >= 1.05; });
-    var inner = bowl.map(function (p) { return new T3.Vector2(Math.max(p.x - 0.034, 0.001), p.y); });
-    var shellPts = outer.concat(inner.slice().reverse());
-    shellPts.push(new T3.Vector2(0.001, inner[0].y));
-    var winePts = [new T3.Vector2(0.001, inner[0].y + 0.004)].concat(inner.filter(function (p) { return p.y < 2.95; }).map(function (p) { return new T3.Vector2(Math.max(p.x - 0.006, 0.001), p.y); }));
-    winePts.push(new T3.Vector2(0.001, 2.95));
-    var SEG = 84;
+    var studio = buildStudio(T3);
+    var env = envFrom(renderer, T3, studio);
+    var crt = new T3.WebGLCubeRenderTarget(256, { type: T3.HalfFloatType, generateMipmaps: true, minFilter: T3.LinearMipmapLinearFilter });
+    new T3.CubeCamera(0.1, 100, crt).update(renderer, studio);
+
+    /* профиль Bordeaux: плоская база, тонкая ножка, яйцевидная чаша, чуть сходящаяся к кромке */
+    var ctrl = [[0.001, 0], [0.3, 0], [0.43, 0.004], [0.468, 0.02], [0.46, 0.042], [0.38, 0.06], [0.22, 0.092], [0.11, 0.15], [0.062, 0.26], [0.047, 0.5], [0.044, 0.85], [0.05, 1.1], [0.085, 1.22], [0.19, 1.3], [0.33, 1.42], [0.47, 1.62], [0.56, 1.88], [0.6, 2.15], [0.595, 2.4], [0.55, 2.68], [0.5, 2.92], [0.485, 3.04]];
+    var outer = smoothProfile(T3, ctrl, 420);
+    var WALL = 0.026;
+    var bowl = outer.filter(function (p) { return p.y >= 1.5; });
+    var inner = offsetIn(bowl, WALL);
+    var lip = [], tipO = outer[outer.length - 1], tipI = inner[inner.length - 1];
+    for (var a = 0; a <= 8; a++) { var q = a / 8 * Math.PI; var cx = (tipO.x + tipI.x) / 2, rr = Math.abs(tipO.x - tipI.x) / 2; lip.push(new T3.Vector2(cx + Math.cos(q) * rr, tipO.y + Math.sin(q) * rr * 0.9)); }
+    var floorY = 1.44;                                           // толстое дно чаши
+    var bottom = [new T3.Vector2(0.001, floorY)];
+    for (var b = 1; b <= 5; b++) { var u = b / 5; bottom.push(new T3.Vector2(inner[0].x * u, floorY + (inner[0].y - floorY) * Math.pow(u, 3))); }
+    var shellPts = outer.concat(lip, inner.slice().reverse(), bottom.slice().reverse());
+    var winePts = [new T3.Vector2(0.001, floorY + 0.006)].concat(bottom.slice(1).map(function (p) { return new T3.Vector2(Math.max(0.001, p.x - 0.004), p.y + 0.006); }), offsetIn(inner, 0.004).slice(1).filter(function (p) { return p.y < 3.0; }));
+    winePts.push(new T3.Vector2(0.001, 3.0));
+    var SEG = 128, LEVEL = 2.02;
 
     var vert = 'varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vL=position;gl_Position=projectionMatrix*viewMatrix*w;}';
     var wineFrag = [
-      'uniform vec3 uColor;uniform float uLevel;uniform float uTime;uniform float uAmp;uniform vec2 uSlosh;',
+      'uniform samplerCube uEnv;uniform vec3 uC;uniform float uLevel;uniform float uTime;uniform float uAmp;uniform vec2 uSlosh;',
       'varying vec3 vW;varying vec3 vN;varying vec3 vL;',
-      'float hgt(vec2 p){float w=sin(p.x*7.+uTime*5.)*sin(p.y*6.-uTime*4.2)+.6*sin((p.x+p.y)*11.+uTime*7.)+.4*sin(length(p)*16.-uTime*6.);return uLevel+dot(uSlosh,p)+uAmp*.03*w;}',
+      'float hgt(vec2 p){float w=sin(p.x*7.+uTime*5.)*sin(p.y*6.-uTime*4.2)+.6*sin((p.x+p.y)*11.+uTime*7.)+.4*sin(length(p)*16.-uTime*6.);return uLevel+dot(uSlosh,p)+uAmp*.013*w;}',
+      'vec3 E(vec3 d,float l){return textureCubeLodEXT(uEnv,d,l).rgb;}',
+      'float F(float c,float f0){return f0+(1.-f0)*pow(1.-c,5.);}',
+      'vec3 absorb(vec3 bl,float L){return bl*pow(uC,vec3(max(L,.12)/.66));}',
       'void main(){',
       ' float pl=hgt(vW.xz); if(vW.y>pl) discard;',
-      ' vec3 V=normalize(cameraPosition-vW); vec3 N=normalize(vN); vec3 col; float a=1.;',
+      ' vec3 V=normalize(cameraPosition-vW); vec3 col;',
       ' if(gl_FrontFacing){',
-      '  float nd=clamp(abs(dot(N,V)),0.,1.); float edge=pow(1.-nd,1.5);',
-      '  col=uColor*mix(1.5,.42,edge);',
-      '  float dp=pl-vW.y; col=mix(col,uColor*2.2+vec3(.14,.03,.05),(1.-smoothstep(0.,.13,dp))*.6);',
-      '  col*=mix(.7,1.,smoothstep(1.0,2.3,vW.y));',
-      '  vec3 H=normalize(normalize(vec3(-.5,.8,.7))+V); col+=pow(max(dot(N,H),0.),70.)*.55; a=.97;',
+      '  vec3 N=normalize(vN); float nd=clamp(dot(N,V),0.,1.);',
+      '  float L=2.*length(vL.xz)*nd;',
+      '  vec3 T=refract(-V,N,1./1.34); vec3 bl=E(normalize(vec3(T.x,abs(T.y)*.4+.32,T.z)),4.)*1.75+vec3(.04,.016,.01);',
+      '  col=absorb(bl,L);',
+      '  col*=1.-.62*pow(1.-nd,2.6);',
+      '  float dp=pl-vW.y; float m=exp(-pow(dp/.018,2.));',
+      '  col=mix(col,col*.5+uC*.5*bl,m*.45); col+=m*vec3(.16,.07,.06)*pow(1.-nd,.6);',
+      '  col+=E(reflect(-V,N),0.)*F(nd,.025);',
       ' } else {',
       '  vec3 ro=cameraPosition; vec3 rd=normalize(vW-ro); float t=(uLevel-ro.y)/rd.y; vec3 pp=ro+rd*t;',
-      '  float e=.01; float h0=hgt(pp.xz); vec3 n=normalize(vec3(-(hgt(pp.xz+vec2(e,0.))-h0)/e,1.,-(hgt(pp.xz+vec2(0.,e))-h0)/e));',
-      '  float f=pow(1.-clamp(dot(n,-rd),0.,1.),3.);',
-      '  col=uColor*.95+vec3(.03,.0,.015); col=mix(col,vec3(.95,.8,.7),f*.4);',
-      '  vec3 H=normalize(normalize(vec3(-.4,.9,.5))-rd); col+=pow(max(dot(n,H),0.),90.)*.9;',
+      '  float e=.012; float h0=hgt(pp.xz); vec3 n=normalize(vec3(-(hgt(pp.xz+vec2(e,0.))-h0)/e,1.,-(hgt(pp.xz+vec2(0.,e))-h0)/e));',
+      '  float c=clamp(dot(n,-rd),0.,1.); float f=F(c,.02);',
+      '  vec3 bl=E(normalize(vec3(rd.x*.6,.4,rd.z)),4.)*1.75+vec3(.04,.016,.01);',
+      '  float L=length(vW-pp);',
+      '  col=absorb(bl,L*.9)*(1.-f)+E(reflect(rd,n),0.)*f;',
+      '  float rimd=smoothstep(.5,.62,length(pp.xz)); col*=1.-rimd*.35;',
       ' }',
-      ' gl_FragColor=vec4(col,a);}'
-    ].join('\n');
-    var glassFrag = [
-      'varying vec3 vW;varying vec3 vN;varying vec3 vL;',
-      'void main(){vec3 V=normalize(cameraPosition-vW);vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;',
-      ' float nd=clamp(dot(N,V),0.,1.);float fr=pow(1.-nd,3.);vec3 r=reflect(-V,N);',
-      ' float h1=.55*smoothstep(.2,.0,abs(r.x-.5))*smoothstep(-.3,.3,r.y);',
-      ' float h2=.3*smoothstep(.16,.0,abs(r.x+.72));',
-      ' float h3=.35*smoothstep(.2,.0,abs(r.y-.78))*smoothstep(.0,.4,r.z);',
-      ' float rim=smoothstep(2.955,3.0,vL.y)*.9;',
-      ' float a=clamp(fr*.5+(h1+h2+h3)*.7+rim+.035,0.,.92);',
-      ' vec3 c=vec3(.97,.92,.86)*(fr*.9+h1+h2+h3+rim)+vec3(.8,.85,.9)*.05;',
-      ' gl_FragColor=vec4(c,a);}'
-    ].join('\n');
-    var floorFrag = [
-      'uniform vec2 uC;varying vec2 vP;',
-      'void main(){float s=smoothstep(1.05,.15,length((vP-uC)/vec2(1.,.82)));float g=smoothstep(1.9,.1,length(vP));',
-      ' vec3 col=mix(vec3(.72,.34,.18),vec3(.04,.02,.015),s);float a=max(.24*g,.62*s);gl_FragColor=vec4(col,a);}'
+      ' gl_FragColor=vec4(col,1.);',
+      ' #include <tonemapping_fragment>',
+      ' #include <encodings_fragment>',
+      '}'
     ].join('\n');
 
-    var wineMat = new T3.ShaderMaterial({ vertexShader: vert, fragmentShader: wineFrag, side: T3.DoubleSide, transparent: true, uniforms: { uColor: { value: new T3.Color(wines[wineIdx].color) }, uLevel: { value: 1.95 }, uTime: { value: 0 }, uAmp: { value: 0 }, uSlosh: { value: new T3.Vector2(0, 0) } } });
-    var glassMat = new T3.ShaderMaterial({ vertexShader: vert, fragmentShader: glassFrag, side: T3.DoubleSide, transparent: true, depthWrite: false });
+    var wineMat = new T3.ShaderMaterial({ vertexShader: vert, fragmentShader: wineFrag, side: T3.DoubleSide, uniforms: { uEnv: { value: crt.texture }, uC: { value: new T3.Color(wines[wineIdx].color) }, uLevel: { value: LEVEL }, uTime: { value: 0 }, uAmp: { value: 0 }, uSlosh: { value: new T3.Vector2(0, 0) } } });
+    var glassMat = new T3.MeshPhysicalMaterial({
+      color: 0x000000, metalness: 0, roughness: 0.035, ior: 1.5, envMap: env, envMapIntensity: 1.0, side: T3.DoubleSide,
+      transparent: true, depthWrite: false, blending: T3.CustomBlending, blendEquation: T3.AddEquation,
+      blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendSrcAlpha: T3.ZeroFactor, blendDstAlpha: T3.OneFactor
+    });
     var wine = new T3.Mesh(new T3.LatheGeometry(winePts, SEG), wineMat); wine.renderOrder = 1;
     var shell = new T3.Mesh(new T3.LatheGeometry(shellPts, SEG), glassMat); shell.renderOrder = 2;
     var pivot = new T3.Group(); pivot.add(wine); pivot.add(shell);
     scene.add(pivot);
-    var floorMat = new T3.ShaderMaterial({ vertexShader: 'varying vec2 vP;void main(){vP=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: floorFrag, transparent: true, depthWrite: false, uniforms: { uC: { value: new T3.Vector2(0, 0) } } });
-    var floor = new T3.Mesh(new T3.PlaneGeometry(12, 12), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.renderOrder = 0;
-    scene.add(floor);
+
+    /* контактная тень и тёплый отсвет вина на столе */
+    var floorVert = 'varying vec2 vP;void main(){vP=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
+    var shadowMat = new T3.ShaderMaterial({ vertexShader: floorVert, transparent: true, depthWrite: false, uniforms: { uC: { value: new T3.Vector2(0, 0) } }, fragmentShader: [
+      'uniform vec2 uC;varying vec2 vP;',
+      'void main(){vec2 d=(vP-uC);float r=length(d/vec2(1.,.9));',
+      ' float core=smoothstep(.62,.3,r); float soft=smoothstep(1.7,.2,r);',
+      ' gl_FragColor=vec4(.02,.008,.004,clamp(core*.8+soft*.42,0.,.88));}'].join('\n') });
+    var pool = new T3.ShaderMaterial({ vertexShader: floorVert, transparent: true, depthWrite: false, blending: T3.CustomBlending, blendEquation: T3.AddEquation, blendSrc: T3.OneFactor, blendDst: T3.OneFactor, blendSrcAlpha: T3.ZeroFactor, blendDstAlpha: T3.OneFactor,
+      uniforms: { uC: { value: new T3.Vector2(0, 0) }, uCol: { value: new T3.Vector3(0.5, 0.1, 0.1) } }, fragmentShader: [
+        'uniform vec2 uC;uniform vec3 uCol;varying vec2 vP;',
+        'void main(){vec2 d=(vP-uC-vec2(.75,.5))/vec2(.8,.5);float s=exp(-dot(d,d)*1.6);',
+        ' vec2 e=(vP-uC)/vec2(2.,1.5);float f=smoothstep(1.,.2,length(e));gl_FragColor=vec4(uCol*s*f*.55,1.);}'].join('\n') });
+    var floorG = new T3.PlaneGeometry(12, 12);
+    var floor = new T3.Mesh(floorG, shadowMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; floor.renderOrder = 0;
+    var floor2 = new T3.Mesh(floorG, pool); floor2.rotation.x = -Math.PI / 2; floor2.position.y = -0.001; floor2.renderOrder = 3;
+    scene.add(floor); scene.add(floor2);
 
     function fit() {
       var w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return;
@@ -420,12 +498,14 @@
       S.amp = clamp(S.amp + (Math.abs(acc) * 0.0009 + Math.abs(S.sv) * 0.01) * dt * 60 * 0.3, 0, 1) * Math.exp(-dt * 1.4);
       pivot.rotation.z = -S.tilt;
       wineMat.uniforms.uSlosh.value.set(S.s, Math.sin(S.t * 1.3) * 0.01 * (0.3 + S.amp));
-      wineMat.uniforms.uAmp.value = S.amp + (RM ? 0 : 0.12);
-      wineMat.uniforms.uLevel.value = 1.95 - Math.abs(S.tilt) * 0.3;
+      wineMat.uniforms.uAmp.value = S.amp + (RM ? 0 : 0.1);
+      wineMat.uniforms.uLevel.value = LEVEL - Math.abs(S.tilt) * 0.3;
       wineMat.uniforms.uTime.value = S.t;
-      floorMat.uniforms.uC.value.set(-Math.sin(S.tilt) * 0.5, 0);
+      var sx = -Math.sin(S.tilt) * 0.5;
+      shadowMat.uniforms.uC.value.set(sx, 0); pool.uniforms.uC.value.set(sx, 0);
       cur.lerp(tgt, 1 - Math.exp(-dt * 4));
-      wineMat.uniforms.uColor.value.copy(cur);
+      wineMat.uniforms.uC.value.copy(cur);
+      pool.uniforms.uCol.value.set(Math.pow(cur.r, 0.32) * 0.7, Math.pow(cur.g, 0.32) * 0.5, Math.pow(cur.b, 0.32) * 0.5);
     }
     var running = false, vis = true, raf = 0, last = 0;
     function loop(now) {
@@ -470,6 +550,90 @@
   }
   try { initGlass(); } catch (err) { html.classList.add('nogl'); if (window.console) console.error('glass', err); }
 
+  /* ---------- бутылка (сцена «Ботелья») ---------- */
+  var botApi = null;
+  function labelCanvas() {
+    var W = 1000, H = 1250, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#ece3d1'; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 9000; i++) { g.fillStyle = 'rgba(' + (90 + Math.random() * 60 | 0) + ',70,40,' + (Math.random() * 0.05).toFixed(3) + ')'; g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 2, 1 + Math.random() * 2); }
+    g.strokeStyle = '#2a1e17'; g.lineWidth = 2; g.strokeRect(46, 46, W - 92, H - 92);
+    g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
+    g.textAlign = 'center'; g.fillStyle = '#1b1410';
+    var sp = function (txt, x, y, font, ls) { g.font = font; if ('letterSpacing' in g) g.letterSpacing = ls + 'px'; g.fillText(txt, x + (ls ? ls / 2 : 0), y); if ('letterSpacing' in g) g.letterSpacing = '0px'; };
+    sp('BODEGA', W / 2, 168, '500 34px Onest, sans-serif', 14);
+    g.fillStyle = '#5b1626'; g.fillRect(W / 2 - 24, 202, 48, 2);
+    g.fillStyle = '#1b1410';
+    sp('Tajo Alto', W / 2, 398, 'italic 400 170px Spectral, Georgia, serif', 0);
+    g.fillStyle = '#5b1626'; sp('TEMPRANILLO', W / 2, 520, '500 40px Onest, sans-serif', 12);
+    g.fillStyle = '#1b1410'; g.fillRect(150, 590, W - 300, 1.5);
+    sp('Ronda · Andalucía', W / 2, 676, 'italic 400 48px Spectral, Georgia, serif', 1);
+    sp('2021', W / 2, 840, '400 150px Spectral, Georgia, serif', 4);
+    g.fillRect(150, 900, W - 300, 1.5);
+    sp('VINO DE MONTAÑA · 740 M', W / 2, 984, '500 27px Onest, sans-serif', 7);
+    sp('14,0 % VOL · 750 ML', W / 2, 1040, '500 27px Onest, sans-serif', 7);
+    g.fillStyle = 'rgba(27,20,16,.55)'; sp('concepto · empresa ficticia', W / 2, 1150, '400 22px Onest, sans-serif', 3);
+    return c;
+  }
+  function initBottle() {
+    var wrap = $('#botWrap'), canvas = $('#bot');
+    if (!wrap || !canvas || !GL_OK) return null;
+    var T3 = THREE, renderer;
+    try { renderer = makeRenderer(canvas); } catch (e) { return null; }
+    if (!renderer) return null;
+    var scene = new T3.Scene(), cam = new T3.PerspectiveCamera(24, 1, 0.1, 60);
+    var studio = buildStudio(T3), env = envFrom(renderer, T3, studio);
+    var H = 3.1;
+    var ctrl = [[0.001, 0], [0.3, 0], [0.352, 0.018], [0.376, 0.07], [0.378, 0.3], [0.378, 0.6], [0.378, 0.9], [0.378, 1.2], [0.378, 1.5], [0.378, 1.7], [0.368, 1.86], [0.33, 2.02], [0.25, 2.14], [0.16, 2.24], [0.112, 2.34], [0.098, 2.5], [0.096, 2.78], [0.104, 2.86], [0.1, 2.9], [0.001, 2.9]];
+    var glassP = smoothProfile(T3, ctrl, 360);
+    var gmat = new T3.MeshPhysicalMaterial({ color: 0x090706, metalness: 0, roughness: 0.07, clearcoat: 1, clearcoatRoughness: 0.04, ior: 1.5, envMap: env, envMapIntensity: 1.9, side: T3.FrontSide });
+    var bottle = new T3.Mesh(new T3.LatheGeometry(glassP, 128), gmat);
+    /* капсула из фольги */
+    var capP = smoothProfile(T3, [[0.103, 2.2], [0.101, 2.32], [0.1, 2.5], [0.101, 2.8], [0.108, 2.92], [0.108, 3.02], [0.098, 3.08], [0.001, 3.085]], 80);
+    var cmat = new T3.MeshPhysicalMaterial({ color: 0x4a1220, metalness: 0.7, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.2, envMap: env, envMapIntensity: 1.3, side: T3.DoubleSide });
+    var capsule = new T3.Mesh(new T3.LatheGeometry(capP, 96), cmat);
+    var grp = new T3.Group(); grp.add(bottle); grp.add(capsule);
+    /* этикетка: холст с тонкой типографикой */
+    var ltex = new T3.CanvasTexture(labelCanvas()); ltex.colorSpace = T3.SRGBColorSpace; ltex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); ltex.generateMipmaps = true; ltex.minFilter = T3.LinearMipmapLinearFilter;
+    var redraw = function () { ltex.image = labelCanvas(); ltex.needsUpdate = true; };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('italic 400 100px Spectral'), document.fonts.load('400 100px Spectral'), document.fonts.load('500 30px Onest')]).then(redraw).catch(function () {});
+    var lmat = new T3.MeshStandardMaterial({ map: ltex, roughness: 0.8, metalness: 0, envMap: env, envMapIntensity: 0.5, emissive: 0xffffff, emissiveMap: ltex, emissiveIntensity: 0.42 });
+    var label = new T3.Mesh(new T3.CylinderGeometry(0.385, 0.385, 0.84, 96, 1, true, -0.84, 1.68), lmat);
+    label.position.y = 0.92; grp.add(label);
+    var back = new T3.Mesh(new T3.CylinderGeometry(0.385, 0.385, 0.5, 48, 1, true, Math.PI - 0.5, 1.0), new T3.MeshStandardMaterial({ color: 0xe6dcc8, roughness: 0.82, envMap: env, envMapIntensity: 0.5 }));
+    back.position.y = 1.05; grp.add(back);
+    scene.add(grp);
+    /* тень на столе */
+    var sh = new T3.Mesh(new T3.PlaneGeometry(8, 8), new T3.ShaderMaterial({ transparent: true, depthWrite: false,
+      vertexShader: 'varying vec2 vP;void main(){vP=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'varying vec2 vP;void main(){float r=length(vP/vec2(1.,.9));gl_FragColor=vec4(.02,.008,.004,clamp(smoothstep(.5,.3,r)*.85+smoothstep(1.6,.2,r)*.45,0.,.9));}' }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = -0.002; scene.add(sh);
+    var FOV = 24 * Math.PI / 180;
+    function fit() {
+      var w = wrap.clientWidth, h = wrap.clientHeight; if (!w || !h) return;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+      cam.aspect = w / h; var th = Math.tan(FOV / 2);
+      var d = Math.max(3.35 / (2 * th), 1.0 / (cam.aspect * 2 * th));
+      cam.position.set(0, 1.5 + Math.sin(0.1) * d, Math.cos(0.1) * d); cam.lookAt(0, 1.5, 0); cam.updateProjectionMatrix();
+    }
+    fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap);
+    var run = false, raf = 0, t0 = 0, ang = 0, active = false;
+    function loop(now) {
+      if (!run) return; raf = requestAnimationFrame(loop);
+      var dt = Math.min(0.05, (now - t0) / 1000 || 0.016); t0 = now;
+      ang += dt * (RM ? 0 : 0.24); grp.rotation.y = ang;
+      renderer.render(scene, cam);
+    }
+    var api = {
+      set: function (on) { active = on; if (on && !run && !document.hidden) { run = true; t0 = performance.now(); raf = requestAnimationFrame(loop); } if (!on) { run = false; cancelAnimationFrame(raf); } },
+      render: function () { grp.rotation.y = ang; renderer.render(scene, cam); }
+    };
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { run = false; cancelAnimationFrame(raf); } else if (active) api.set(true); });
+    canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); run = false; html.classList.add('nobot'); });
+    wrap.classList.add('on');
+    return api;
+  }
+
   /* ---------- маркизы ---------- */
   var mqs = [];
   function mqLayout() {
@@ -508,32 +672,17 @@
     l.textContent = tx(desc ? 'ter.dep' : 'ter.alt');
   }
 
-  /* ---------- сцена «Терруар» ---------- */
+  /* ---------- сцена «Терруар»: спуск по слоям, подъём — фото с параллаксом ---------- */
   function initTerroir() {
-    var svgNS = 'http://www.w3.org/2000/svg';
-    // листья: оборачиваем в группы, чтобы масштабировать от основания
-    $$('#leaves use').forEach(function (u) {
-      var g = document.createElementNS(svgNS, 'g'); g.setAttribute('transform', u.getAttribute('transform')); u.removeAttribute('transform');
-      u.parentNode.insertBefore(g, u); g.appendChild(u); u.setAttribute('class', 'lf');
-    });
-    // гроздь
-    var cl = $('#cluster'), rows = [4, 5, 4, 3, 2, 1], hs = '';
-    hs += '<path class="ln" d="M520 340v14" stroke-width="5"/>';
-    rows.forEach(function (n, j) { for (var i = 0; i < n; i++) { var cx = 520 + (i - (n - 1) / 2) * 29, cy = 366 + j * 24; hs += '<g class="gr"><circle cx="' + cx + '" cy="' + cy + '" r="15.5" fill="url(#gb)" stroke="#1a0510" stroke-width=".6"/><circle cx="' + (cx - 5) + '" cy="' + (cy - 6) + '" r="3.2" fill="#fff" opacity=".35"/></g>'; } });
-    cl.innerHTML = hs;
-    if (NOMO) return;
-
-    var st = $$('.st'), up = $('#terUp');
+    if (NOMO) { botApi = initBottle(); if (!botApi) html.classList.add('nobot'); else botApi.render(); return; }
+    var st = $$('.st'), up = $('#terUp'), ua = $$('.ua'), upCaps = $$('#terUp .cap');
     gsap.set(st.slice(1), { clipPath: 'inset(100% 0% 0% 0%)' });
     gsap.set(up, { clipPath: 'circle(0% at 50% 100%)' });
-    var paths = $$('#roots path, #trunk, #canes path');
-    paths.forEach(function (p) { p.style.strokeDasharray = '1'; p.style.strokeDashoffset = '1'; });
-    var upCaps = $$('#terUp .cap');
-    gsap.set(upCaps, { autoAlpha: 0, y: 36 });
-    gsap.set('.lf', { scale: 0, transformOrigin: '50% 100%' });
-    gsap.set('.gr', { scale: 0, transformOrigin: '50% 50%' });
-    gsap.set('#bottle', { y: 160 + 560 });
-
+    gsap.set(ua.slice(1), { clipPath: 'inset(0% 0% 0% 100%)' });
+    gsap.set('.uw', { clipPath: 'inset(100% 0% 0% 0%)' });
+    gsap.set(upCaps, { autoAlpha: 0, y: 28 });
+    gsap.set('#botWrap', { autoAlpha: 0, y: 70 });
+    var botTried = false;
     var span = function () { return innerHeight * (MOBILE ? 6.4 : 8.6); };
     tlTer = gsap.timeline({
       defaults: { ease: 'none' },
@@ -543,11 +692,13 @@
           lastT = tlTer.time(); setDepth(lastT);
           $('#terRuler').style.setProperty('--ry', (-lastT * 90) + 'px');
           $('#terBar').style.transform = 'scaleX(' + self.progress.toFixed(4) + ')';
+          if (!botTried && lastT > 11) { botTried = true; botApi = initBottle(); if (!botApi) html.classList.add('nobot'); }
+          if (botApi) botApi.set(lastT > 12.6);
         }
       }
     });
     var tl = tlTer;
-        tl.fromTo(st[0].querySelector('img'), { yPercent: 6 }, { yPercent: -6, duration: 1.4 }, 0);
+    tl.fromTo(st[0].querySelector('img'), { yPercent: 6 }, { yPercent: -6, duration: 1.4 }, 0);
     [1, 2, 3].forEach(function (i) {
       var t0 = i * 2 - 1;
       tl.to(st[i], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power1.inOut' }, t0);
@@ -556,19 +707,22 @@
     });
     tl.to('.ter-h, .ter-ruler', { autoAlpha: 0, duration: 0.6 }, 7);
     tl.to(up, { clipPath: 'circle(150% at 50% 100%)', duration: 1.4, ease: 'power1.inOut' }, 7);
-    tl.fromTo('#terUp > img', { scale: 1.2 }, { scale: 1, duration: 8 }, 7);
-    var step = function (i, a, o) { tl.fromTo(upCaps[i], { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, duration: 0.5 }, a); if (o) tl.to(upCaps[i], { autoAlpha: 0, y: -24, duration: 0.4 }, o); };
-    step(0, 8.3, 9.5);
-    tl.to('#roots path', { strokeDashoffset: 0, stagger: 0.12, duration: 0.7 }, 8.3);
-    tl.to('#trunk', { strokeDashoffset: 0, duration: 1.3 }, 9);
-    step(1, 10, 11.2);
-    tl.to('#canes path', { strokeDashoffset: 0, stagger: 0.25, duration: 0.8 }, 10.2);
-    tl.to('.lf', { scale: 1, stagger: 0.1, duration: 0.6, ease: 'back.out(1.7)' }, 10.6);
-    step(2, 11.7, 12.7);
-    tl.to('.gr', { scale: 1, stagger: { each: 0.06, from: 'start' }, duration: 0.5, ease: 'back.out(2)' }, 11.9);
-    step(3, 13.2);
-    tl.to('#bottle', { y: 160, duration: 1.4, ease: 'power2.out' }, 13.2);
-    tl.to({}, { duration: 1 }, 14.6);
+    /* подъём: четыре кадра, шторка вбок, Ken Burns и контр-параллакс окна */
+    var starts = [7, 9.5, 11.2, 12.7], ends = [10.4, 12.6, 14.3, 16];
+    ua.forEach(function (el, i) {
+      var ub = el.querySelector(':scope > .ub'), w = el.querySelector('.uw'), wi = el.querySelector('.uw .ub');
+      if (i > 0) tl.to(el, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut' }, starts[i]);
+      var dir = i % 2 ? -1 : 1;
+      tl.fromTo(ub, { scale: 1.18, xPercent: -2.5 * dir, yPercent: 1.5 }, { scale: 1.03, xPercent: 2.5 * dir, yPercent: -1.5, duration: ends[i] - starts[i] }, starts[i]);
+      if (w) {
+        tl.to(w, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.out' }, starts[i] + 0.55);
+        tl.fromTo(wi, { scale: 1.25, yPercent: 7 }, { scale: 1.02, yPercent: -7, duration: ends[i] - starts[i] }, starts[i] + 0.4);
+      }
+    });
+    var step = function (i, a, o) { tl.fromTo(upCaps[i], { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out' }, a); if (o) tl.to(upCaps[i], { autoAlpha: 0, y: -22, duration: 0.4 }, o); };
+    step(0, 8.1, 9.3); step(1, 10.1, 11.9); step(2, 11.8, 13.5); step(3, 13.4);
+    tl.to('#botWrap', { autoAlpha: 1, y: 0, duration: 1.3, ease: 'power3.out' }, 13.3);
+    tl.to({}, { duration: 1 }, 15.6);
   }
 
   /* ---------- горизонтальная лента «Год урожая» ---------- */
