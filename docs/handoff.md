@@ -44,3 +44,6 @@ Kart&Fun целиком (v7 + `audio.js`) перенесён из ветки `in
 
 ## Vado Rods (чат `vigilant-hamilton-4qs0cw`, 2026-12-05)
 Готово и опубликовано: `rods/` (кинопролёт на WebGL без видео, каталог, подбор), карточка в корне, `docs/rods.md`. Осталось: владельцу посмотреть на iPhone (плавность пролёта). Если появятся реальные видео (Kling/Runway) — можно заменить кадры на покадровую секвенцию. Ссылка: https://womegaw.github.io/portfolio/rods/
+
+## Jarvis — голосовой помощник Telegram (чат `session_019NgRZzU19tLMWZaLqY3LCj`, 2026-12-05)
+Отдельный закрытый репозиторий `WOmegaW/jarvis-voice-bot` (заготовка: CLAUDE.md, README). План: `plans/jarvis-voice.md`. Решения: голосовые MP3 (не звонки), Telegram Business-бот (у владельца Premium), мужской голос, хостинг — бесплатный PythonAnywhere (webhook; реплики заранее озвучены, без вызова Claude из бота). Осталось: сценарий и реплики, озвучка MP3, бот, автообновление (по образцу `WOmegaW/telegram-bots`), токен бота владелец вводит сам на сервере.
