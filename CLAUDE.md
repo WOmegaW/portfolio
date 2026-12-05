@@ -44,6 +44,7 @@
 | `watchmaker/` | `docs/watchmaker.md` |
 | `jewelry/` | `docs/jewelry.md` |
 | `bodega/` | `docs/bodega.md` |
+| `rods/` | `docs/rods.md` |
 | `k-b96005d37005/` | `docs/kartfun.md` |
 
 Новые правила по проекту дописывать в его `docs/<проект>.md`, сюда — только общие.
