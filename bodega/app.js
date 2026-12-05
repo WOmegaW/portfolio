@@ -299,7 +299,7 @@
   /* ---------- выбор сорта ---------- */
   var glassApi = null;
   function setWine(i) {
-    if (i === wineIdx && glassApi && glassApi.ready) { if (glassApi) glassApi.kick(); return; }
+    if (i === wineIdx && glassApi && glassApi.ready) { glassApi.setColor(wines[i].color); return; }
     wineIdx = i;
     $$('#vsw button').forEach(function (b, k) { b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
     updateWines();
@@ -399,36 +399,89 @@
     var shellPts = outer.concat(lip, inner.slice().reverse(), bottom.slice().reverse());
     var winePts = [new T3.Vector2(0.001, floorY + 0.006)].concat(bottom.slice(1).map(function (p) { return new T3.Vector2(Math.max(0.001, p.x - 0.004), p.y + 0.006); }), offsetIn(inner, 0.004).slice(1).filter(function (p) { return p.y < 3.0; }));
     winePts.push(new T3.Vector2(0.001, 3.0));
-    var SEG = 128, LEVEL = 2.02;
+    var SEG = 128, LEVEL = 2.02, LOWL = 1.8, EMPTY = floorY + 0.05, JTOP = 4.7, JG = 52;
+    /* таблица внутреннего радиуса по высоте: стенки для height-field */
+    var RT_N = 160, RT_Y0 = 1.4, RT_Y1 = 3.06, RT = new Float32Array(RT_N + 1);
+    (function () {
+      var j = 0;
+      for (var i = 0; i <= RT_N; i++) {
+        var y = RT_Y0 + (RT_Y1 - RT_Y0) * i / RT_N;
+        while (j < inner.length - 2 && inner[j + 1].y < y) j++;
+        var a = inner[j], b = inner[j + 1];
+        RT[i] = a.x + (b.x - a.x) * clamp((y - a.y) / ((b.y - a.y) || 1), 0, 1);
+      }
+    })();
+    function rin(y) { var f = clamp((y - RT_Y0) / (RT_Y1 - RT_Y0), 0, 1) * RT_N, i = Math.min(RT_N - 1, f | 0); return RT[i] + (RT[i + 1] - RT[i]) * (f - i) - 0.004; }
 
-    var vert = 'varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vL=position;gl_Position=projectionMatrix*viewMatrix*w;}';
-    var wineFrag = [
-      'uniform samplerCube uEnv;uniform vec3 uC;uniform float uLevel;uniform float uTime;uniform float uAmp;uniform vec2 uSlosh;',
-      'varying vec3 vW;varying vec3 vN;varying vec3 vL;',
-      'float hgt(vec2 p){float w=sin(p.x*7.+uTime*5.)*sin(p.y*6.-uTime*4.2)+.6*sin((p.x+p.y)*11.+uTime*7.)+.4*sin(length(p)*16.-uTime*6.);return uLevel+dot(uSlosh,p)+uAmp*.013*w;}',
+    /* ---- шейдеры ---- */
+    var shCommon = [
+      'uniform samplerCube uEnv;uniform sampler2D uH;uniform float uLevel;uniform vec2 uSlosh;',
+      'vec4 hs(vec2 p){return texture2D(uH,p*.694444+.5);}',
+      'float hgt(vec2 p){vec4 t=hs(p);return uLevel+uSlosh.x*p.x+uSlosh.y*p.y+(t.b-.5)*.16;}',
       'vec3 E(vec3 d,float l){return textureCubeLodEXT(uEnv,d,l).rgb;}',
-      'float F(float c,float f0){return f0+(1.-f0)*pow(1.-c,5.);}',
-      'vec3 absorb(vec3 bl,float L){return bl*pow(uC,vec3(max(L,.12)/.66));}',
+      'float F(float c,float f0){return f0+(1.-f0)*pow(1.-c,5.);}'
+    ].join('\n');
+    var vert = 'varying vec3 vW;varying vec3 vN;varying vec3 vL;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);vL=position;gl_Position=projectionMatrix*viewMatrix*w;}';
+    var wineFrag = shCommon + '\n' + [
+      'uniform vec3 uC0;uniform vec3 uC1;uniform vec3 uC2;uniform float uP1;uniform float uP2;uniform float uFlat;',
+      'uniform float uTime;uniform vec3 uJet;uniform float uBot;uniform float uCx;',
+      'varying vec3 vW;varying vec3 vN;varying vec3 vL;',
+      'float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}',
+      'float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
+      ' return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),',
+      '            mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}',
+      /* доля нового вина в точке: колонна под струёй + заполнение снизу вверх, всё с шумом и расширяющейся кромкой */
+      'float mixF(vec3 p,float u,float n){',
+      ' if(uFlat>.5) return u;',
+      ' float H=max(uLevel-uBot,.2); float d=clamp((uLevel-p.y)/H,0.,1.2);',
+      ' float rr=length(p.xz-uJet.xy)+n*.22;',
+      ' float head=smoothstep(0.,.3,u)*1.35-.12;',
+      ' float w=.07+.28*d*d;',
+      ' float pl=smoothstep(w,w*.35,rr)*smoothstep(head,head-.22,d+n*.14)*smoothstep(0.,.06,u);',
+      ' float yb=mix(uBot-.3,uLevel+.22,smoothstep(.04,.92,u));',
+      ' float e=.05+.14*u;',
+      ' float bk=smoothstep(yb+e,yb-e,p.y+n*.17);',
+      ' return clamp(max(max(pl,bk),smoothstep(.9,1.,u)),0.,1.);}',
+      'vec3 wcol(vec3 p){',
+      ' vec3 q=p*vec3(5.5,4.,5.5)+vec3(uTime*.25,-uTime*.6,uTime*.1);',
+      ' float n=vn(q)*.62+vn(q*2.3+7.1)*.38-.5;',
+      ' return mix(mix(uC0,uC1,mixF(p,uP1,n)),uC2,mixF(p,uP2,-n));}',
+      'vec3 absorb(vec3 bl,float L,vec3 c){return bl*pow(c,vec3(clamp(L,.1,.8)/.66));}',
+      'float bub(vec2 p){vec2 g=p*40.;vec2 i=floor(g),f=fract(g)-.5;float h=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453);',
+      ' vec2 o=(vec2(fract(h*7.13),fract(h*3.71))-.5)*.55;float r=.2+.22*fract(h*13.7);float d=length(f-o);',
+      ' return smoothstep(r,r*.6,d)*(.55+.45*smoothstep(r*.55,r,d));}',
       'void main(){',
       ' float pl=hgt(vW.xz); if(vW.y>pl) discard;',
       ' vec3 V=normalize(cameraPosition-vW); vec3 col;',
       ' if(gl_FrontFacing){',
       '  vec3 N=normalize(vN); float nd=clamp(dot(N,V),0.,1.);',
+      '  vec3 C=wcol(vW);',
       '  float L=2.*length(vL.xz)*nd;',
       '  vec3 T=refract(-V,N,1./1.34); vec3 bl=E(normalize(vec3(T.x,abs(T.y)*.4+.32,T.z)),4.)*1.75+vec3(.04,.016,.01);',
-      '  col=absorb(bl,L);',
-      '  col*=1.-.62*pow(1.-nd,2.6);',
+      '  col=absorb(bl,L,C);',
+      '  col*=1.-.55*pow(1.-nd,2.6);',
       '  float dp=pl-vW.y; float m=exp(-pow(dp/.018,2.));',
-      '  col=mix(col,col*.5+uC*.5*bl,m*.45); col+=m*vec3(.16,.07,.06)*pow(1.-nd,.6);',
+      '  col=mix(col,col*.5+C*.5*bl,m*.45); col+=m*vec3(.16,.07,.06)*pow(1.-nd,.6);',
       '  col+=E(reflect(-V,N),0.)*F(nd,.025);',
       ' } else {',
       '  vec3 ro=cameraPosition; vec3 rd=normalize(vW-ro); float t=(uLevel-ro.y)/rd.y; vec3 pp=ro+rd*t;',
-      '  float e=.012; float h0=hgt(pp.xz); vec3 n=normalize(vec3(-(hgt(pp.xz+vec2(e,0.))-h0)/e,1.,-(hgt(pp.xz+vec2(0.,e))-h0)/e));',
+      '  t=(hgt(pp.xz)-ro.y)/rd.y; pp=ro+rd*t;',
+      '  vec4 tx=hs(pp.xz);',
+      '  vec3 n=normalize(vec3(-(uSlosh.x+(tx.r-.5)*2.),1.,-(uSlosh.y+(tx.g-.5)*2.)));',
       '  float c=clamp(dot(n,-rd),0.,1.); float f=F(c,.02);',
       '  vec3 bl=E(normalize(vec3(rd.x*.6,.4,rd.z)),4.)*1.75+vec3(.04,.016,.01);',
+      '  vec3 C=sqrt(wcol(pp)*wcol(vW));',
       '  float L=length(vW-pp);',
-      '  col=absorb(bl,L*.9)*(1.-f)+E(reflect(rd,n),0.)*f;',
-      '  float rimd=smoothstep(.5,.62,length(pp.xz)); col*=1.-rimd*.35;',
+      '  col=absorb(bl,L*.9,C)*(1.-f)+E(reflect(rd,n),0.)*f;',
+      '  float rimd=smoothstep(.5,.62,length(pp.xz-vec2(uCx,0.))); col*=1.-rimd*.3;',
+      '  float fm=tx.a;',
+      '  if(fm>.012){',
+      '   float b=bub(pp.xz)*.85+bub(pp.xz*2.2+vec2(4.7,1.3))*.55;',
+      '   float fa=clamp(fm*(.3+b*1.15)*1.3,0.,1.);',
+      '   vec3 lit=E(n,3.)*1.2+.18;',
+      '   vec3 fc=(C*2.6+vec3(.2,.085,.075))*lit+E(reflect(rd,n),1.)*.14*b;',
+      '   col=mix(col,fc,fa*.88);',
+      '  }',
       ' }',
       ' gl_FragColor=vec4(col,1.);',
       ' #include <tonemapping_fragment>',
@@ -436,7 +489,103 @@
       '}'
     ].join('\n');
 
-    var wineMat = new T3.ShaderMaterial({ vertexShader: vert, fragmentShader: wineFrag, side: T3.DoubleSide, uniforms: { uEnv: { value: crt.texture }, uC: { value: new T3.Color(wines[wineIdx].color) }, uLevel: { value: LEVEL }, uTime: { value: 0 }, uAmp: { value: 0 }, uSlosh: { value: new T3.Vector2(0, 0) } } });
+    /* ---- height-field 64x64: волновое уравнение, стенки по профилю бокала ---- */
+    var GN = 64, GD = 0.72, GDX = 2 * GD / GN, GNN = GN * GN;
+    var gh = new Float32Array(GNN), gv = new Float32Array(GNN), gl = new Float32Array(GNN), gf = new Float32Array(GNN);
+    var gmask = new Uint8Array(GNN), gd = new Float32Array(GNN), gmen = new Float32Array(GNN), gtex = new Uint8Array(GNN * 4);
+    var gwall = new Int32Array(GNN), gwnx = new Float32Array(GNN), gwn = 0;
+    var gcx = new Float32Array(GN), gcz = new Float32Array(GN);
+    for (var gi = 0; gi < GN; gi++) { gcx[gi] = -GD + (gi + 0.5) * GDX; }
+    for (var gk = 0; gk < GNN; gk++) { gtex[gk * 4] = 128; gtex[gk * 4 + 1] = 128; gtex[gk * 4 + 2] = 128; }
+    var hTex = new T3.DataTexture(gtex, GN, GN, T3.RGBAFormat);
+    hTex.magFilter = hTex.minFilter = T3.LinearFilter; hTex.generateMipmaps = false; hTex.needsUpdate = true;
+    var MEN_A = 0.026, MEN_L = 0.04, WK = 0.3;      // мениск, (c·dt/dx)^2
+    function maskUpdate(level, tilt) {
+      var st = Math.sin(tilt), ct = Math.cos(tilt); gwn = 0;
+      for (var j = 0; j < GN; j++) {
+        var z = gcx[j];
+        for (var i = 0; i < GN; i++) {
+          var k = j * GN + i, x = gcx[i];
+          var lx = x * ct - level * st, ly = x * st + level * ct;
+          var d = rin(ly) - Math.sqrt(lx * lx + z * z);
+          gd[k] = d;
+          var on = d > -GDX * 0.55 ? 1 : 0;
+          if (on && !gmask[k]) { gh[k] = 0; gv[k] = 0; }
+          if (!on) { gh[k] = 0; gv[k] = 0; gf[k] = 0; }
+          gmask[k] = on;
+          gmen[k] = on ? MEN_A * Math.exp(-Math.max(d, 0) / MEN_L) : MEN_A;
+          if (on && d < GDX * 1.3) { var cx = level * st / ct, ox = x - cx, rr = Math.sqrt(ox * ox + z * z) || 1; gwall[gwn] = k; gwnx[gwn++] = ox / rr; }
+        }
+      }
+    }
+    function waveStep(dt, damp) {
+      var i, j, k, h, s, c;
+      for (j = 0; j < GN; j++) for (i = 0; i < GN; i++) {
+        k = j * GN + i; if (!gmask[k]) { gl[k] = 0; continue; }
+        h = gh[k]; s = 0; c = 0;
+        if (i > 0 && gmask[k - 1]) { s += gh[k - 1]; c++; }
+        if (i < GN - 1 && gmask[k + 1]) { s += gh[k + 1]; c++; }
+        if (j > 0 && gmask[k - GN]) { s += gh[k - GN]; c++; }
+        if (j < GN - 1 && gmask[k + GN]) { s += gh[k + GN]; c++; }
+        gl[k] = s - c * h;
+      }
+      var dm = Math.exp(-damp * dt);
+      for (k = 0; k < GNN; k++) {
+        if (!gmask[k]) continue;
+        gv[k] = (gv[k] + WK * gl[k]) * dm;
+        gh[k] += gv[k] + 0.07 * gl[k];
+      }
+    }
+    /* поверхность -> текстура: R,G — наклон, B — высота, A — пена */
+    function encodeTex() {
+      var mean = 0, cnt = 0, k, i, j;
+      for (k = 0; k < GNN; k++) if (gmask[k]) { mean += gh[k]; cnt++; }
+      mean = cnt ? mean / cnt : 0;
+      for (k = 0; k < GNN; k++) if (gmask[k]) gh[k] -= mean;
+      for (j = 0; j < GN; j++) for (i = 0; i < GN; i++) {
+        k = j * GN + i; var o = k * 4;
+        if (!gmask[k]) { gtex[o] = 128; gtex[o + 1] = 128; gtex[o + 2] = clamp((MEN_A / 0.16 + 0.5) * 255, 0, 255); gtex[o + 3] = 0; continue; }
+        var hc = gh[k] + gmen[k];
+        var hl = (i > 0 && gmask[k - 1]) ? gh[k - 1] + gmen[k - 1] : hc, hr = (i < GN - 1 && gmask[k + 1]) ? gh[k + 1] + gmen[k + 1] : hc;
+        var hu = (j > 0 && gmask[k - GN]) ? gh[k - GN] + gmen[k - GN] : hc, hd = (j < GN - 1 && gmask[k + GN]) ? gh[k + GN] + gmen[k + GN] : hc;
+        var sx = (hr - hl) / (2 * GDX), sz = (hd - hu) / (2 * GDX);
+        gtex[o] = clamp(sx * 0.5 + 0.5, 0, 1) * 255; gtex[o + 1] = clamp(sz * 0.5 + 0.5, 0, 1) * 255;
+        gtex[o + 2] = clamp(hc / 0.16 + 0.5, 0, 1) * 255; gtex[o + 3] = clamp(gf[k], 0, 1) * 255;
+      }
+      hTex.needsUpdate = true;
+    }
+    function foamStep(dt, jx, jz, jk, rim) {
+      var i, j, k, s, c, f;
+      for (j = 0; j < GN; j++) for (i = 0; i < GN; i++) {
+        k = j * GN + i; if (!gmask[k]) continue;
+        f = gf[k]; s = 0; c = 0;
+        if (i > 0 && gmask[k - 1]) { s += gf[k - 1]; c++; }
+        if (i < GN - 1 && gmask[k + 1]) { s += gf[k + 1]; c++; }
+        if (j > 0 && gmask[k - GN]) { s += gf[k - GN]; c++; }
+        if (j < GN - 1 && gmask[k + GN]) { s += gf[k + GN]; c++; }
+        if (c) f += (s / c - f) * Math.min(1, dt * 2.2);
+        if (jk > 0.01) { var dx = gcx[i] - jx, dz = gcx[j] - jz, g = Math.exp(-(dx * dx + dz * dz) / 0.006); f += jk * 4.5 * g * dt; }
+        if (rim > 0.01 && gd[k] < 0.07) f += rim * dt * 0.9 * Math.exp(-Math.max(gd[k], 0) / 0.03);
+        f -= dt * (0.05 + 0.3 * f * f + 0.06 * (1 - f) * f);
+        gf[k] = f < 0 ? 0 : (f > 1 ? 1 : f);
+      }
+    }
+    function bump(x, z, amp, rad) {
+      var r2 = rad * rad;
+      for (var j = 0; j < GN; j++) for (var i = 0; i < GN; i++) {
+        var k = j * GN + i; if (!gmask[k]) continue;
+        var dx = gcx[i] - x, dz = gcx[j] - z, q = (dx * dx + dz * dz) / r2;
+        if (q < 9) gh[k] += amp * Math.exp(-q);
+      }
+    }
+
+    var cW = function () { return new T3.Color(wines[wineIdx].color); };
+    var uSh = { uEnv: { value: crt.texture }, uH: { value: hTex }, uLevel: { value: LEVEL }, uSlosh: { value: new T3.Vector2(0, 0) } };
+    var wineMat = new T3.ShaderMaterial({ vertexShader: vert, fragmentShader: wineFrag, side: T3.DoubleSide, uniforms: {
+      uEnv: uSh.uEnv, uH: uSh.uH, uLevel: uSh.uLevel, uSlosh: uSh.uSlosh,
+      uC0: { value: cW() }, uC1: { value: cW() }, uC2: { value: cW() }, uP1: { value: 1 }, uP2: { value: 1 }, uFlat: { value: 0 },
+      uTime: { value: 0 }, uJet: { value: new T3.Vector3(0, 0, 0) }, uBot: { value: floorY }, uCx: { value: 0 }
+    } });
     var glassMat = new T3.MeshPhysicalMaterial({
       color: 0x000000, metalness: 0, roughness: 0.035, ior: 1.5, envMap: env, envMapIntensity: 1.0, side: T3.DoubleSide,
       transparent: true, depthWrite: false, blending: T3.CustomBlending, blendEquation: T3.AddEquation,
@@ -446,6 +595,78 @@
     var shell = new T3.Mesh(new T3.LatheGeometry(shellPts, SEG), glassMat); shell.renderOrder = 2;
     var pivot = new T3.Group(); pivot.add(wine); pivot.add(shell);
     scene.add(pivot);
+
+    /* струя: тонкая трубка с шейдером — сужается, дышит (капиллярные узлы), извивается, дуга от бутылки сверху справа */
+    var jetVert = [
+      'uniform float uYa;uniform float uYb;uniform float uTime;uniform float uR;uniform float uHead;uniform float uTail;uniform float uK;uniform vec3 uJet;',
+      'varying vec3 vW;varying vec3 vN;varying float vFade;',
+      'void main(){',
+      ' float v=position.y+.5; float y=mix(uYa,uYb,v); vec2 dir=normalize(position.xz+1e-5);',
+      ' float hh=smoothstep(1.4,4.6,y);',
+      ' float r=uR*mix(.55,1.,hh);',
+      ' r*=1.+(.03+.07*(1.-hh))*sin(y*21.+uTime*27.)+.04*sin(y*9.+uTime*13.);',
+      ' float hc=clamp((y-uHead)/.12,0.,1.); r*=sqrt(1.-(1.-hc)*(1.-hc));',
+      ' float tc=clamp((uTail-y)/.8,0.,1.); r*=pow(tc,.55);',
+      ' r*=uK;',
+      ' float arc=pow(max(y-2.6,0.)/1.9,2.)*.62;',
+      ' float sw=(sin(y*5.2+uTime*6.1)*.7+sin(y*11.3+uTime*9.)*.3)*(.005+.02*(1.-hh));',
+      ' float sz=cos(y*4.1+uTime*5.3)*(.004+.012*(1.-hh));',
+      ' vec3 w=vec3(uJet.x+arc+sw,y,uJet.y+sz)+vec3(dir.x,0.,dir.y)*r;',
+      ' vW=w; vN=vec3(dir.x,0.,dir.y);',
+      ' gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);',
+      ' vFade=smoothstep(0.,.16,(1.-gl_Position.y/gl_Position.w)*.5);',
+      '}'].join('\n');
+    var jetFrag = shCommon + '\n' + [
+      'uniform vec3 uCol;uniform float uMode;',
+      'varying vec3 vW;varying vec3 vN;varying float vFade;',
+      'void main(){',
+      ' if(vW.y<hgt(vW.xz)) discard;',
+      ' vec3 V=normalize(cameraPosition-vW); vec3 N=normalize(vN); float nd=clamp(dot(N,V),0.,1.);',
+      ' vec3 R=E(reflect(-V,N),0.); float fr=F(nd,.03);',
+      ' vec3 col; float a;',
+      ' if(uMode<.5){',
+      '  vec3 T=refract(-V,N,1./1.34); vec3 bl=E(normalize(vec3(T.x,abs(T.y)*.4+.32,T.z)),3.)*1.75+vec3(.04,.016,.01);',
+      '  float L=.26+.5*nd;',
+      '  col=bl*pow(uCol,vec3(L/.66))*.9+R*(fr*1.2+.04)+R*R*.5*pow(1.-nd,2.);',
+      '  a=.86*smoothstep(0.,.2,nd+.05);',
+      ' } else {',
+      '  col=R*(fr*1.3+.05); a=clamp(.1+fr*1.1,0.,.7);',
+      ' }',
+      ' gl_FragColor=vec4(col,a*vFade);',
+      ' #include <tonemapping_fragment>',
+      ' #include <encodings_fragment>',
+      '}'].join('\n');
+    var jetGeo = new T3.CylinderGeometry(1, 1, 1, 14, 56, true);
+    var jetU = {
+      uYa: { value: 2 }, uYb: { value: 4.7 }, uTime: { value: 0 }, uR: { value: 0.036 }, uHead: { value: 5 }, uTail: { value: 99 }, uK: { value: 1 },
+      uJet: wineMat.uniforms.uJet, uCol: { value: cW() }
+    };
+    function jetMat(mode, k) {
+      var u = {}; for (var n in uSh) u[n] = uSh[n]; for (var m in jetU) u[m] = jetU[m];
+      u.uMode = { value: mode }; u.uK = { value: k };
+      return new T3.ShaderMaterial({ vertexShader: jetVert, fragmentShader: jetFrag, uniforms: u, transparent: true, depthWrite: false });
+    }
+    var jetCore = new T3.Mesh(jetGeo, jetMat(0, 1)), jetFilm = new T3.Mesh(jetGeo, jetMat(1, 1.45));
+    jetCore.renderOrder = jetFilm.renderOrder = 1; jetCore.frustumCulled = jetFilm.frustumCulled = false;
+    jetCore.visible = jetFilm.visible = false;
+    scene.add(jetCore); scene.add(jetFilm);
+
+    /* брызги: частицы с баллистикой */
+    var NP = 150, pPos = new Float32Array(NP * 3), pVel = new Float32Array(NP * 3), pLife = new Float32Array(NP), pSz = new Float32Array(NP), pAl = new Float32Array(NP), pNext = 0;
+    for (var pi = 0; pi < NP; pi++) pPos[pi * 3 + 1] = -20;
+    var pGeo = new T3.BufferGeometry();
+    pGeo.setAttribute('position', new T3.BufferAttribute(pPos, 3).setUsage(T3.DynamicDrawUsage));
+    pGeo.setAttribute('aS', new T3.BufferAttribute(pSz, 1).setUsage(T3.DynamicDrawUsage));
+    pGeo.setAttribute('aA', new T3.BufferAttribute(pAl, 1).setUsage(T3.DynamicDrawUsage));
+    var pMat = new T3.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uPS: { value: 800 }, uCol: jetU.uCol },
+      vertexShader: 'attribute float aS;attribute float aA;uniform float uPS;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vA=aA;gl_PointSize=max(1.5,aS*uPS/-mv.z);gl_Position=projectionMatrix*mv;}',
+      fragmentShader: ['uniform vec3 uCol;varying float vA;void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5||vA<.01)discard;',
+        ' float a=smoothstep(.5,.34,d)*vA; vec3 col=pow(uCol,vec3(.5))*.6;',
+        ' col*=.7+.6*smoothstep(.5,.0,length(c-vec2(.1,-.12)));',
+        ' col+=vec3(1.,.9,.85)*smoothstep(.16,.0,length(c-vec2(-.14,-.16)))*.7;',
+        ' gl_FragColor=vec4(col,a);',
+        ' #include <tonemapping_fragment>', ' #include <encodings_fragment>', '}'].join('\n') });
+    var pts = new T3.Points(pGeo, pMat); pts.frustumCulled = false; pts.renderOrder = 1; scene.add(pts);
 
     /* контактная тень и тёплый отсвет вина на столе */
     var floorVert = 'varying vec2 vP;void main(){vP=position.xy*vec2(1.,-1.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';
@@ -470,42 +691,158 @@
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
       var th = Math.tan(FOV / 2);
-      var d = Math.max(3.95 / (2 * th), 3.0 / (cam.aspect * 2 * th));
+      var d = Math.max(4.5 / (2 * th), 3.0 / (cam.aspect * 2 * th));
+      pMat.uniforms.uPS.value = renderer.domElement.height / (2 * th);
       var el = 0.2;
-      cam.position.set(0, 1.5 + Math.sin(el) * d, Math.cos(el) * d);
-      cam.lookAt(0, 1.5, 0);
+      cam.position.set(0, 1.72 + Math.sin(el) * d, Math.cos(el) * d);
+      cam.lookAt(0, 1.72, 0);
       cam.updateProjectionMatrix();
     }
     fit();
     if (window.ResizeObserver) new ResizeObserver(fit).observe(wrap); else window.addEventListener('resize', fit);
 
-    /* состояние: пружина бокала + плеск */
-    var S = { tilt: 0, vel: 0, target: 0, s: 0, sv: 0, amp: 0, drag: false, nx: 0, hover: false, gyro: null, t: 0 };
-    var cur = new T3.Color(wines[wineIdx].color), tgt = new T3.Color(wines[wineIdx].color);
-    function kick(a) { S.sv += (a || 1.6); S.amp = Math.min(1, S.amp + 0.8); }
+    /* состояние: пружина бокала, плеск (2 оси), налив */
+    var S = { tilt: 0, vel: 0, target: 0, s: 0, sv: 0, sz: 0, szv: 0, drag: false, nx: 0, hover: false, gyro: null, t: 0 };
+    var C0 = cW(), C1 = cW(), C2 = cW(), P1 = 1, P2 = 1;
+    var PR = { t0: -99, L0: LEVEL, low: LOWL, empty: false, lvl: LEVEL, on: false };
+    var J = { a: 1e9, b: 1e9, k: 0, x: 0, spill: 0, rim: 0, prevHit: 0, acc: 0 };
+    var jcol = cW();
+    var DUR = 2.9;
+    var easeIO = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+    function pourTo(hex, opts) {
+      opts = opts || {};
+      var nc = new T3.Color(hex);
+      if (RM) {                                  // без налива: мягкая смена цвета
+        C0.copy(C1); C1.copy(C2); P1 = P2; C2.copy(nc); P2 = 0; wineMat.uniforms.uFlat.value = 1;
+        PR.t0 = S.t; PR.on = true; PR.flat = true; kick(1.0); return;
+      }
+      wineMat.uniforms.uFlat.value = 0; PR.flat = false;
+      if (opts.empty) { C0.copy(nc); C1.copy(nc); C2.copy(nc); P1 = 1; P2 = 1; } else { C0.copy(C1); C1.copy(C2); C2.copy(nc); P1 = P2; }
+      P2 = 0;
+      var d = (!vis || document.hidden ? 0.5 : 0) + (opts.delay || 0);
+      PR.t0 = S.t + d; PR.on = true; PR.L0 = opts.empty ? EMPTY : PR.lvl; PR.low = opts.empty ? EMPTY : Math.min(PR.lvl, LOWL);
+      if (opts.empty) PR.lvl = EMPTY;
+      if (J.a > 1e8) { J.a = PR.t0 + 0.1; J.b = J.a + 2.2; } else { J.b = Math.max(J.b, PR.t0 + 2.0); }
+      kick(0.5);
+    }
+    function kick(a) { S.sv += (a || 1.6) * (Math.random() < 0.5 ? -1 : 1) * 0.6; S.szv += (a || 1.6) * 0.5 * (Math.random() - 0.5) * 2; bump((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, 0.012 * Math.min(1.5, a || 1.6), 0.07); }
+    var tmpC = new T3.Color();
+    function jetUpdate(dt, lvl) {
+      var a = S.t - J.a, b = S.t - J.b, head = 1e3, tail = 1e3, hit = 0, vis2 = false;
+      if (J.a < 1e8 && a > 0) {
+        head = JTOP - 0.5 * JG * a * a;
+        tail = b > 0 ? JTOP - 0.5 * JG * b * b : 1e3;
+        vis2 = tail > lvl - 0.1;
+        if (b > 0 && tail < lvl - 0.1) { J.a = 1e9; vis2 = false; }
+        if (head < lvl && tail > lvl) hit = Math.pow(clamp((tail - lvl) / 0.8, 0, 1), 0.55);
+      }
+      var kk = 1 - Math.exp(-dt * 14); J.k += (hit - J.k) * kk;
+      jetCore.visible = jetFilm.visible = vis2 && !RM;
+      if (jetCore.visible) {
+        jetU.uYa.value = Math.max(head, lvl - 0.25); jetU.uYb.value = Math.min(JTOP, tail);
+        jetU.uHead.value = head; jetU.uTail.value = tail; jetU.uTime.value = S.t;
+        if (jetU.uYb.value <= jetU.uYa.value + 0.01) jetCore.visible = jetFilm.visible = false;
+      }
+      return hit;
+    }
+    function spawn(x, y, z, n, pw) {
+      for (var q = 0; q < n; q++) {
+        var k = pNext; pNext = (pNext + 1) % NP;
+        var ang = Math.random() * 6.283, sp = (0.25 + Math.random() * 0.75) * pw, up = (1.3 + Math.random() * 2.3) * (0.7 + 0.5 * pw);
+        pPos[k * 3] = x + Math.cos(ang) * 0.03; pPos[k * 3 + 1] = y + 0.01; pPos[k * 3 + 2] = z + Math.sin(ang) * 0.03;
+        pVel[k * 3] = Math.cos(ang) * sp * 0.55; pVel[k * 3 + 1] = up; pVel[k * 3 + 2] = Math.sin(ang) * sp * 0.55;
+        pLife[k] = 0.5 + Math.random() * 0.5; pSz[k] = 0.011 + Math.random() * 0.02;
+      }
+    }
+    function partStep(dt, lvl, cx) {
+      for (var k = 0; k < NP; k++) {
+        if (pLife[k] <= 0) { pAl[k] = 0; continue; }
+        pLife[k] -= dt; pVel[k * 3 + 1] -= 30 * dt;
+        pPos[k * 3] += pVel[k * 3] * dt; pPos[k * 3 + 1] += pVel[k * 3 + 1] * dt; pPos[k * 3 + 2] += pVel[k * 3 + 2] * dt;
+        var dx = pPos[k * 3] - cx, dz = pPos[k * 3 + 2];
+        if (pPos[k * 3 + 1] < lvl && pVel[k * 3 + 1] < 0 || dx * dx + dz * dz > 0.3) { pLife[k] = 0; pAl[k] = 0; pPos[k * 3 + 1] = -20; continue; }
+        pAl[k] = Math.min(1, pLife[k] * 6) * 0.95;
+      }
+      pGeo.attributes.position.needsUpdate = true; pGeo.attributes.aA.needsUpdate = true; pGeo.attributes.aS.needsUpdate = true;
+    }
     function step(dt) {
       S.t += dt;
-      var target;
-      if (S.drag) target = S.nx * 0.45;
-      else if (S.gyro !== null) target = S.gyro * 0.45;
-      else if (S.hover) target = S.nx * 0.12;
-      else target = RM ? 0 : Math.sin(S.t * 0.7) * 0.06;
-      var acc = (target - S.tilt) * 55 - S.vel * 6.5;
-      S.vel += acc * dt; S.tilt += S.vel * dt;
-      S.tilt = clamp(S.tilt, -0.6, 0.6);
-      var lacc = -S.s * 40 - S.sv * 2.4 - acc * 0.045 - S.vel * 0.12;
-      S.sv += lacc * dt; S.s += S.sv * dt; S.s = clamp(S.s, -0.4, 0.4);
-      S.amp = clamp(S.amp + (Math.abs(acc) * 0.0009 + Math.abs(S.sv) * 0.01) * dt * 60 * 0.3, 0, 1) * Math.exp(-dt * 1.4);
+      /* уровень: слив до остатка -> заполнение струёй (линейно + мягкие концы), сглаживание от рывков при повторе */
+      var pt = S.t - PR.t0, want = LEVEL;
+      if (PR.on && !PR.flat && pt >= 0) {
+        var dr = easeIO(pt / 0.55);
+        var rise = clamp((pt - 0.45) / 2.35, 0, 1); rise = rise * 0.65 + easeIO(rise) * 0.35;
+        want = (PR.L0 + (PR.low - PR.L0) * dr) + (LEVEL - PR.low) * rise;
+        if (pt > DUR + 0.3) PR.on = false;
+      } else if (PR.on && !PR.flat && pt < 0) want = PR.lvl; else if (PR.flat && pt > 0.8) PR.on = false;
+      PR.lvl += (want - PR.lvl) * (1 - Math.exp(-dt * 10));
+      if (PR.flat) PR.lvl = LEVEL;
+      /* цвет: прогресс замещения */
+      var spd = PR.flat ? 1 / 0.7 : 1 / 2.55;
+      if (PR.on) { P2 = PR.flat ? clamp(pt / 0.7, 0, 1) : clamp((pt - 0.3) * spd, 0, 1); } else P2 = 1;
+      if (P1 < 1) P1 = Math.min(1, P1 + dt * spd * 1.1);
+      /* струя */
+      var lvlNow = PR.lvl - Math.abs(S.tilt) * 0.3;
+      var hit = jetUpdate(dt, lvlNow);
+      var jk = J.k;
+      var tgt;
+      if (S.drag) tgt = S.nx * 0.45;
+      else if (S.gyro !== null) tgt = S.gyro * 0.45;
+      else if (S.hover) tgt = S.nx * 0.12;
+      else tgt = RM ? 0 : Math.sin(S.t * 0.7) * 0.06;
+      tgt *= 1 - 0.65 * clamp(jk + (jetCore.visible ? 0.4 : 0), 0, 1);
+      var acc = (tgt - S.tilt) * 55 - S.vel * 6.5;
+      S.vel += acc * dt; S.tilt += S.vel * dt; S.tilt = clamp(S.tilt, -0.6, 0.6);
+      /* плоскость поверхности: жидкость отстаёт от стакана и перелетает равновесие (2 оси, вязкое затухание) */
+      var lacc = -S.s * 44 - S.sv * 2.6 - acc * 0.05 - S.vel * 0.12;
+      S.sv += lacc * dt; S.s += S.sv * dt; S.s = clamp(S.s, -0.42, 0.42);
+      var zacc = -S.sz * 52 - S.szv * 2.8 + Math.abs(acc) * 0.0006 * Math.sin(S.t * 3.1);
+      S.szv += zacc * dt; S.sz += S.szv * dt; S.sz = clamp(S.sz, -0.3, 0.3);
       pivot.rotation.z = -S.tilt;
-      wineMat.uniforms.uSlosh.value.set(S.s, Math.sin(S.t * 1.3) * 0.01 * (0.3 + S.amp));
-      wineMat.uniforms.uAmp.value = S.amp + (RM ? 0 : 0.1);
-      wineMat.uniforms.uLevel.value = LEVEL - Math.abs(S.tilt) * 0.3;
-      wineMat.uniforms.uTime.value = S.t;
+      var cxw = lvlNow * Math.tan(S.tilt);
+      /* height-field */
+      maskUpdate(lvlNow, S.tilt);
+      var wf = RM ? 0.3 : 1, jx = 3.04 * Math.tan(S.tilt) * 0.86, jz = 0;
+      J.x = jx;
+      var n = Math.max(1, Math.min(4, Math.round(dt * 120)));
+      var sdt = dt / n;
+      for (var q = 0; q < n; q++) {
+        for (var w = 0; w < gwn; w++) gv[gwall[w]] += -acc * lvlNow * gwnx[w] * 0.00006 * sdt * 60 * wf;
+        if (jk > 0.02) {
+          var i0 = Math.max(0, Math.floor((jx + GD) / GDX) - 5), i1 = Math.min(GN - 1, i0 + 10), j0 = Math.max(0, Math.floor((jz + GD) / GDX) - 5), j1 = Math.min(GN - 1, j0 + 10);
+          var ph = 0.55 + 0.45 * Math.sin(S.t * 44);
+          for (var jj = j0; jj <= j1; jj++) for (var ii = i0; ii <= i1; ii++) {
+            var k = jj * GN + ii; if (!gmask[k]) continue;
+            var dx = gcx[ii] - jx, dz = gcx[jj] - jz, g = Math.exp(-(dx * dx + dz * dz) / 0.0022) * jk;
+            var targ = -0.032 * ph;
+            gh[k] += (targ - gh[k]) * g * 0.35; gv[k] *= 1 - g * 0.15;
+          }
+        }
+        waveStep(sdt, RM ? 6 : 1.7);
+      }
+      foamStep(dt, jx, jz, jk, jk * 0.6 + (PR.on ? 0.1 : 0));
+      encodeTex();
+      /* брызги */
+      if (jk > 0.05 && !RM) {
+        J.acc += dt * 95 * jk; var cnt = Math.floor(J.acc); J.acc -= cnt;
+        if (cnt) spawn(jx, lvlNow + gh[Math.min(GNN - 1, Math.max(0, Math.round((jz + GD) / GDX) * GN + Math.round((jx + GD) / GDX)))], jz, cnt, 0.8 * jk);
+        if (J.prevHit < 0.05) spawn(jx, lvlNow, jz, 26, 1.5);
+      }
+      J.prevHit = jk;
+      partStep(dt, lvlNow + 0.005, cxw);
+      var U = wineMat.uniforms;
+      U.uSlosh.value.set(S.s, S.sz);
+      U.uLevel.value = lvlNow;
+      U.uTime.value = S.t;
+      U.uP1.value = P1; U.uP2.value = P2;
+      U.uC0.value.copy(C0); U.uC1.value.copy(C1); U.uC2.value.copy(C2);
+      U.uJet.value.set(jx, jz, jk); U.uCx.value = cxw;
+      jetU.uJet.value.set(jx, jz, jk);
+      jcol.lerp(C2, 1 - Math.exp(-dt * 8)); jetU.uCol.value.copy(jcol);
       var sx = -Math.sin(S.tilt) * 0.5;
       shadowMat.uniforms.uC.value.set(sx, 0); pool.uniforms.uC.value.set(sx, 0);
-      cur.lerp(tgt, 1 - Math.exp(-dt * 4));
-      wineMat.uniforms.uC.value.copy(cur);
-      pool.uniforms.uCol.value.set(Math.pow(cur.r, 0.32) * 0.7, Math.pow(cur.g, 0.32) * 0.5, Math.pow(cur.b, 0.32) * 0.5);
+      tmpC.copy(C2).lerp(C1, 1 - P2).lerp(C0, 0);
+      pool.uniforms.uCol.value.set(Math.pow(tmpC.r, 0.32) * 0.7, Math.pow(tmpC.g, 0.32) * 0.5, Math.pow(tmpC.b, 0.32) * 0.5);
     }
     var running = false, vis = true, raf = 0, last = 0;
     function loop(now) {
@@ -540,11 +877,13 @@
     });
 
     glassApi = {
-      ready: true, kick: kick,
-      setColor: function (hex) { tgt.set(hex); kick(1.8); },
-      intro: function () { S.tilt = -0.5; S.vel = 0; kick(1.2); },
+      ready: true,
+      kick: function () { kick(1.8); },
+      setColor: function (hex) { pourTo(hex); },
+      intro: function () { S.tilt = -0.15; S.vel = 0; if (RM) kick(1.0); else pourTo(wines[wineIdx].color, { empty: true, delay: 0.25 }); },
       state: S, start: start
     };
+    if (/[?&]dbg/.test(location.search)) window.__glass = { setColor: pourTo, kick: kick, S: S, stop: stop, step: function (dt) { step(dt); renderer.render(scene, cam); } };
     if (RM) { step(0.016); }
     start();
   }
