@@ -56,7 +56,7 @@
 
     $("skip").textContent = t.skip;
     var menu = $("menu"); menu.textContent = "";
-    [["services", t.nav.services], ["works", t.nav.works], ["process", t.nav.process], ["terms", t.nav.terms], ["langs-sec", t.nav.langs]].forEach(function (n) {
+    [["services", t.nav.services], ["electronics", t.nav.elec], ["works", t.nav.works], ["process", t.nav.process], ["terms", t.nav.terms], ["langs-sec", t.nav.langs]].forEach(function (n) {
       var a = h("a", null, n[1]); a.href = "#" + n[0]; menu.appendChild(a);
     });
     var lg = $("langs"); lg.setAttribute("aria-label", t.uiLang); lg.textContent = "";
@@ -79,6 +79,7 @@
     var sg = $("services-grid"); sg.textContent = "";
     t.services.forEach(function (s, i) { sg.appendChild(card(s[0], s[1], ["TG", "{ }", "</>", "[ ]"][i])); });
 
+    $("elecH").textContent = t.elec.h; $("elecText").textContent = t.elec.text; $("elecPy").textContent = t.elec.py; $("elecTag").textContent = t.elec.tag;
     $("worksH").textContent = t.worksH;
     $("worksNote").textContent = t.worksNote;
     $("sitesH").textContent = t.sitesH;

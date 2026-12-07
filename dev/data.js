@@ -1,6 +1,6 @@
 /* dev/data.js — контент страницы. Контакт ставится ТОЛЬКО здесь. */
 window.CONTACT = {
-  email: "" // например "name@example.com"; пусто = кнопки «Написать» скрыты
+  email: "darkomegamatrix@gmail.com" // например "name@example.com"; пусто = кнопки «Написать» скрыты
 };
 
 window.BASE = "https://womegaw.github.io/portfolio/";
@@ -81,11 +81,11 @@ window.T = {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — AI-assisted developer",
     htmlDesc: "AI-assisted developer: websites, programs, Telegram bots, automation. Open to remote full-time work. Live demos inside.",
     skip: "Skip to content",
-    nav: { about: "About", services: "What I do", works: "Work", process: "How I work", terms: "Terms", langs: "Languages" },
+    nav: { elec: "Electronics", about: "About", services: "What I do", works: "Work", process: "How I work", terms: "Terms", langs: "Languages" },
     status: "Open to remote full-time work",
     aka: "aka Carbonara",
     sub: "AI-assisted developer — websites, programs, Telegram bots, automation",
-    lead: "I'm not a programmer by education. I build working software together with AI assistants: I set the task, check the result and refine it until it works. The proof is in the projects below.",
+    lead: "I build working software with AI tools: I set the task, check the result and refine it until it works. The proof is in the projects below.",
     write: "Write to me", seeWorks: "See my work",
     servicesH: "What I do",
     services: [
@@ -94,6 +94,7 @@ window.T = {
       ["Websites", "Landing pages and multi-section sites: responsive, fast, in several languages. See the demos below."],
       ["Internal tools", "Small programs for a team: invoices, calculators, dashboards, data entry — right in the browser."]
     ],
+    elec: { h: "Electronics & inventions", text: "I solder and program microcontroller boards. With a friend I built a motion-triggered turret prototype (inspired by the turret from the game Rust): Raspberry Pi Pico, motion sensors, a laser pointer module, a sound module, and rotating mechanisms driven by motors and servos, all programmed in Python.", py: "Python: basic level (self-taught).", tag: "Inventor at heart." },
     worksH: "Work",
     worksNote: "All sites below are demo concepts for fictional companies. They show what I can build; they are not real clients.",
     sitesH: "Websites", appsH: "Programs", open: "Open demo", kindSite: "Website", kindApp: "Program",
@@ -121,11 +122,11 @@ window.T = {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — разработчик на базе AI",
     htmlDesc: "Разработчик на базе AI: сайты, программы, Telegram-боты, автоматизация. Ищу удалённую работу на полный день. Живые демо внутри.",
     skip: "Перейти к содержимому",
-    nav: { about: "Обо мне", services: "Что делаю", works: "Работы", process: "Как работаю", terms: "Условия", langs: "Языки" },
+    nav: { elec: "Электроника", about: "Обо мне", services: "Что делаю", works: "Работы", process: "Как работаю", terms: "Условия", langs: "Языки" },
     status: "Ищу удалённую работу на полный день",
     aka: "он же Carbonara",
     sub: "Разработчик на базе AI — сайты, программы, Telegram-боты, автоматизация",
-    lead: "По образованию я не программист. Я делаю рабочие программы вместе с AI-ассистентами: ставлю задачу, проверяю результат и дорабатываю, пока всё не заработает. Доказательства — проекты ниже.",
+    lead: "Я делаю рабочие программы с помощью AI-инструментов: ставлю задачу, проверяю результат и дорабатываю, пока всё не заработает. Доказательства — проекты ниже.",
     write: "Написать", seeWorks: "Смотреть работы",
     servicesH: "Что делаю",
     services: [
@@ -134,6 +135,7 @@ window.T = {
       ["Сайты", "Лендинги и многостраничные сайты: адаптивные, быстрые, на нескольких языках. Примеры — ниже."],
       ["Внутренние программы", "Небольшие программы для команды: счета, калькуляторы, панели, ввод данных — прямо в браузере."]
     ],
+    elec: { h: "Электроника и изобретения", text: "Паяю и программирую платы на микроконтроллерах. Вместе с другом собрал прототип турели с запуском по движению (идея из турели в игре Rust): Raspberry Pi Pico, датчики движения, лазерный указатель, звуковой модуль и поворотные механизмы на моторах и сервоприводах — всё запрограммировано на Python.", py: "Python: базовый уровень (самоучка).", tag: "Изобретатель по натуре." },
     worksH: "Работы",
     worksNote: "Все сайты ниже — демо-концепты вымышленных компаний. Они показывают, что я умею; это не реальные клиенты.",
     sitesH: "Сайты", appsH: "Программы", open: "Открыть демо", kindSite: "Сайт", kindApp: "Программа",
@@ -161,11 +163,11 @@ window.T = {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — розробник на базі AI",
     htmlDesc: "Розробник на базі AI: сайти, програми, Telegram-боти, автоматизація. Шукаю віддалену роботу на повний день. Живі демо всередині.",
     skip: "Перейти до вмісту",
-    nav: { about: "Про мене", services: "Що роблю", works: "Роботи", process: "Як працюю", terms: "Умови", langs: "Мови" },
+    nav: { elec: "Електроніка", about: "Про мене", services: "Що роблю", works: "Роботи", process: "Як працюю", terms: "Умови", langs: "Мови" },
     status: "Шукаю віддалену роботу на повний день",
     aka: "він же Carbonara",
     sub: "Розробник із підтримкою AI — сайти, програми, Telegram-боти, автоматизація",
-    lead: "За освітою я не програміст. Я роблю робочі програми разом з AI-асистентами: ставлю завдання, перевіряю результат і доопрацьовую, доки все не запрацює. Докази — проєкти нижче.",
+    lead: "Я роблю робочі програми за допомогою AI-інструментів: ставлю завдання, перевіряю результат і доопрацьовую, доки все не запрацює. Докази — проєкти нижче.",
     write: "Написати", seeWorks: "Переглянути роботи",
     servicesH: "Що роблю",
     services: [
@@ -174,6 +176,7 @@ window.T = {
       ["Сайти", "Лендинги та багатосторінкові сайти: адаптивні, швидкі, кількома мовами. Приклади — нижче."],
       ["Внутрішні програми", "Невеликі програми для команди: рахунки, калькулятори, панелі, введення даних — просто в браузері."]
     ],
+    elec: { h: "Електроніка та винаходи", text: "Паяю та програмую плати на мікроконтролерах. Разом із другом зібрав прототип турелі із запуском за рухом (ідея з турелі в грі Rust): Raspberry Pi Pico, датчики руху, лазерний вказівник, звуковий модуль і поворотні механізми на моторах та сервоприводах — усе запрограмовано на Python.", py: "Python: базовий рівень (самоук).", tag: "Винахідник за натурою." },
     worksH: "Роботи",
     worksNote: "Усі сайти нижче — демо-концепти вигаданих компаній. Вони показують, що я вмію; це не справжні клієнти.",
     sitesH: "Сайти", appsH: "Програми", open: "Відкрити демо", kindSite: "Сайт", kindApp: "Програма",
@@ -201,11 +204,11 @@ window.T = {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — programista wspierany przez AI",
     htmlDesc: "Programista wspierany przez AI: strony, programy, boty Telegram, automatyzacja. Szukam zdalnej pracy na pełny etat. Działające dema w środku.",
     skip: "Przejdź do treści",
-    nav: { about: "O mnie", services: "Co robię", works: "Prace", process: "Jak pracuję", terms: "Warunki", langs: "Języki" },
+    nav: { elec: "Elektronika", about: "O mnie", services: "Co robię", works: "Prace", process: "Jak pracuję", terms: "Warunki", langs: "Języki" },
     status: "Szukam zdalnej pracy na pełny etat",
     aka: "znany też jako Carbonara",
     sub: "Programista wspierany przez AI — strony, programy, boty Telegram, automatyzacja",
-    lead: "Z wykształcenia nie jestem programistą. Tworzę działające programy razem z asystentami AI: stawiam zadanie, sprawdzam wynik i poprawiam, aż wszystko zadziała. Dowodem są projekty poniżej.",
+    lead: "Tworzę działające programy z pomocą narzędzi AI: stawiam zadanie, sprawdzam wynik i poprawiam, aż wszystko zadziała. Dowodem są projekty poniżej.",
     write: "Napisz do mnie", seeWorks: "Zobacz prace",
     servicesH: "Co robię",
     services: [
@@ -214,6 +217,7 @@ window.T = {
       ["Strony internetowe", "Landing page i rozbudowane strony: responsywne, szybkie, w kilku językach. Przykłady poniżej."],
       ["Programy wewnętrzne", "Małe programy dla zespołu: faktury, kalkulatory, panele, wprowadzanie danych — prosto w przeglądarce."]
     ],
+    elec: { h: "Elektronika i wynalazki", text: "Lutuję i programuję płytki z mikrokontrolerami. Razem z kolegą zbudowałem prototyp wieżyczki uruchamianej ruchem (pomysł z wieżyczki w grze Rust): Raspberry Pi Pico, czujniki ruchu, wskaźnik laserowy, moduł dźwiękowy i obrotowe mechanizmy na silnikach i serwach — wszystko zaprogramowane w Pythonie.", py: "Python: poziom podstawowy (samouk).", tag: "Wynalazca z natury." },
     worksH: "Prace",
     worksNote: "Wszystkie strony poniżej to koncepty demonstracyjne fikcyjnych firm. Pokazują, co potrafię; to nie są prawdziwi klienci.",
     sitesH: "Strony", appsH: "Programy", open: "Otwórz demo", kindSite: "Strona", kindApp: "Program",
@@ -241,11 +245,11 @@ window.T = {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — desarrollador asistido por IA",
     htmlDesc: "Desarrollador asistido por IA: webs, programas, bots de Telegram y automatización. Busco trabajo remoto a jornada completa. Demos en vivo dentro.",
     skip: "Saltar al contenido",
-    nav: { about: "Sobre mí", services: "Qué hago", works: "Trabajos", process: "Cómo trabajo", terms: "Condiciones", langs: "Idiomas" },
+    nav: { elec: "Electrónica", about: "Sobre mí", services: "Qué hago", works: "Trabajos", process: "Cómo trabajo", terms: "Condiciones", langs: "Idiomas" },
     status: "Busco trabajo remoto a jornada completa",
     aka: "alias Carbonara",
     sub: "Desarrollador asistido por IA — webs, programas, bots de Telegram y automatización",
-    lead: "No soy programador de formación. Creo programas que funcionan junto con asistentes de IA: planteo la tarea, compruebo el resultado y lo mejoro hasta que funciona. La prueba son los proyectos de abajo.",
+    lead: "Creo programas que funcionan con herramientas de IA: planteo la tarea, compruebo el resultado y lo mejoro hasta que funciona. La prueba son los proyectos de abajo.",
     write: "Escríbeme", seeWorks: "Ver trabajos",
     servicesH: "Qué hago",
     services: [
@@ -254,6 +258,7 @@ window.T = {
       ["Páginas web", "Landing pages y webs de varias secciones: adaptables, rápidas y en varios idiomas. Ejemplos abajo."],
       ["Herramientas internas", "Programas pequeños para un equipo: facturas, calculadoras, paneles, entrada de datos, directamente en el navegador."]
     ],
+    elec: { h: "Electrónica e inventos", text: "Suelto estaño y programo placas con microcontroladores. Con un amigo construí el prototipo de una torreta activada por movimiento (inspirada en la torreta del juego Rust): Raspberry Pi Pico, sensores de movimiento, un puntero láser, un módulo de sonido y mecanismos giratorios con motores y servos, todo programado en Python.", py: "Python: nivel básico (autodidacta).", tag: "Inventor de corazón." },
     worksH: "Trabajos",
     worksNote: "Todas las webs de abajo son conceptos de demostración de empresas ficticias. Muestran lo que sé hacer; no son clientes reales.",
     sitesH: "Webs", appsH: "Programas", open: "Abrir demo", kindSite: "Web", kindApp: "Programa",
