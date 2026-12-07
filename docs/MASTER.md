@@ -24,6 +24,9 @@
 | `malagamotor/` | автосалон | `docs/malagamotor.md` |
 | `watchmaker/` | Хронос | `docs/watchmaker.md` |
 | `jewelry/` | NOCTIS | `docs/jewelry.md` |
+| `bodega/` | Bodega Tajo Alto, винодельня, WebGL-бокал | `docs/bodega.md` |
+| `rods/` | Vado Rods, удилища, кино на скролле | `docs/rods.md` |
+| `sartor/` | Sartor & Vell, ателье, одежда собирается на фигуре (WebGL) | `docs/sartor.md` |
 | `b-5a483a9ee2be/` BEERLOG, `k-b96005d37005/` Kart&Fun (`docs/kartfun.md`) | закрытые по ссылке (реальные чужие проекты) | не в списке, noindex, имя не менять |
 
 ## 4. Рабочий цикл

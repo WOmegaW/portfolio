@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Каса Кубо — Vertiente (PDF)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prata&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../brochure.css?v=2026-12-07">
+</head>
+<body>
+<div class="toolbar"><a href="./">Повернутися до вілли</a><button type="button" onclick="window.print()">Зберегти PDF / друк</button><p>На телефоні: «Поділитися» → «Надрукувати» → розведіть пальці на попередньому перегляді → «Зберегти у Файли».</p></div>
+<section class="sheet">
+  <div class="b-hero"><img src="../../img/cubo-1600.webp" alt="Каса Кубо"><span class="b-brand">Vertiente</span><span class="b-ref">Об’єкт VT-1130</span></div>
+  <div class="b-body">
+    <p class="b-where">Ель-Пресідіо, Естепона</p>
+    <h1>Каса Кубо</h1>
+    <div class="b-price"><b>2 350 000 EUR</b><span>7 581 EUR / м²</span></div>
+    <div class="b-badges"><span>Новобудова</span><span>✈ 55 хв від аеропорту Малаги</span></div>
+    <dl class="b-facts"><div><dt>Спальні</dt><dd>4</dd></div><div><dt>Ванні</dt><dd>3</dd></div><div><dt>Площа будинку</dt><dd>310 м²</dd></div><div><dt>Ділянка</dt><dd>820 м²</dd></div><div><dt>Тераса дивиться на</dt><dd>південний захід</dd></div><div><dt>Сонце на терасі влітку</dt><dd>9:00–21:00</dd></div><div><dt>До пляжу</dt><dd>7 хв</dd></div><div><dt>Рік побудови</dt><dd>2025</dd></div><div><dt>Енергосертифікат</dt><dd>A</dd></div></dl>
+  </div>
+  <div class="b-foot"><div><b>Vertiente</b><span>Avenida del Mar 14, Marbella</span><span>+34 000 000 000 · hola@vertiente.example</span></div>
+      <div class="b-url"><span>Фото, карта й калькулятор:</span><b>womegaw.github.io/portfolio/villas/uk/cubo/</b></div></div>
+</section>
+<section class="sheet">
+  <div class="b-grid"><img src="../../img/in-living-2-800.webp" alt=""><img src="../../img/in-kitchen-3-800.webp" alt=""><img src="../../img/in-bed-3-800.webp" alt=""><img src="../../img/in-bath-3-800.webp" alt=""></div>
+  <div class="b-two">
+    <div><h2>Про будинок</h2><p>Новобудова 2025 року: білий об’єм із теплим деревом, гараж на дві машини, солярій на даху. Готова до заселення, меблі на бажання покупця.</p>
+      <h2 style="margin-top:6mm">Що поруч</h2>
+      <dl class="b-costs"><div><dt>Пляж</dt><dd>7 хв</dd></div><div><dt>Гольф</dt><dd>10 хв</dd></div><div><dt>Міжнародна школа</dt><dd>12 хв</dd></div><div><dt>Лікарня</dt><dd>6 хв</dd></div><div><dt>Магазини</dt><dd>5 хв</dd></div><div><dt>Центр міста</dt><dd>5 хв</dd></div><div><dt>Аеропорт Малаги</dt><dd>55 хв</dd></div></dl></div>
+    <div><h2>Скільки коштує купівля</h2>
+      <dl class="b-costs">
+        <div><dt>ПДВ 10% і гербовий збір 1,2% (новобудова)</dt><dd>263 200 EUR</dd></div>
+        <div><dt>Нотаріус і реєстр, близько 0,5%</dt><dd>11 750 EUR</dd></div>
+        <div><dt>Юрист, 1% + ПДВ</dt><dd>28 435 EUR</dd></div>
+        <div class="sum"><dt>Разом з витратами</dt><dd>2 653 385 EUR</dd></div>
+        <div><dt>Іпотека, приблизно</dt><dd>8 105 EUR на місяць</dd></div>
+      </dl>
+      <p class="b-note">Внесок 40%, 20 років, 3,4% річних. Розрахунок орієнтовний.</p>
+    </div>
+  </div>
+  <div class="b-foot"><div><b>Vertiente</b><span>Avenida del Mar 14, Marbella</span><span>+34 000 000 000 · hola@vertiente.example</span></div>
+      <div class="b-url"><span>Фото, карта й калькулятор:</span><b>womegaw.github.io/portfolio/villas/uk/cubo/</b></div></div>
+  <p class="b-demo">Номер RAIA AT/MA/00000. Концепт-проєкт для портфоліо: агентство, вілли, ціни та контакти вигадані. Фото: Unsplash.</p>
+</section>
+<script>
+// на узком экране лист A4 уменьшается под ширину; при печати — снова точный A4
+(function () {
+  var fit = function () { var k = Math.min(1, (innerWidth - 16) / 794);
+    document.querySelectorAll('.sheet').forEach(function (s) { s.style.zoom = k < 1 ? k : ''; }); };
+  fit(); addEventListener('resize', fit);
+  addEventListener('beforeprint', function () { document.querySelectorAll('.sheet').forEach(function (s) { s.style.zoom = ''; }); });
+  addEventListener('afterprint', fit);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+{
+ "fig-ali": {
+  "what": "Man in dark navy suit, red tie, arms crossed, front view, dark outdoor bg (3/4 length)",
+  "unsplash_photo": "photo-1519085360753-af0119f7cbe7",
+  "author": "Ali Morshedlou",
+  "files": {
+   "800": [
+    800,
+    1200
+   ],
+   "1600": [
+    1600,
+    2400
+   ]
+  },
+  "alpha": false,
+  "mask": "fig-ali-mask.webp (800w grayscale luminance)"
+ },
+ "fig-tuxedo": {
+  "what": "Black three-piece suit (jacket, waistcoat, white shirt, bow tie), torso, no head, front, dark grey bg",
+  "unsplash_photo": "photo-1592878897400-43fb1f1cc324",
+  "author": "Benjamin R.",
+  "files": {
+   "800": [
+    800,
+    800
+   ],
+   "1600": [
+    1600,
+    1600
+   ]
+  },
+  "alpha": true,
+  "cut": "fig-tuxedo-cut.webp (1600w), fig-tuxedo-cut-800.webp",
+  "mask": "fig-tuxedo-mask.webp (800w grayscale luminance)",
+  "alpha_mask": "fig-tuxedo-alpha.webp (silhouette, grayscale)"
+ },
+ "fig-back": {
+  "what": "Man in black suit seen from behind, hands clasped, white bg (silhouette)",
+  "unsplash_photo": "photo-1787044817434-b6d1f927ac21",
+  "author": "Sage Atlas",
+  "files": {
+   "800": [
+    800,
+    1200
+   ],
+   "1600": [
+    1600,
+    2400
+   ]
+  },
+  "alpha": true,
+  "cut": "fig-back-cut.webp (1600w), fig-back-cut-800.webp",
+  "mask": "fig-back-mask.webp (800w grayscale luminance)",
+  "alpha_mask": "fig-back-alpha.webp (silhouette, grayscale)"
+ },
+ "fig-dbl": {
+  "what": "Double-breasted black blazer on model, front, full torso, light grey bg",
+  "unsplash_photo": "photo-1639040538847-a47ef0dc004e",
+  "author": "Justin Essah",
+  "files": {
+   "800": [
+    800,
+    1000
+   ],
+   "1600": [
+    1600,
+    2000
+   ]
+  },
+  "alpha": true,
+  "cut": "fig-dbl-cut.webp (1600w), fig-dbl-cut-800.webp",
+  "mask": "fig-dbl-mask.webp (800w grayscale luminance)",
+  "alpha_mask": "fig-dbl-alpha.webp (silhouette, grayscale)"
+ },
+ "fig-blue": {
+  "what": "Teal suit torso to shoes, checking watch, black bg, no head",
+  "unsplash_photo": "photo-1472417583565-62e7bdeda490",
+  "author": "Jeremy Beadle",
+  "files": {
+   "800": [
+    800,
+    1200
+   ],
+   "1600": [
+    1600,
+    2400
+   ]
+  },
+  "alpha": false,
+  "mask": "fig-blue-mask.webp (800w grayscale luminance)"
+ },
+ "shirt-suspenders": {
+  "what": "White dress shirt with suspenders and bow tie, torso, green blurred bg",
+  "unsplash_photo": "photo-1503327151497-be3b97ef0d42",
+  "author": "Inna Lesyk",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1067
+   ]
+  },
+  "alpha": false
+ },
+ "vest-grey": {
+  "what": "Grey waistcoat over blue shirt and tie, head portrait, dark bg",
+  "unsplash_photo": "photo-1576533247967-79124db83e48",
+  "author": "Peter F. Wolf",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1067
+   ]
+  },
+  "alpha": false
+ },
+ "flat-shirt-tie-jacket": {
+  "what": "Flat lay: white shirt, blue patterned tie, blue jacket, brown brogues",
+  "unsplash_photo": "photo-1593030772500-5c1f5373031f",
+  "author": "Benjamin R.",
+  "files": {
+   "800": [
+    800,
+    640
+   ],
+   "1600": [
+    1600,
+    1280
+   ]
+  },
+  "alpha": false
+ },
+ "mannequin-red": {
+  "what": "Mannequins in red velvet tuxedo jacket with bow tie, shop window, dark",
+  "unsplash_photo": "photo-1481238613160-f39d2bd78dea",
+  "author": "Clem Onojeghuo",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1067
+   ]
+  },
+  "alpha": false
+ },
+ "detail-button": {
+  "what": "Hands fastening a dark suit jacket button",
+  "unsplash_photo": "photo-1498712938623-d2bee166c195",
+  "author": "Andre Hunter",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1067
+   ]
+  },
+  "alpha": false
+ },
+ "detail-cuff": {
+  "what": "White shirt cuff, cufflink and gold watch, tie, suspenders",
+  "unsplash_photo": "photo-1490367532201-b9bc1dc483f6",
+  "author": "Jonathan Francisca",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1067
+   ]
+  },
+  "alpha": false
+ },
+ "detail-lapel": {
+  "what": "Pinstripe lapel, open collar, chain, rings (close-up, no face)",
+  "unsplash_photo": "photo-1679412330231-4a049ffd294b",
+  "author": "David Banjo",
+  "files": {
+   "800": [
+    800,
+    1200
+   ],
+   "1600": [
+    1600,
+    2400
+   ]
+  },
+  "alpha": false
+ },
+ "detail-lapel-button": {
+  "what": "Grey notched-lapel jacket, hand on button, outdoors",
+  "unsplash_photo": "photo-1529635229076-82fefed713c4",
+  "author": "Samantha Gades",
+  "files": {
+   "800": [
+    800,
+    534
+   ],
+   "1600": [
+    1600,
+    1068
+   ]
+  },
+  "alpha": false
+ },
+ "fabric-dark": {
+  "what": "Dark grey woven textile (suiting-like) close-up",
+  "unsplash_photo": "photo-1776278515736-fd5adc15b5b0",
+  "author": "Compagnons",
+  "files": {
+   "800": [
+    800,
+    1066
+   ],
+   "1600": [
+    1600,
+    2133
+   ]
+  },
+  "alpha": false
+ }
+}

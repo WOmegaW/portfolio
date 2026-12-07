@@ -1,0 +1,20 @@
+Фото: Unsplash (Unsplash License, https://unsplash.com/license). Формат: ID = images.unsplash.com/photo-<ID>
+vineyard-sunset | photo-1543418219-44e30b057fea | Boudewijn Boer | https://unsplash.com/photos/1543418219-44e30b057fea
+vineyard-hills | photo-1558138818-34316d616e44 | Tim Mossholder | https://unsplash.com/photos/1558138818-34316d616e44
+vineyard-dusk | photo-1558241665-89718b74c89c | Tim Mossholder | https://unsplash.com/photos/1558241665-89718b74c89c
+vineyard-glass | photo-1506377247377-2a5b3b417ebb | Kym Ellis | https://unsplash.com/photos/1506377247377-2a5b3b417ebb
+grapes-crate | photo-1621410163639-87c2e246aaa3 | Stefan Schauberger | https://unsplash.com/photos/1621410163639-87c2e246aaa3
+grapes-hand | photo-1602491399237-df7aba4fb658 | Andrea Cairone | https://unsplash.com/photos/1602491399237-df7aba4fb658
+harvest-cut | photo-1602170284347-f9c28856f149 | Andrea Cairone | https://unsplash.com/photos/1602170284347-f9c28856f149
+harvest-gloves | photo-1605673349837-1d83a7740e30 | Vindemia Winery | https://unsplash.com/photos/1605673349837-1d83a7740e30
+barrels | photo-1767510533188-719c5f9ab4dd | Madeline Liu | https://unsplash.com/photos/1767510533188-719c5f9ab4dd
+wine-splash | photo-1630369160812-26c7604cbd8c | Saman Taheri | https://unsplash.com/photos/1630369160812-26c7604cbd8c
+wine-dark | photo-1474722883778-792e7990302f | Roberta Sorge | https://unsplash.com/photos/1474722883778-792e7990302f
+wine-bottle | photo-1629554218559-0135b0fa3400 | Brett Jordan | https://unsplash.com/photos/1629554218559-0135b0fa3400
+wine-pour | photo-1561461056-77634126673a | Jeff Siepman | https://unsplash.com/photos/1561461056-77634126673a
+tasting-toast | photo-1510812431401-41d2bd2722f3 | Kelsey Knight | https://unsplash.com/photos/1510812431401-41d2bd2722f3
+tasting-hand | photo-1767510533093-ffb6421a002d | Madeline Liu | https://unsplash.com/photos/1767510533093-ffb6421a002d
+soil-hand | photo-1492496913980-501348b61469 | Gabriel Jimenez | https://unsplash.com/photos/1492496913980-501348b61469
+soil | photo-1617677916288-7a5c8e88a285 | Bruno Braga | https://unsplash.com/photos/1617677916288-7a5c8e88a285
+andalusia | photo-1767022072294-bcbf51e5cf89 | Alexis Presa | https://unsplash.com/photos/1767022072294-bcbf51e5cf89
+ronda-bridge | photo-1547039508-fa7d4620d7ca | William Fernandes | https://unsplash.com/photos/1547039508-fa7d4620d7ca

@@ -43,6 +43,10 @@
 | `malagamotor/` | `docs/malagamotor.md` |
 | `watchmaker/` | `docs/watchmaker.md` |
 | `jewelry/` | `docs/jewelry.md` |
+| `dev/` | `docs/dev.md` |
+| `bodega/` | `docs/bodega.md` |
+| `rods/` | `docs/rods.md` |
+| `sartor/` | `docs/sartor.md` |
 | `k-b96005d37005/` | `docs/kartfun.md` |
 
 Новые правила по проекту дописывать в его `docs/<проект>.md`, сюда — только общие.

@@ -21,7 +21,7 @@ ru: {
   'nav.studio': 'Конфигуратор', 'nav.looks': 'Дизайны', 'nav.prices': 'Цены', 'nav.hyg': 'Гигиена', 'nav.book': 'Запись', 'mine': 'Мои записи', 'cta.book': 'Записаться',
   'hero.eyebrow': 'Маникюр в Марбелье', 'hero.title': 'Маникюр,|достойный|<em>крупного плана</em>',
   'hero.lead': 'Выберите работу мастеров — цена и время указаны сразу. Свой дизайн? Пришлите фото мастеру в WhatsApp.',
-  'hero.cta1': 'Выбрать дизайн', 'hero.cta2': 'Свой дизайн — в WhatsApp', 'trust.1': 'Цена окончательная', 'trust.2': 'Стерилизация как в клинике', 'trust.3': 'ES · EN · RU',
+  'hero.cta1': 'Выбрать дизайн', 'hero.cta2': 'Свой дизайн — в WhatsApp', 'trust.1': 'Цена окончательная', 'trust.2': 'Стерилизация как в клинике', 'trust.3': 'ES · EN · RU · UK',
   'badge.t': 'Сегодня есть свободные окна', 'badge.t0': 'На сегодня всё занято', 'badge.next': (d, h) => `Ближайшее окно: ${d}, ${h}`, 'badge.none': 'Сегодня всё занято — ближайшие окна завтра', 'badge.n': n => `${n} ${plural(n, 'окно', 'окна', 'окон')} для гель-лака сегодня`,
   'studio.eyebrow': 'Конфигуратор', 'studio.title': 'Соберите свой маникюр', 'studio.lead': 'Нажмите на ноготь, чтобы сделать его акцентным, или меняйте все сразу.',
   'skin': 'Тон кожи', 'reset': 'Сбросить', 'hint': 'Потяните, чтобы повернуть · нажмите на ноготь — он станет акцентным', 'disclaim': 'На экране цвет может немного отличаться — мастер покажет живую палитру.',
@@ -102,11 +102,96 @@ ru: {
   'faq.a6': 'Да. Пришлите его в WhatsApp заранее — мастер скажет цену и время, и мы подберём окно.',
   'cur.view': 'Смотреть'
 },
+uk: {
+  'nav.studio': 'Конфігуратор', 'nav.looks': 'Дизайни', 'nav.prices': 'Ціни', 'nav.hyg': 'Гігієна', 'nav.book': 'Запис', 'mine': 'Мої записи', 'cta.book': 'Записатися',
+  'hero.eyebrow': 'Манікюр у Марбельї', 'hero.title': 'Манікюр,|гідний|<em>великого плану</em>',
+  'hero.lead': 'Оберіть роботу майстринь — ціна й час вказані одразу. Власний дизайн? Надішліть фото майстрині у WhatsApp.',
+  'hero.cta1': 'Обрати дизайн', 'hero.cta2': 'Власний дизайн — у WhatsApp', 'trust.1': 'Остаточна ціна', 'trust.2': 'Стерилізація як у клініці', 'trust.3': 'ES · EN · RU · UK',
+  'badge.t': 'Сьогодні є вільні вікна', 'badge.t0': 'На сьогодні все зайнято', 'badge.next': (d, h) => `Найближче вікно: ${d}, ${h}`, 'badge.none': 'Сьогодні все зайнято — найближчі вікна завтра', 'badge.n': n => `${n} ${plural(n, 'вікно', 'вікна', 'вікон')} для гель-лаку сьогодні`,
+  'studio.eyebrow': 'Конфігуратор', 'studio.title': 'Створіть свій манікюр', 'studio.lead': 'Натисніть на ніготь, щоб зробити його акцентним, або змінюйте всі одразу.',
+  'skin': 'Тон шкіри', 'reset': 'Скинути', 'hint': 'Потягніть, щоб повернути · натисніть на ніготь — він стане акцентним', 'disclaim': 'На екрані колір може трохи відрізнятися — майстриня покаже живу палітру.',
+  'c.tech': 'Техніка', 'c.shape': 'Форма', 'c.length': 'Довжина', 'c.finish': 'Покриття', 'c.target': 'Що фарбуємо', 'c.color': 'Колір', 'c.design': 'Дизайн', 'c.custom': 'Власний колір (майстриня підбере найближчий)',
+  'tg.all': 'Усі нігті', 'tg.sel': n => `Обрано: ${n}`, 'tg.note': 'або натисніть на ніготь',
+  'shape.square': 'Квадрат', 'shape.oval': 'Овал', 'shape.almond': 'Мигдаль', 'shape.coffin': 'Балерина', 'shape.stiletto': 'Стилет',
+  'len.short': 'Короткі', 'len.medium': 'Середні', 'len.long': 'Довгі', 'len.own': 'власні нігті', 'len.ext': 'лише нарощування',
+  'fin.gloss': 'Глянець', 'fin.matte': 'Мат', 'fin.chrome': 'Хром', 'fin.cateye': 'Котяче око', 'fin.gel': 'лише з гелем',
+  'des.none': 'Однотонний', 'des.french': 'Френч', 'des.glitter': 'Блискітки', 'des.ombre': 'Омбре', 'per': 'за ніготь',
+  'q.long': 'Довгі нігті', 'min': 'хв', 'h': 'год', 'free': 'безкоштовно',
+  'promise': 'Це остаточна ціна: без доплат за форму, дизайн чи «складність».', 'toBook': 'Записатися з цим дизайном', 'toBookShort': 'Записатися', 'share': 'Поділитися', 'copied': 'Посилання на дизайн скопійовано',
+  'looks.eyebrow': 'Роботи майстринь', 'looks.title': 'Хочу так само', 'looks.lead': 'Натисніть на дизайн — він відкриється в конфігураторі. Можна змінити колір чи форму й одразу записатися.', 'looks.btn': 'Хочу так само', 'loaded': 'Дизайн відкрито в конфігураторі',
+  'prices.eyebrow': 'Ціни', 'prices.title': 'Чесний прайс', 'pc.base': 'Манікюр', 'pc.decor': 'Покриття й дизайн', 'pc.extra': 'Додатково',
+  'prices.note': 'Ціна, яку ви бачите під час запису, — та, яку ви заплатите. Якщо майстриня запропонує щось понад це, то лише за вашої згоди й до початку роботи.',
+  'hyg.eyebrow': 'Гігієна', 'hyg.title': 'Чистота, яку видно', 'hyg.lead': 'Ви можете перевірити кожен крок — ми нічого не робимо «за лаштунками».',
+  'h1.t': 'Автоклав 134 °C', 'h1.p': 'Інструмент стерилізуємо парою під тиском — як у стоматології.', 'h2.t': 'Крафт-пакет при вас', 'h2.p': 'Пакет з індикатором стерильності розкриваємо на ваших очах.',
+  'h3.t': 'Одноразові пилки', 'h3.p': 'Пилки й бафи — нові для кожної клієнтки, забираєте їх із собою.', 'h4.t': 'Гель без HEMA', 'h4.p': 'Для чутливої шкіри та алергіків; витяжка над кожним столом.',
+  'm.eyebrow': 'У ролях', 'm.title': 'Хто робитиме ваш манікюр', 'm.days': 'Працює', 'any': 'Будь-яка майстриня', 'm.cant': 'не робить цю техніку',
+  'b.eyebrow': 'Запис', 'b.title': 'Оберіть день і час', 'b.lead': 'У календарі — лише вікна, у які ваша послуга вміщується повністю.',
+  'b.s1': 'Послуга', 'b.s2': 'Майстриня', 'b.s3': 'День і час', 'b.s4': 'Контакти', 'b.edit': 'Змінити дизайн',
+  'slots': n => `${n} ${plural(n, 'вікно', 'вікна', 'вікон')}`, 'nofree': 'усе зайнято', 'closed': 'вихідний', 'morning': 'Ранок', 'day': 'День', 'evening': 'Вечір',
+  'taken': 'зайнято', 'legend': 'Закреслений час уже зайнятий іншими клієнтками. Вихідний — салон або майстриня цього дня не працює.', 'pickday': 'Оберіть день', 'noslots': 'Цього дня немає вікон під вашу тривалість — оберіть інший день або майстриню.', 'fit': d => `Показано вікна, у які вміщується ${d} поспіль.`,
+  'f.name': 'Ім’я', 'f.phone': 'Телефон', 'f.email': 'E-mail', 'ph.name': 'Наприклад, Анна', 'ph.phone': '+34 600 123 456', 'ph.email': 'anna@gmail.com',
+  'e.name': 'Напишіть, як до вас звертатися.', 'e.phone': 'Перевірте номер: потрібно щонайменше 9 цифр.', 'e.email': 'Перевірте e-mail: наприклад, anna@gmail.com', 'e.policy': 'Позначте, що погоджуєтеся з правилом запізнень.', 'e.slot': 'Оберіть день і час.',
+  'policy': (m, d) => `Розумію: якщо запізнюся більш ніж на ${m} хвилин, запис скасується, час віддадуть іншим клієнткам, а передоплата ${d} € повернеться на картку.`,
+  'r.title': 'Ваш запис', 'r.total': 'Разом', 'r.submit': 'Підтвердити запис', 'r.when0': 'Оберіть день і час', 'r.dep': (d, r) => `Зараз — передоплата ${d} €, решта ${r} € — у салоні. Демо: оплата не знімається.`,
+  'r.with': 'майстриня',
+  'ok.t': 'Ви записані!', 'ok.p': (d, m) => `${d}, майстриня ${m}. Ми надіслали б підтвердження на e-mail і в WhatsApp.`, 'ok.ics': 'Додати до календаря', 'ok.remind': 'Нагадати про корекцію через 3 тижні', 'ok.mine': 'Мої записи', 'ok.wa': 'Написати майстрині у WhatsApp',
+  'ics.title': 'Манікюр у Nácar', 'ics.remind': 'Корекція манікюру в Nácar', 'wa.hello': 'Доброго дня! Хочу записатися на манікюр.', 'wa.code': c => `Доброго дня! Мій запис ${c}.`,
+  'mine.empty': 'Записів поки немає.', 'st.active': 'Запис чинний', 'st.late': 'Майстриню попереджено', 'st.cancel': 'Скасовано', 'st.lateCancel': 'Скасовано: запізнення',
+  'late': 'Я запізнююся', 'cancel': 'Скасувати запис', 'refund': d => `Передоплата ${d} € повернеться на картку за 3–5 робочих днів.`, 'lateNote': t => `Майстриня чекає на вас до ${t}.`,
+  'late.title': 'Запізнюєтеся?', 'late.text': (m, d) => `Нічого страшного — попередьте нас. Якщо запізнення більше ${m} хвилин, запис скасовується: час віддаємо іншим клієнткам, а передоплату ${d} € повертаємо.`,
+  'late.a': m => `Запізнюся менш ніж на ${m} хвилин`, 'late.ap': 'Майстриня зачекає — процедура пройде повністю.', 'late.b': m => `Запізнюся більш ніж на ${m} хвилин`, 'late.bp': d => `Запис скасується, час звільниться, ${d} € повернемо.`,
+  'late.c': 'Перенести на інший час', 'late.cp': 'Скасуємо цей запис і відкриємо календар із тим самим дизайном.', 'canceled': 'Запис скасовано, передоплата повернеться',
+  'rv.eyebrow': 'Відгуки (приклад)', 'rv.title': 'Що кажуть клієнтки', 'rv1': '«Зібрала дизайн на сайті ще в літаку — у салоні нічого пояснювати не довелося».', 'rv2': '«Заплатила рівно ту суму, що показав сайт. Пакет з інструментом розкрили при мені».', 'rv3': '«Гель протримався всю відпустку і навіть море. Amara — чарівниця».',
+  'faq.title': 'Часті запитання', 'q1': 'Скільки тримається гель-лак?', 'a1': '2–3 тижні. Через 3 тижні ми нагадаємо про корекцію — можна додати нагадування до календаря під час запису.',
+  'q2': 'Чи можна купатися в морі та басейні?', 'a2': 'Так, гель-лак і нарощування не бояться солі та хлору. Зачекайте кілька годин після процедури.', 'q3': 'Що буде, якщо я запізнюся?',
+  'a3': (m, d) => `Якщо запізнення більше ${m} хвилин, запис скасовується автоматично: час віддаємо іншим клієнткам, а передоплату ${d} € повертаємо на картку. Запізнюєтеся — натисніть «Я запізнююся» у «Моїх записах».`,
+  'q4': 'Ви знімаєте чуже покриття?', 'a4': 'Так — позначте «Зняття старого покриття» під час запису, щоб ми заклали на це час.', 'q5': 'Як оплатити?', 'a5': 'Передоплата під час запису, решта — карткою або готівкою в салоні.',
+  'ct.title': 'Як нас знайти', 'ct.route': 'Маршрут', 'ct.hours': (a, b, c, d) => `Пн–Пт ${a}:00–${b}:00 · Сб ${c}:00–${d}:00 · Нд — вихідний`,
+  'foot.demo': 'Концепт-проєкт для портфоліо: салон, майстрині, ціни та відгуки вигадані. Фото: Unsplash. Мапа: OpenFreeMap © OpenStreetMap.',
+  'wd': ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'], 'today': 'Сьогодні', 'tomorrow': 'Завтра', 'sending': 'Надсилаємо…', 'nail': n => `Ніготь ${n}`,
+  'hero.kicker': 'Nácar представляє · Марбелья',
+  'hero.scene': 'Сцена',
+  'inter.tag': 'Великий план', 'inter.q': 'Кожна деталь — великим планом.',
+  'r.ticket': 'Квиток',
+  'fingers': ['Великий', 'Вказівний', 'Середній', 'Безіменний', 'Мізинець'],
+  'nav.works': 'Роботи та ціни',
+  'works.eyebrow': 'Роботи та ціни',
+  'works.title': 'Сподобалося — записуйтеся',
+  'works.lead': 'Під кожною роботою — остаточна ціна й час. Натисніть на фото, щоб роздивитися та записатися.',
+  'f.all': 'Усі',
+  'w.price': 'Ціна',
+  'w.time': 'Час',
+  'w.master': 'Майстриня',
+  'w.book': 'Записатися на цей дизайн',
+  'w.wa': 'Хочу схоже — запитати у WhatsApp',
+  'w.fixed': 'Ціна остаточна: без доплат за форму чи «складність».',
+  'w.chosen': 'Дизайн обрано — залишилося обрати час',
+  'wa.like': (n, p) => `Доброго дня! Хочу як «${n}» (${p}), але зі своїми змінами — надішлю фото.`,
+  'own.title': 'Власний дизайн?',
+  'own.text': 'Надішліть фото майстрині у WhatsApp: вона подивиться й назве ціну. Зазвичай відповідаємо протягом години.',
+  'own.btn': 'Надіслати фото у WhatsApp',
+  'wa.own': 'Доброго дня! Хочу манікюр за своїм фото — зараз надішлю. Скільки це коштуватиме?',
+  'adv.title': 'Не знаєте, що обрати?',
+  'adv.text': 'Майстриня підбере форму й колір на місці, ціну назве до початку роботи.',
+  'adv.btn': 'Нехай вирішить майстриня',
+  'adv.name': 'Майстриня підбере на місці',
+  'from': p => `від ${p}`,
+  'b.pick': 'Оберіть дизайн у галереї або довіртеся майстрині.',
+  'b.change': 'Обрати інший дизайн',
+  'b.toWorks': 'Відкрити галерею',
+  'f.note': 'Коментар майстрині',
+  'ph.note': 'Наприклад: хочу трохи коротше',
+  'e.work': 'Оберіть дизайн або «Нехай вирішить майстриня».',
+  'r.depAdv': d => `Зараз — передоплата ${d} €, решта — у салоні, коли майстриня назве ціну. Демо: оплата не знімається.`,
+  'faq.q6': 'Чи можна прийти зі своїм фото?',
+  'faq.a6': 'Так. Надішліть його у WhatsApp заздалегідь — майстриня скаже ціну й час, а ми підберемо вікно.',
+  'cur.view': 'Дивитися'
+},
 es: {
   'nav.studio': 'Configurador', 'nav.looks': 'Diseños', 'nav.prices': 'Precios', 'nav.hyg': 'Higiene', 'nav.book': 'Reservar', 'mine': 'Mis citas', 'cta.book': 'Reservar',
   'hero.eyebrow': 'Manicura en Marbella', 'hero.title': 'Uñas que|merecen un|<em>primer plano</em>',
   'hero.lead': 'Elige un trabajo del equipo: precio y tiempo a la vista. ¿Tienes tu propio diseño? Envía la foto por WhatsApp.',
-  'hero.cta1': 'Elegir diseño', 'hero.cta2': 'Tu diseño — por WhatsApp', 'trust.1': 'Precio cerrado', 'trust.2': 'Esterilización de clínica', 'trust.3': 'ES · EN · RU',
+  'hero.cta1': 'Elegir diseño', 'hero.cta2': 'Tu diseño — por WhatsApp', 'trust.1': 'Precio cerrado', 'trust.2': 'Esterilización de clínica', 'trust.3': 'ES · EN · RU · UK',
   'badge.t': 'Hoy hay huecos libres', 'badge.t0': 'Hoy está completo', 'badge.next': (d, h) => `Próximo hueco: ${d}, ${h}`, 'badge.none': 'Hoy está completo — los próximos huecos, mañana', 'badge.n': n => `${n} ${n === 1 ? 'hueco' : 'huecos'} para semipermanente hoy`,
   'studio.eyebrow': 'Configurador', 'studio.title': 'Diseña tu manicura', 'studio.lead': 'Toca una uña para hacerla de acento o cambia todas a la vez.',
   'skin': 'Tono de piel', 'reset': 'Reiniciar', 'hint': 'Arrastra para girar · toca una uña para hacerla de acento', 'disclaim': 'El color en pantalla puede variar un poco: la manicurista te enseñará la carta real.',
@@ -191,7 +276,7 @@ en: {
   'nav.studio': 'Configurator', 'nav.looks': 'Designs', 'nav.prices': 'Prices', 'nav.hyg': 'Hygiene', 'nav.book': 'Book', 'mine': 'My bookings', 'cta.book': 'Book now',
   'hero.eyebrow': 'Manicure in Marbella', 'hero.title': 'Nails that|deserve a|<em>close-up</em>',
   'hero.lead': 'Pick a design by our artists — price and time shown upfront. Have your own idea? Send the photo on WhatsApp.',
-  'hero.cta1': 'Choose a design', 'hero.cta2': 'Your design — on WhatsApp', 'trust.1': 'Fixed price', 'trust.2': 'Clinic-grade sterilisation', 'trust.3': 'ES · EN · RU',
+  'hero.cta1': 'Choose a design', 'hero.cta2': 'Your design — on WhatsApp', 'trust.1': 'Fixed price', 'trust.2': 'Clinic-grade sterilisation', 'trust.3': 'ES · EN · RU · UK',
   'badge.t': 'Free slots today', 'badge.t0': 'Fully booked today', 'badge.next': (d, h) => `Next free slot: ${d}, ${h}`, 'badge.none': 'Fully booked today — next slots tomorrow', 'badge.n': n => `${n} gel-polish ${n === 1 ? 'slot' : 'slots'} left today`,
   'studio.eyebrow': 'Configurator', 'studio.title': 'Design your manicure', 'studio.lead': 'Tap a nail to make it an accent, or change them all at once.',
   'skin': 'Skin tone', 'reset': 'Reset', 'hint': 'Drag to rotate · tap a nail to make it an accent', 'disclaim': 'Colours on screen may vary slightly — we will show you the real swatches.',
@@ -274,12 +359,12 @@ en: {
 }};
 function plural(n, one, few, many) { const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 const nav = (navigator.language || '').slice(0, 2);
-let lang = store.get('nc-lang', ['ru', 'es', 'en'].includes(nav) ? nav : 'es');
+let lang = store.get('nc-lang', ['ru', 'es', 'en', 'uk'].includes(nav) ? nav : 'es');
 const t = (k, ...a) => { const v = (T[lang] || T.es)[k]; return typeof v === 'function' ? v(...a) : v; };
 const L = o => o[lang] || o.en;
 const N = o => o['n' + lang] || o.nen;
-const LOCALE = { ru: 'ru-RU', es: 'es-ES', en: 'en-GB' };
-const eur = n => new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+const LOCALE = { uk: 'uk-UA', ru: 'ru-RU', es: 'es-ES', en: 'en-GB' };
+const eur = n => lang === 'uk' ? `${n}\u00A0€` : new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
 const dur = m => { const h = Math.floor(m / 60), r = m % 60; return h ? `${h} ${t('h')}${r ? ` ${r} ${t('min')}` : ''}` : `${r} ${t('min')}`; };
 const hm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 const toastEl = $('#toast'); let toastT = 0;
@@ -752,6 +837,9 @@ if ('IntersectionObserver' in window) {
 }
 function applyLang() {
   document.documentElement.lang = lang;
+  const A = ({ uk: ['Меню', 'Мова', 'Манікюр у Марбельї: оберіть дизайн, одразу побачте ціну й час та запишіться на вільне вікно. Концептуальний проєкт.'], ru: ['Меню', 'Язык', 'Маникюр в Марбелье: выберите дизайн, сразу увидите цену и время и запишитесь на свободное окно. Концептуальный проект.'], en: ['Menu', 'Language', 'Manicure in Marbella: pick a design, see the price and time at once and book a free slot. Concept project.'], es: ['Menú', 'Idioma', 'Manicura en Marbella: elige un diseño, mira el precio y el tiempo al instante y reserva el hueco libre. Proyecto conceptual.'] })[lang];
+  $('.nav').setAttribute('aria-label', A[0]); $('.lang').setAttribute('aria-label', A[1]);
+  const md = $('meta[name=description]'); if (md) md.setAttribute('content', A[2]);
   $$('[data-i]').forEach(el => { const v = T[lang][el.dataset.i]; if (typeof v === 'string') el.textContent = v; });
   $$('[data-i-ph]').forEach(el => el.setAttribute('placeholder', T[lang][el.dataset.iPh]));
   $('#interQ').innerHTML = t('inter.q').split(' ').map((x, i) => `<span class="w" style="transition-delay:${i * .09}s">${x}</span>`).join(' ');
