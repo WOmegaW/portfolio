@@ -101,6 +101,7 @@ window.T = {
       ["Internal tools", "Small programs for a team: invoices, calculators, dashboards, data entry — right in the browser."]
     ],
     elec: { h: "Electronics & inventions", text: "I solder and program microcontroller boards. With a friend I built a motion-triggered turret prototype (inspired by the turret from the game Rust): Raspberry Pi Pico, motion sensors, a laser pointer module, a sound module, and rotating mechanisms driven by motors and servos, all programmed in Python.", py: "Python: basic level (self-taught).", tag: "Inventor at heart." },
+    mail: { copy: "Copy", copied: "Copied", gmail: "Open in Gmail", subj: "Hello Heorhii — about work" },
     worksH: "Work",
     worksNote: "The sites below are demo concepts, not client orders. They show what I can build.",
     sitesH: "Websites", appsH: "Programs", open: "Open demo", kindSite: "Website", kindApp: "Program",
@@ -142,6 +143,7 @@ window.T = {
       ["Внутренние программы", "Небольшие программы для команды: счета, калькуляторы, панели, ввод данных — прямо в браузере."]
     ],
     elec: { h: "Электроника и изобретения", text: "Паяю и программирую платы на микроконтроллерах. Вместе с другом собрал прототип турели с запуском по движению (идея из турели в игре Rust): Raspberry Pi Pico, датчики движения, лазерный указатель, звуковой модуль и поворотные механизмы на моторах и сервоприводах — всё запрограммировано на Python.", py: "Python: базовый уровень (самоучка).", tag: "Изобретатель по натуре." },
+    mail: { copy: "Скопировать", copied: "Скопировано", gmail: "Открыть в Gmail", subj: "Здравствуйте, Heorhii — по поводу работы" },
     worksH: "Работы",
     worksNote: "Сайты ниже — демо-концепты, а не заказы клиентов. Они показывают, что я умею.",
     sitesH: "Сайты", appsH: "Программы", open: "Открыть демо", kindSite: "Сайт", kindApp: "Программа",
@@ -183,6 +185,7 @@ window.T = {
       ["Внутрішні програми", "Невеликі програми для команди: рахунки, калькулятори, панелі, введення даних — просто в браузері."]
     ],
     elec: { h: "Електроніка та винаходи", text: "Паяю та програмую плати на мікроконтролерах. Разом із другом зібрав прототип турелі із запуском за рухом (ідея з турелі в грі Rust): Raspberry Pi Pico, датчики руху, лазерний вказівник, звуковий модуль і поворотні механізми на моторах та сервоприводах — усе запрограмовано на Python.", py: "Python: базовий рівень (самоук).", tag: "Винахідник за натурою." },
+    mail: { copy: "Скопіювати", copied: "Скопійовано", gmail: "Відкрити в Gmail", subj: "Вітаю, Heorhii — щодо роботи" },
     worksH: "Роботи",
     worksNote: "Сайти нижче — демо-концепти, а не замовлення клієнтів. Вони показують, що я вмію.",
     sitesH: "Сайти", appsH: "Програми", open: "Відкрити демо", kindSite: "Сайт", kindApp: "Програма",
@@ -224,6 +227,7 @@ window.T = {
       ["Programy wewnętrzne", "Małe programy dla zespołu: faktury, kalkulatory, panele, wprowadzanie danych — prosto w przeglądarce."]
     ],
     elec: { h: "Elektronika i wynalazki", text: "Lutuję i programuję płytki z mikrokontrolerami. Razem z kolegą zbudowałem prototyp wieżyczki uruchamianej ruchem (pomysł z wieżyczki w grze Rust): Raspberry Pi Pico, czujniki ruchu, wskaźnik laserowy, moduł dźwiękowy i obrotowe mechanizmy na silnikach i serwach — wszystko zaprogramowane w Pythonie.", py: "Python: poziom podstawowy (samouk).", tag: "Wynalazca z natury." },
+    mail: { copy: "Kopiuj", copied: "Skopiowano", gmail: "Otwórz w Gmailu", subj: "Dzień dobry, Heorhii — w sprawie pracy" },
     worksH: "Prace",
     worksNote: "Strony poniżej to koncepty demonstracyjne, a nie zlecenia klientów. Pokazują, co potrafię.",
     sitesH: "Strony", appsH: "Programy", open: "Otwórz demo", kindSite: "Strona", kindApp: "Program",
@@ -265,6 +269,7 @@ window.T = {
       ["Herramientas internas", "Programas pequeños para un equipo: facturas, calculadoras, paneles, entrada de datos, directamente en el navegador."]
     ],
     elec: { h: "Electrónica e inventos", text: "Suelto estaño y programo placas con microcontroladores. Con un amigo construí el prototipo de una torreta activada por movimiento (inspirada en la torreta del juego Rust): Raspberry Pi Pico, sensores de movimiento, un puntero láser, un módulo de sonido y mecanismos giratorios con motores y servos, todo programado en Python.", py: "Python: nivel básico (autodidacta).", tag: "Inventor de corazón." },
+    mail: { copy: "Copiar", copied: "Copiado", gmail: "Abrir en Gmail", subj: "Hola, Heorhii — sobre trabajo" },
     worksH: "Trabajos",
     worksNote: "Las webs de abajo son conceptos de demostración, no encargos de clientes. Muestran lo que sé hacer.",
     sitesH: "Webs", appsH: "Programas", open: "Abrir demo", kindSite: "Web", kindApp: "Programa",

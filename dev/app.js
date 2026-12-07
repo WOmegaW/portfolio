@@ -38,6 +38,32 @@
     els.forEach(function (e) { observer.observe(e); });
   }
 
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+    return new Promise(function (ok, no) {
+      var ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, txt.length);
+      var r = false; try { r = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta); r ? ok() : no();
+    });
+  }
+  function mailBox(box, mail, t) {
+    box.textContent = ""; box.hidden = !mail;
+    if (!mail) return;
+    box.appendChild(h("span", "addr", mail));
+    var b = h("button", null, t.mail.copy); b.type = "button";
+    b.addEventListener("click", function () {
+      copyText(mail).then(function () {
+        b.textContent = t.mail.copied; setTimeout(function () { b.textContent = t.mail.copy; }, 2000);
+      }, function () {});
+    });
+    box.appendChild(b);
+    var g = h("a", "gm", t.mail.gmail + " ↗");
+    g.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(mail) + "&su=" + encodeURIComponent(t.mail.subj);
+    g.target = "_blank"; g.rel = "noopener"; box.appendChild(g);
+  }
+
   function card(title, text, ico) {
     var c = h("div", "card rv");
     if (ico) c.appendChild(h("div", "ico", ico));
@@ -132,6 +158,7 @@
       b.textContent = t.write; b.hidden = !has;
       if (has) b.href = "mailto:" + mail; else b.removeAttribute("href");
     });
+    mailBox($("heroMail"), has ? mail : "", t); mailBox($("mailBox"), has ? mail : "", t);
     $("contactH").textContent = t.contactH;
     $("contactText").textContent = has ? t.contactText : "";
     $("contactText").hidden = !has;
