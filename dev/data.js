@@ -48,6 +48,12 @@ window.WORKS = [
     uk: "Майстерня годинникаря в стилі технічного креслення: механізм збирається лініями, слайдер «до/після».",
     pl: "Pracownia zegarmistrza w stylu rysunku technicznego: mechanizm składany z linii, suwak „przed/po”.",
     es: "Taller de relojería con estilo de plano técnico: un mecanismo que se dibuja línea a línea y un comparador antes/después." } },
+  { id: "beerlog", dir: "b-5a483a9ee2be", kind: "site", name: "BEERLOG", d: {
+    en: "Demo concept for a real sports bar in Málaga: matches on 14 screens, boxing, PlayStation, a VIP room and a match-day kitchen.",
+    ru: "Демо-концепт для реального спорт-бара в Малаге: матчи на 14 экранах, бокс, PlayStation, VIP-комната и кухня к матчу.",
+    uk: "Демо-концепт для справжнього спорт-бару в Малазі: матчі на 14 екранах, бокс, PlayStation, VIP-кімната та кухня до матчу.",
+    pl: "Demo-koncept dla prawdziwego baru sportowego w Maladze: mecze na 14 ekranach, boks, PlayStation, pokój VIP i kuchnia na dzień meczu.",
+    es: "Demo conceptual para un bar deportivo real de Málaga: partidos en 14 pantallas, boxeo, PlayStation, sala VIP y cocina para el partido." } },
   { id: "air", dir: "air", kind: "app", name: "AIR//GAP", d: {
     en: "Sends data by sound: text goes out through a speaker and is received by another device's microphone, no Wi-Fi. Live spectrum, error correction.",
     ru: "Передача данных звуком: текст уходит через динамик, второе устройство принимает микрофоном, без Wi-Fi. Живой спектр, коррекция ошибок.",
@@ -96,7 +102,7 @@ window.T = {
     ],
     elec: { h: "Electronics & inventions", text: "I solder and program microcontroller boards. With a friend I built a motion-triggered turret prototype (inspired by the turret from the game Rust): Raspberry Pi Pico, motion sensors, a laser pointer module, a sound module, and rotating mechanisms driven by motors and servos, all programmed in Python.", py: "Python: basic level (self-taught).", tag: "Inventor at heart." },
     worksH: "Work",
-    worksNote: "All sites below are demo concepts for fictional companies. They show what I can build; they are not real clients.",
+    worksNote: "The sites below are demo concepts, not client orders. They show what I can build.",
     sitesH: "Websites", appsH: "Programs", open: "Open demo", kindSite: "Website", kindApp: "Program",
     processH: "How I work",
     process: [
@@ -115,7 +121,7 @@ window.T = {
     langNames: { ru: "Russian", uk: "Ukrainian", pl: "Polish", es: "Spanish", en: "English" },
     lvlNative: "native",
     contactH: "Contact", contactText: "Happy to talk about a role or a trial task.", contactNone: "Contact details on request.",
-    footer: "All sites in this portfolio are demo concepts; the companies are fictional.",
+    footer: "All sites in this portfolio are demo concepts, not client orders.",
     uiLang: "Language"
   },
   ru: {
@@ -137,7 +143,7 @@ window.T = {
     ],
     elec: { h: "Электроника и изобретения", text: "Паяю и программирую платы на микроконтроллерах. Вместе с другом собрал прототип турели с запуском по движению (идея из турели в игре Rust): Raspberry Pi Pico, датчики движения, лазерный указатель, звуковой модуль и поворотные механизмы на моторах и сервоприводах — всё запрограммировано на Python.", py: "Python: базовый уровень (самоучка).", tag: "Изобретатель по натуре." },
     worksH: "Работы",
-    worksNote: "Все сайты ниже — демо-концепты вымышленных компаний. Они показывают, что я умею; это не реальные клиенты.",
+    worksNote: "Сайты ниже — демо-концепты, а не заказы клиентов. Они показывают, что я умею.",
     sitesH: "Сайты", appsH: "Программы", open: "Открыть демо", kindSite: "Сайт", kindApp: "Программа",
     processH: "Как работаю",
     process: [
@@ -156,7 +162,7 @@ window.T = {
     langNames: { ru: "Русский", uk: "Украинский", pl: "Польский", es: "Испанский", en: "Английский" },
     lvlNative: "родной",
     contactH: "Контакты", contactText: "Буду рад обсудить вакансию или тестовое задание.", contactNone: "Контакты — по запросу.",
-    footer: "Все сайты в этом портфолио — демо-концепты; компании вымышлены.",
+    footer: "Все сайты в этом портфолио — демо-концепты, а не заказы клиентов.",
     uiLang: "Язык"
   },
   uk: {
@@ -178,7 +184,7 @@ window.T = {
     ],
     elec: { h: "Електроніка та винаходи", text: "Паяю та програмую плати на мікроконтролерах. Разом із другом зібрав прототип турелі із запуском за рухом (ідея з турелі в грі Rust): Raspberry Pi Pico, датчики руху, лазерний вказівник, звуковий модуль і поворотні механізми на моторах та сервоприводах — усе запрограмовано на Python.", py: "Python: базовий рівень (самоук).", tag: "Винахідник за натурою." },
     worksH: "Роботи",
-    worksNote: "Усі сайти нижче — демо-концепти вигаданих компаній. Вони показують, що я вмію; це не справжні клієнти.",
+    worksNote: "Сайти нижче — демо-концепти, а не замовлення клієнтів. Вони показують, що я вмію.",
     sitesH: "Сайти", appsH: "Програми", open: "Відкрити демо", kindSite: "Сайт", kindApp: "Програма",
     processH: "Як працюю",
     process: [
@@ -197,7 +203,7 @@ window.T = {
     langNames: { ru: "Російська", uk: "Українська", pl: "Польська", es: "Іспанська", en: "Англійська" },
     lvlNative: "рідна",
     contactH: "Контакти", contactText: "Із задоволенням обговорю вакансію чи тестове завдання.", contactNone: "Контакти — на запит.",
-    footer: "Усі сайти в цьому портфоліо — демо-концепти; компанії вигадані.",
+    footer: "Усі сайти в цьому портфоліо — демо-концепти, а не замовлення клієнтів.",
     uiLang: "Мова"
   },
   pl: {
@@ -219,7 +225,7 @@ window.T = {
     ],
     elec: { h: "Elektronika i wynalazki", text: "Lutuję i programuję płytki z mikrokontrolerami. Razem z kolegą zbudowałem prototyp wieżyczki uruchamianej ruchem (pomysł z wieżyczki w grze Rust): Raspberry Pi Pico, czujniki ruchu, wskaźnik laserowy, moduł dźwiękowy i obrotowe mechanizmy na silnikach i serwach — wszystko zaprogramowane w Pythonie.", py: "Python: poziom podstawowy (samouk).", tag: "Wynalazca z natury." },
     worksH: "Prace",
-    worksNote: "Wszystkie strony poniżej to koncepty demonstracyjne fikcyjnych firm. Pokazują, co potrafię; to nie są prawdziwi klienci.",
+    worksNote: "Strony poniżej to koncepty demonstracyjne, a nie zlecenia klientów. Pokazują, co potrafię.",
     sitesH: "Strony", appsH: "Programy", open: "Otwórz demo", kindSite: "Strona", kindApp: "Program",
     processH: "Jak pracuję",
     process: [
@@ -238,7 +244,7 @@ window.T = {
     langNames: { ru: "Rosyjski", uk: "Ukraiński", pl: "Polski", es: "Hiszpański", en: "Angielski" },
     lvlNative: "ojczysty",
     contactH: "Kontakt", contactText: "Chętnie porozmawiam o ofercie lub zadaniu próbnym.", contactNone: "Dane kontaktowe na prośbę.",
-    footer: "Wszystkie strony w tym portfolio to koncepty demonstracyjne; firmy są fikcyjne.",
+    footer: "Wszystkie strony w tym portfolio to koncepty demonstracyjne, a nie zlecenia klientów.",
     uiLang: "Język"
   },
   es: {
@@ -260,7 +266,7 @@ window.T = {
     ],
     elec: { h: "Electrónica e inventos", text: "Suelto estaño y programo placas con microcontroladores. Con un amigo construí el prototipo de una torreta activada por movimiento (inspirada en la torreta del juego Rust): Raspberry Pi Pico, sensores de movimiento, un puntero láser, un módulo de sonido y mecanismos giratorios con motores y servos, todo programado en Python.", py: "Python: nivel básico (autodidacta).", tag: "Inventor de corazón." },
     worksH: "Trabajos",
-    worksNote: "Todas las webs de abajo son conceptos de demostración de empresas ficticias. Muestran lo que sé hacer; no son clientes reales.",
+    worksNote: "Las webs de abajo son conceptos de demostración, no encargos de clientes. Muestran lo que sé hacer.",
     sitesH: "Webs", appsH: "Programas", open: "Abrir demo", kindSite: "Web", kindApp: "Programa",
     processH: "Cómo trabajo",
     process: [
@@ -279,7 +285,7 @@ window.T = {
     langNames: { ru: "Ruso", uk: "Ucraniano", pl: "Polaco", es: "Español", en: "Inglés" },
     lvlNative: "nativo",
     contactH: "Contacto", contactText: "Encantado de hablar sobre una vacante o una prueba técnica.", contactNone: "Datos de contacto a petición.",
-    footer: "Todas las webs de este portafolio son conceptos de demostración; las empresas son ficticias.",
+    footer: "Todas las webs de este portafolio son conceptos de demostración, no encargos de clientes.",
     uiLang: "Idioma"
   }
 };
