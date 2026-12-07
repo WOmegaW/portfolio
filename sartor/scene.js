@@ -51,7 +51,7 @@
     var U = { time: { value: 0 }, seam: { value: 0 }, seamBoost: { value: 0 } };
     var PU = [];                              /* прогресс каждой детали: PU[i].value 0..1 */
     for (var pi = 0; pi < 16; pi++) PU.push({ value: 0 });
-    var SD = { shirt: { value: 0 }, vest: { value: 0 }, jacket: { value: 0 }, trousers: { value: 0 } };   /* прогресс строчек */
+    var SD = { shoe: { value: 1 }, shirt: { value: 0 }, vest: { value: 0 }, jacket: { value: 0 }, trousers: { value: 0 } };   /* прогресс строчек */
     var parts = [], mats = {}, seamMeshes = [], tex = {};
     var Q = { level: 0, dpr: 1, pc: mobile ? .55 : 1, shadows: true };
     var S = { g: 0, t: 0, t0: 0, par: new T.Vector2(), parT: new T.Vector2(), vel: 0, fc: new T.Vector2(.5, .5), ptr: { nx: 0, ny: 0, a: 0, on: false, last: 0 } };
@@ -60,6 +60,7 @@
     var L = { sx: 0, sy: 0, dm: 1 };
 
     /* ---------- маленькие утилиты ---------- */
+    var SEG = mobile ? .62 : 1, _gv = new T.Vector3();
     function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     var R0 = rng(7);
     function sgnp(v, e) { return (v < 0 ? -1 : 1) * Math.pow(Math.abs(v), e); }
@@ -105,10 +106,12 @@
       return out;
     };
     /* сетка по поверхности: fn(s,t,o) -> o.u, o.th, o.inf */
-    function surf(sw, nu, nv, fn, closed) {
+    function surf(sw, nu, nv, fn, closed, disp) {
+      nu = Math.max(4, Math.round(nu * SEG)); nv = Math.max(4, Math.round(nv * SEG));
       var n = (nu + 1) * (nv + 1), pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), v = new T.Vector3(), o = { u: 0, th: 0, inf: 0 }, k = 0;
       for (var i = 0; i <= nu; i++) for (var j = 0; j <= nv; j++) {
         fn(i / nu, j / nv, o); sw.at(o.u, o.th, o.inf, v);
+        if (disp) { sw.centre(o.u, _gv); var nx = v.x - _gv.x, ny = v.y - _gv.y, nzz = v.z - _gv.z, ll = Math.hypot(nx, ny, nzz) || 1, dd = disp(v, o); v.x += nx / ll * dd; v.y += ny / ll * dd; v.z += nzz / ll * dd; }
         pos[k * 3] = v.x; pos[k * 3 + 1] = v.y; pos[k * 3 + 2] = v.z;
         uv[k * 2] = o.th * sw.rm; uv[k * 2 + 1] = o.u * sw.len; k++;
       }
@@ -229,7 +232,7 @@
             'float thv=mix(aKey,vn3(position*6.),.55);',
             'float rr=uAsm*1.1-thv*.92; float f=1.-smoothstep(0.,.3,rr);',
             'vec3 dir=normalize(normal*.6+(vec3(vn3(position*3.+1.),vn3(position*3.+7.),vn3(position*3.+13.))-.5)*1.8+vec3(0.,.5,.2));',
-            'transformed+=dir*f*f*.2;'
+            'transformed+=dir*f*f*.05;'
           ].join('\n'));
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <common>', '#include <common>\nvarying float vKey; varying vec3 vObj; uniform float uAsm; uniform float uBoost;\n' + NOISE3)
@@ -262,14 +265,58 @@
     /* ================================================================= */
     /* ---------- геометрия фигуры и одежды ---------- */
     var SW = {}, G = {};                      /* sweeps, geometry per part */
-    var jInf = [[.8, .03], [.9, .028], [1.0, .025], [1.1, .022], [1.2, .022], [1.32, .024], [1.42, .026], [1.47, .022], [1.51, .017], [1.56, .014], [1.64, .013]];
-    function gJ(y) { return y < 1.16 ? 0 : .08 + .62 * Math.pow(clamp((y - 1.16) / .34, 0, 1), .9); }
-    function gV(y) { return y < 1.27 ? 0 : .9 * Math.pow(clamp((y - 1.27) / .23, 0, 1), .85) + .02; }
+    /* ease ткани над телом (м): рубашка .007 < жилет .0125 < пиджак .02 */
+    var jInf = [[.8, .022], [.9, .021], [1.0, .026], [1.1, .027], [1.2, .026], [1.32, .021], [1.42, .022], [1.47, .019], [1.51, .015], [1.56, .013], [1.64, .012]];
+    function gJ(y) { return y < 1.14 ? 0 : .06 + .66 * Math.pow(clamp((y - 1.14) / .36, 0, 1), .85); }
+    function gV(y) { return y < 1.22 ? 0 : .95 * Math.pow(clamp((y - 1.22) / .28, 0, 1), .8) + .02; }
+    function nz(a, b) { return Math.sin(a * 1.7 + Math.sin(b * 2.3) * 2) * Math.sin(b * 1.3 + a * .7); }
+    function gauss(x, c, w) { var d = (x - c) / w; return Math.exp(-d * d); }
+    function sweepLine(sw, f, n, inf) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(sw.at(r[0], r[1], inf, new T.Vector3())); } return pts; }
+    function tubeG(pts, rad, closed, segs) {
+      var cv = new T.CatmullRomCurve3(pts, !!closed, 'catmullrom', .3), g = new T.TubeGeometry(cv, segs || Math.max(10, Math.round(cv.getLength() * 90 * SEG)), rad, 6, !!closed);
+      return setKey(g, function () { return .5; });
+    }
+    function ball(r, x, y, z, sx, sy, sz) { var g = new T.SphereGeometry(r, Math.max(10, Math.round(18 * SEG)), Math.max(8, Math.round(14 * SEG))); if (sx) g.scale(sx, sy, sz); g.translate(x, y, z); return setKey(g, function () { return .5; }); }
+    function screwX(x, y, z, r, sd) {                  /* латунный винт: ось X, шлиц */
+      var g = new T.CylinderGeometry(r, r * .92, .0065, 18); g.rotateZ(Math.PI / 2); g.translate(x + sd * .003, y, z);
+      var s = new T.BoxGeometry(.0016, r * 1.6, r * .28); s.translate(x + sd * .0072, y, z);
+      return [setKey(g, function () { return .5; }), setKey(s, function () { return .5; })];
+    }
+    function bodyTube(sw, nu, nv, disp) { return surf(sw, nu, nv, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true, disp); }
+
+    function handBuild(sg, wood, joints) {
+      var x0 = .268 * sg, sx = .272 * sg;
+      var palm = new Sweep({ pts: [[x0, .958, .074], [.2705 * sg, .915, .088], [sx, .872, .098]], rx: [.022, .030, .027], rz: [.015, .017, .013], pw: 2.4 });
+      wood.push(bodyTube(palm, 10, 14));
+      var fo = [-.0185, -.0062, .0062, .0185], len = [.046, .052, .049, .038];
+      for (var i = 0; i < 4; i++) {
+        var fx = sx + fo[i] * sg, L = len[i], y0 = .874, z0 = .098;
+        var pts = [[fx, y0, z0], [fx, y0 - L * .36, z0 + .010], [fx, y0 - L * .66, z0 + .022], [fx, y0 - L, z0 + .027], [fx, y0 - L - .004, z0 + .0275]];
+        var fs = new Sweep({ pts: pts, rx: [.0095, .0078, .0066, .0048, .0007], rz: [.0085, .0072, .0062, .0046, .0007], pw: 2.1 });
+        wood.push(bodyTube(fs, 9, 8));
+        joints.push(ball(.0074, pts[1][0], pts[1][1], pts[1][2]), ball(.0062, pts[2][0], pts[2][1], pts[2][2]));
+      }
+      var ix = -sg, tp = [[x0 + ix * .020, .925, .088], [x0 + ix * .027, .892, .108], [x0 + ix * .028, .862, .122], [x0 + ix * .026, .842, .132], [x0 + ix * .0255, .838, .1335]];
+      var th = new Sweep({ pts: tp, rx: [.0108, .0092, .0078, .0052, .0008], rz: [.010, .0085, .0072, .005, .0008], pw: 2.1 });
+      wood.push(bodyTube(th, 9, 8)); joints.push(ball(.0082, tp[1][0], tp[1][1], tp[1][2]), ball(.0066, tp[2][0], tp[2][1], tp[2][2]));
+    }
+    function shoeBuild(sg, upper, sole, lace, seam) {
+      var x = .087 * sg;
+      var up = new Sweep({ pts: [[x, .052, -.07], [x, .050, -.04], [x, .052, .03], [x, .045, .10], [x, .034, .16], [x, .028, .19], [x, .026, .195]], rx: [.032, .040, .045, .042, .034, .012, .002], rz: [.040, .050, .046, .036, .026, .010, .002], pw: 2.6 });
+      upper.push(setKey(surf(up, 30, 26, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true), function () { return .5; }));
+      var so = new Sweep({ pts: [[x, .011, -.078], [x, .011, 0], [x, .011, .10], [x, .011, .17], [x, .011, .205]], rx: [.034, .047, .048, .038, .014], rz: [.016, .011, .011, .011, .006], pw: 2.4 });
+      sole.push(setKey(surf(so, 24, 20, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true), function () { return .5; }));
+      [.40, .49, .58].forEach(function (u) {
+        lace.push(tubeG([up.at(u, Math.PI - .62, .003, new T.Vector3()), up.at(u, Math.PI - .3, .0045, new T.Vector3()), up.at(u, Math.PI, .005, new T.Vector3()), up.at(u, Math.PI + .3, .0045, new T.Vector3()), up.at(u, Math.PI + .62, .003, new T.Vector3())], .0017, false, 14));
+      });
+      seam.push(sweepLine(up, function (s) { return [.69, Math.PI + mix(-1.25, 1.25, s)]; }, 20, .0016));
+      seam.push(sweepLine(up, function (s) { return [.665, Math.PI + mix(-1.15, 1.15, s)]; }, 20, .0016));
+    }
 
     function buildFigure() {
       var TY = [.76, .79, .90, 1.00, 1.10, 1.20, 1.32, 1.42, 1.47, 1.50, 1.53, 1.56, 1.64];
-      var TRX = [.01, .14, .168, .163, .150, .160, .177, .192, .165, .120, .078, .056, .052];
-      var TRZ = [.01, .092, .108, .104, .096, .102, .110, .106, .092, .078, .064, .058, .056];
+      var TRX = [.01, .14, .168, .160, .146, .156, .177, .192, .172, .128, .084, .058, .052];
+      var TRZ = [.01, .092, .108, .102, .094, .100, .110, .106, .092, .078, .064, .058, .056];
       SW.torso = new Sweep({ pts: TY.map(function (y) { return [0, y, y > 1.5 ? .004 * (y - 1.5) / .14 : 0]; }), rx: TRX, rz: TRZ, pw: 2.5 });
       SW.head = new Sweep({
         pts: [[0, 1.592, .028], [0, 1.605, .024], [0, 1.64, .018], [0, 1.69, .008], [0, 1.745, 0], [0, 1.795, -.006], [0, 1.83, -.01], [0, 1.848, -.01]],
@@ -277,182 +324,240 @@
       });
       [-1, 1].forEach(function (s) {
         var k = s > 0 ? 'R' : 'L';
-        SW['leg' + k] = new Sweep({ pts: [[.07 * s, .98, 0], [.088 * s, .90, 0], [.09 * s, .76, .005], [.09 * s, .52, .01], [.088 * s, .30, 0], [.086 * s, .12, 0], [.085 * s, .055, 0]], rx: [.06, .088, .078, .056, .05, .040, .036], rz: [.07, .095, .084, .06, .053, .042, .04], pw: 2.2 });
-        SW['arm' + k] = new Sweep({ pts: [[.10 * s, 1.50, 0], [.185 * s, 1.47, 0], [.232 * s, 1.38, 0], [.252 * s, 1.22, -.003], [.266 * s, 1.05, .012], [.274 * s, .91, .05]], rx: [.030, .060, .054, .043, .036, .027], rz: [.032, .060, .054, .044, .037, .027], pw: 2.2 });
+        SW['leg' + k] = new Sweep({ pts: [[.07 * s, .98, 0], [.088 * s, .90, 0], [.09 * s, .76, .005], [.09 * s, .52, .012], [.088 * s, .30, 0], [.086 * s, .12, 0], [.085 * s, .055, 0]], rx: [.06, .088, .078, .056, .05, .040, .036], rz: [.07, .095, .084, .06, .053, .042, .04], pw: 2.2 });
+        SW['arm' + k] = new Sweep({ pts: [[.10 * s, 1.50, 0], [.19 * s, 1.47, 0], [.235 * s, 1.37, -.002], [.250 * s, 1.20, -.015], [.262 * s, 1.06, .02], [.268 * s, .955, .075]], rx: [.030, .054, .050, .040, .034, .025], rz: [.032, .054, .050, .042, .035, .025], pw: 2.2 });
       });
-      var yk = function (x, y) { return keyDown(x, y); };
-      /* тело (манекен) */
-      var bt = surf(SW.torso, 70, 52, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true);
-      var bh = surf(SW.head, 40, 40, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true);
-      var body = [bt, bh];
+      var wood = [], joints = [], screws = [], grooves = [], chalk = [], upper = [], sole = [], lace = [];
+      G.shoeSeam = [];
+      /* торс: ключицы и ресницы рёбер — мягкий рельеф */
+      var clav = function (v, o) { var ax = Math.abs(v.x); if (v.z < .02 || ax < .03 || ax > .16) return 0; return .0042 * gauss(v.y, 1.525 - .13 * (ax - .03), .011) * sstep(.03, .05, ax) * sstep(.16, .12, ax); };
+      wood.push(surf(SW.torso, Math.round(70 * SEG) + 2, 56, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true, clav));
+      wood.push(bodyTube(SW.head, 40, 40));
       ['L', 'R'].forEach(function (k) {
-        body.push(surf(SW['leg' + k], 44, 34, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true));
-        body.push(surf(SW['arm' + k], 40, 32, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true));
-        var sg = k === 'R' ? 1 : -1;                    /* кисть и ступня */
-        var hand = new T.SphereGeometry(1, 20, 16); hand.scale(.027, .066, .02); hand.rotateZ(.05 * sg); hand.translate(.277 * sg, .835, .058);
-        var foot = new T.SphereGeometry(1, 24, 18); foot.scale(.05, .043, .135); foot.translate(.088 * sg, .042, .065);
-        body.push(hand); G['foot' + k] = foot;
+        var sg = k === 'R' ? 1 : -1;
+        wood.push(bodyTube(SW['leg' + k], 44, 36)); wood.push(bodyTube(SW['arm' + k], 40, 32));
+        handBuild(sg, wood, joints);
+        shoeBuild(sg, upper, sole, lace, G.shoeSeam);
+        /* шарниры: плечо, бедро (шары), винты на локте/колене/плече/запястье */
+        joints.push(ball(.050, .2 * sg, 1.455, 0), ball(.056, .085 * sg, .945, 0));
+        var el = SW['arm' + k].centre(.6, new T.Vector3()), kn = SW['leg' + k].centre(.5, new T.Vector3()), wr = SW['arm' + k].centre(.98, new T.Vector3());
+        joints.push(ball(.041, el.x, el.y, el.z), ball(.060, kn.x, kn.y, kn.z), ball(.029, wr.x, wr.y, wr.z));
+        [[el, .041, sg], [kn, .06, sg], [wr, .028, sg]].forEach(function (a) { screws = screws.concat(screwX(a[0].x + a[2] * (a[1] - .004), a[0].y, a[0].z, a[1] * .26, a[2])); });
+        screws = screws.concat(screwX((.2 + .046) * sg, 1.455, 0, .013, sg));
+        /* разметка швов-пазов на ногах/руках */
+        [[SW['leg' + k], .5, .058], [SW['arm' + k], .6, .043], [SW['arm' + k], .98, .03]].forEach(function (a) {
+          grooves.push(tubeG(sweepLine(a[0], function (s) { return [a[1] + .012, s * Math.PI * 2]; }, 28, .0004), .0012, true, 56));
+          grooves.push(tubeG(sweepLine(a[0], function (s) { return [a[1] - .012, s * Math.PI * 2]; }, 28, .0004), .0012, true, 56));
+        });
       });
-      G.body = body.map(function (g) { return setKey(g, yk); });
-      G.shoes = merge([G.footL, G.footR].map(function (g) { return setKey(g, yk); }));
+      /* шея: латунное кольцо-шарнир */
+      var nc = new T.TorusGeometry(.0585, .0042, 10, 40); nc.rotateX(Math.PI / 2); nc.translate(0, 1.572, .004); screws.push(setKey(nc, function () { return .5; }));
+      /* мел: талия, грудь, бёдра, центр спереди/сзади, плечевые линии */
+      var c = SW.torso, yu = function (y) { return c.uy(y); };
+      [[1.10, .0007], [1.30, .0007], [.93, .0007], [1.43, .0007]].forEach(function (a) { chalk.push(tubeG(sweepLine(c, function (s) { return [yu(a[0]), s * Math.PI * 2]; }, 40, a[1]), .0011, true, 80)); });
+      chalk.push(tubeG(sweepLine(c, function (s) { return [yu(mix(.9, 1.545, s)), 0]; }, 20, .0007), .0011, false, 40));
+      chalk.push(tubeG(sweepLine(c, function (s) { return [yu(mix(.9, 1.545, s)), Math.PI]; }, 20, .0007), .0011, false, 40));
+      [1, -1].forEach(function (sd) { chalk.push(tubeG(sweepLine(c, function (s) { return [yu(mix(1.545, 1.47, s)), sd * mix(Math.PI * .5, Math.PI * .52, s)]; }, 8, .0007), .0011, false, 16)); });
+      /* опорная штанга: изгиб от лопаток к полу, круглая база */
+      var rod = tubeG([new T.Vector3(0, 1.40, -.095), new T.Vector3(0, 1.435, -.15), new T.Vector3(0, 1.36, -.235), new T.Vector3(0, .9, -.265), new T.Vector3(0, .06, -.265)], .0068, false, 60);
+      var base = new T.CylinderGeometry(.21, .225, .016, 56); base.translate(0, .008, -.265); setKey(base, function () { return .5; });
+      var cap = new T.CylinderGeometry(.03, .04, .045, 24); cap.translate(0, .04, -.265); setKey(cap, function () { return .5; });
+      var pad = new T.SphereGeometry(.021, 16, 12); pad.scale(1.4, .9, .5); pad.translate(0, 1.40, -.098); setKey(pad, function () { return .5; });
+      G.rod = [rod, base, cap, pad];
+      G.body = wood.map(function (g) { return g.attributes.aKey ? g : setKey(g, keyDown); }); G.joints = joints; G.screws = screws; G.grooves = grooves; G.chalk = chalk;
+      G.shoes = merge(upper); G.soles = merge(sole.concat(lace));
     }
 
     function buildShirt() {
-      var inf = .009, tor = [], c = SW.torso, yu = function (y) { return c.uy(y); };
-      tor.push(surf(c, 64, 52, function (s, t, o) { var y = mix(.84, 1.583, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = y > 1.54 ? mix(.009, .014, sstep(1.54, 1.575, y)) : .009; }, true));
-      G.shirtTorso = [tor[0]].map(function (g) { return setKey(g, keyDown); });
+      var c = SW.torso, yu = function (y) { return c.uy(y); }, si = .007;
+      /* торс: заправлен в брюки, собирается складками выше пояса; плиссированная манишка */
+      var dT = function (v, o) {
+        var y = v.y, th = o.th, front = Math.max(0, Math.cos(th));
+        var gather = gauss(y, 1.085, .03) * .0028 * Math.sin(th * 17 + nz(th, y * 9) * 2);
+        var arm = gauss(y, 1.43, .035) * Math.pow(Math.abs(Math.sin(th)), 6) * .0022 * Math.sin(y * 150 + th * 3);
+        var plt = Math.pow(front, 3) * sstep(1.17, 1.24, y) * sstep(1.52, 1.45, y) * .0014 * Math.sin(th * 46);
+        return gather + arm + plt;
+      };
+      var tor = surf(c, 64, 60, function (s, t, o) { var y = mix(.93, 1.583, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = si + .004 * gauss(y, 1.075, .022) + (y > 1.54 ? .005 * sstep(1.54, 1.575, y) : 0); }, true, dT);
+      G.shirtTorso = [setKey(tor, keyDown)];
       var sl = [];
       ['L', 'R'].forEach(function (k) {
-        sl.push(surf(SW['arm' + k], 40, 32, function (s, t, o) { o.u = mix(.04, .968, s); o.th = t * Math.PI * 2; o.inf = .013 - .004 * s; }, true));
+        var a = SW['arm' + k];
+        var dS = function (v, o) { var f = (1 + Math.cos(o.th)) * .5, e = gauss(o.u, .6, .07) * f * .0032 * Math.sin(o.u * a.len * 115 + o.th * 2); return e + gauss(o.u, .8, .06) * .0016 * Math.sin(o.th * 9 + nz(o.u * 20, o.th)); };
+        sl.push(surf(a, 40, 32, function (s, t, o) { o.u = mix(.04, .975, s); o.th = t * Math.PI * 2; o.inf = si + .0035 * sstep(.62, .84, s) * (1 - sstep(.86, .97, s)) - .001 * s; }, true, dS));
       });
       G.shirtSleeves = sl.map(function (g) { return setKey(g, function (x, y) { return (1.5 - y) / .7; }); });
-      /* воротник: стойка + отложные уголки */
+      /* воротник: стойка (в торсе) + два отогнутых «крыла» */
       var col = [];
       [1, -1].forEach(function (sd) {
-        col.push(surf(c, 22, 14, function (s, t, o) {
-          var yTop = 1.59, thT = mix(.34, 2.2, s), yB = mix(1.495, 1.575, Math.pow(s, .7)), thB = mix(.17, 2.05, s);
-          var y = mix(yTop, yB, t), th = mix(thT, thB, t);
-          o.u = yu(y); o.th = sd * th; o.inf = mix(.03, .016, Math.pow(t, .7)) + .008 * Math.sin(Math.PI * t) * (1 - s * .5);
+        col.push(surf(c, 18, 14, function (s, t, o) {
+          var thB = mix(.07, .44, t), th = mix(thB, .27, s * .85), y = mix(1.589, 1.534, Math.pow(s, .9)) - .003 * t;
+          o.u = yu(y); o.th = sd * th; o.inf = .0135 + .0055 * Math.pow(s, .7) + .004 * Math.sin(Math.PI * s) * (1 - t * .3);
         }, false));
       });
       G.shirtCollar = col.map(function (g) { return setKey(g, function (x, y) { return .4 + (1.6 - y) * 1.2; }); });
-      /* планка, пуговицы, манжеты */
-      var det = [];
-      det.push(surf(c, 40, 4, function (s, t, o) { var y = mix(.98, 1.56, s); o.u = yu(y); o.th = mix(-.1, .1, t); o.inf = .0125 + .0016 * Math.sin(Math.PI * t); }, false));
-      var tmp = new T.Vector3(), nn = new T.Vector3();
-      [1.5, 1.41, 1.32, 1.23, 1.14, 1.05].forEach(function (y) { var u = yu(y); c.at(u, 0, .0148, tmp); c.normalAt(u, 0, .0148, nn); det.push(button(tmp.clone(), nn.clone(), .0058, 'pearl')); });
+      /* планка, шпильки, манжеты (запонки отдельно) */
+      var det = [], tmp = new T.Vector3(), nn = new T.Vector3();
+      det.push(surf(c, 40, 4, function (s, t, o) { var y = mix(1.06, 1.53, s); o.u = yu(y); o.th = mix(-.1, .1, t); o.inf = si + .004 + .0014 * Math.sin(Math.PI * t); }, false));
+      [1.485, 1.405, 1.325, 1.245, 1.165, 1.085].forEach(function (y) { var u = yu(y); c.at(u, 0, si + .0075, tmp); c.normalAt(u, 0, si + .0075, nn); det.push(button(tmp.clone(), nn.clone(), .0058, 'pearl')); });
       ['L', 'R'].forEach(function (k) {
         var a = SW['arm' + k];
-        det.push(surf(a, 8, 32, function (s, t, o) { o.u = mix(.855, .987, s); o.th = t * Math.PI * 2; o.inf = .0205 + .002 * Math.sin(Math.PI * s); }, true));
-        var th = k === 'R' ? -Math.PI * .5 : Math.PI * .5;
-        a.at(.965, th, .0215, tmp); a.normalAt(.965, th, .0215, nn); det.push(button(tmp.clone(), nn.clone(), .0052, 'pearl'));
+        det.push(surf(a, 8, 36, function (s, t, o) { o.u = mix(.86, .99, s); o.th = t * Math.PI * 2; o.inf = .0125 + .0025 * Math.sin(Math.PI * s); }, true));
       });
       G.shirtDetails = det.map(function (g) { return g.attributes.aKey ? g : setKey(g, function (x, y) { return (1.6 - y) / .9; }); });
-      /* швы рубашки */
+      /* запонки */
+      G.cuffLinks = [];
+      ['L', 'R'].forEach(function (k) {
+        var a = SW['arm' + k], th = k === 'R' ? -Math.PI * .5 : Math.PI * .5;
+        a.at(.965, th, .0155, tmp); a.normalAt(.965, th, .0155, nn);
+        G.cuffLinks.push(button(tmp.clone(), nn.clone(), .0072, 'gold'));
+        a.at(.935, th, .0155, tmp); G.cuffLinks.push(button(tmp.clone(), nn.clone(), .0045, 'gold'));
+      });
       var sm = [];
-      var line = function (sw, f, n, inf) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(sw.at(r[0], r[1], inf, new T.Vector3())); } return pts; };
-      sm.push(line(c, function (s) { return [yu(mix(.99, 1.55, s)), .1]; }, 18, .0145));
-      sm.push(line(c, function (s) { return [yu(mix(.99, 1.55, s)), -.1]; }, 18, .0145));
+      sm.push(sweepLine(c, function (s) { return [yu(mix(1.06, 1.53, s)), .1]; }, 18, si + .0085));
+      sm.push(sweepLine(c, function (s) { return [yu(mix(1.06, 1.53, s)), -.1]; }, 18, si + .0085));
       [1, -1].forEach(function (sd) {
-        sm.push(line(c, function (s) { var th = mix(.34, 2.2, s); return [yu(1.59), sd * th]; }, 14, .0235));
-        sm.push(line(c, function (s) { var yb = mix(1.495, 1.575, Math.pow(s, .7)); return [yu(yb), sd * mix(.17, 2.05, s)]; }, 14, .0185));
+        sm.push(sweepLine(c, function (s) { return [yu(mix(1.589, 1.534, Math.pow(s, .9)) - .003 * 0), sd * mix(.07, .27, s * .85)]; }, 12, .0135 + .0055 * .0 + .0045));
+        sm.push(sweepLine(c, function (s) { return [yu(1.589), sd * mix(.07, .44, s)]; }, 10, .0135 + .005));
       });
       ['L', 'R'].forEach(function (k) {
-        [.855, .987].forEach(function (u) { sm.push(line(SW['arm' + k], function (s) { return [u, s * Math.PI * 2]; }, 64, .0235)); });
-        sm.push(line(SW['arm' + k], function (s) { return [mix(.06, .85, s), k === 'R' ? -1.2 : 1.2]; }, 16, .0145));
+        [.86, .99].forEach(function (u) { sm.push(sweepLine(SW['arm' + k], function (s) { return [u, s * Math.PI * 2]; }, 64, .0155)); });
+        sm.push(sweepLine(SW['arm' + k], function (s) { return [mix(.06, .85, s), k === 'R' ? -1.2 : 1.2]; }, 16, .0085));
       });
       G.shirtSeam = sm;
     }
 
     function buildVest() {
-      var c = SW.torso, yu = function (y) { return c.uy(y); }, vi = .0165;
-      var main = surf(c, 60, 56, function (s, t, o) {
-        var y = mix(.975, 1.50, s), g = gV(y);
-        o.u = yu(y); o.th = mix(g, Math.PI * 2 - g, t);
-        o.inf = vi + (y > 1.40 ? -.006 * sstep(1.40, 1.5, y) : 0);
-      }, false);
+      var c = SW.torso, yu = function (y) { return c.uy(y); }, vi = .0135;
+      var dV = function (v, o) { var y = v.y; return gauss(y, 1.1, .035) * .0016 * Math.sin(o.th * 13 + nz(o.th, y * 7)) + gauss(y, 1.38, .04) * Math.pow(Math.abs(Math.sin(o.th)), 5) * .0016 * Math.sin(y * 130); };
+      var main = surf(c, 60, 60, function (s, t, o) {
+        var y0 = mix(.975, 1.5, s), g = gV(y0), th = mix(g, Math.PI * 2 - g, t), fd = Math.min(th, Math.PI * 2 - th);
+        var y = mix(.985 - .032 * Math.exp(-Math.pow(fd / .55, 2)), 1.5, s);
+        o.u = yu(y); o.th = th; o.inf = vi - .0045 * sstep(1.40, 1.5, y0);
+      }, false, dV);
       G.vest = [setKey(main, keyDown)];
       var bt = [], tmp = new T.Vector3(), nn = new T.Vector3();
       [1.265, 1.215, 1.165, 1.115, 1.065, 1.015].forEach(function (y) { var u = yu(y); c.at(u, 0, vi + .0008, tmp); c.normalAt(u, 0, vi, nn); bt.push(button(tmp.clone(), nn.clone(), .0078, 'gold')); });
+      /* цепочка часов: от петли жилета к кармашку, лёгкое провисание */
+      var p0 = c.at(yu(1.215), .045, vi + .006, new T.Vector3()), p1 = c.at(yu(1.1), .66, vi + .004, new T.Vector3()), ch = [];
+      for (var i = 0; i <= 12; i++) { var k = i / 12, p = p0.clone().lerp(p1, k); p.y -= .02 * Math.sin(Math.PI * k); p.z += .0035 * Math.sin(Math.PI * k) + .003; ch.push(p); }
+      bt.push(tubeG(ch, .0028, false, 40));
+      var wt = new T.TorusGeometry(.0085, .0022, 8, 20); wt.translate(p1.x - .002, p1.y + .0, p1.z + .004); bt.push(setKey(wt, function () { return .5; }));
       G.vestButtons = bt;
       var sm = [];
-      var line = function (f, n, inf) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(c.at(r[0], r[1], inf, new T.Vector3())); } return pts; };
       [1, -1].forEach(function (sd) {
-        sm.push(line(function (s) { var y = mix(1.27, 1.5, s), g = gV(y); return [yu(y), sd * (g + .015)]; }, 18, vi + .0028));
-        sm.push(line(function (s) { return [yu(.977), sd * mix(.02, 1.55, s)]; }, 20, vi + .0028));
+        sm.push(sweepLine(c, function (s) { var y = mix(1.22, 1.5, s), g = gV(y); return [yu(y), sd * (g + .015)]; }, 18, vi + .0028));
+        sm.push(sweepLine(c, function (s) { return [yu(.99), sd * mix(.02, 1.55, s)]; }, 20, vi + .0028));
       });
-      sm.push(line(function (s) { return [yu(mix(.977, 1.27, s)), .0]; }, 10, vi + .0028));
+      sm.push(sweepLine(c, function (s) { return [yu(mix(.98, 1.22, s)), .0]; }, 10, vi + .0028));
       G.vestSeam = sm;
     }
 
     function buildJacket() {
       var c = SW.torso, yu = function (y) { return c.uy(y); }, ji = function (y) { return tbl(jInf, y); };
-      var main = surf(c, 70, 64, function (s, t, o) {
-        var y = mix(.82, 1.59, s), g = gJ(y);
-        o.u = yu(y); o.th = mix(g, Math.PI * 2 - g, t); o.inf = ji(y);
-      }, false);
+      var dJ = function (v, o) {
+        var y = v.y, th = o.th, front = Math.max(0, Math.cos(th));
+        var pull = gauss(y, 1.12, .05) * Math.pow(front, 4) * .0022 * Math.sin(th * 24 + y * 40);        /* складки от пуговицы */
+        var hem = sstep(.95, .84, y) * .0025 * Math.sin(th * 7 + nz(th, y * 6));
+        var arm = gauss(y, 1.40, .035) * Math.pow(Math.abs(Math.sin(th)), 6) * .0022 * Math.sin(y * 140 + th * 3);
+        return pull + hem + arm;
+      };
+      var main = surf(c, 70, 66, function (s, t, o) { var y = mix(.82, 1.59, s), g = gJ(y); o.u = yu(y); o.th = mix(g, Math.PI * 2 - g, t); o.inf = ji(y); }, false, dJ);
       G.jacket = [setKey(main, keyDown)];
       var sl = [];
       ['L', 'R'].forEach(function (k) {
-        sl.push(surf(SW['arm' + k], 42, 32, function (s, t, o) { var u = mix(.04, .935, s); o.u = u; o.th = t * Math.PI * 2; o.inf = .023 - .004 * sstep(.1, .9, s) + .003 * Math.sin(Math.PI * Math.min(1, s * 3)) * (1 - s); }, true));
+        var a = SW['arm' + k];
+        var dS = function (v, o) { var f = (1 + Math.cos(o.th)) * .5; return gauss(o.u, .6, .08) * f * .0034 * Math.sin(o.u * a.len * 100 + o.th * 2) + gauss(o.u, .13, .05) * .0015 * Math.sin(o.th * 6 + nz(o.u * 9, 1)); };
+        sl.push(surf(a, 42, 32, function (s, t, o) { var u = mix(.04, .94, s); o.u = u; o.th = t * Math.PI * 2; o.inf = .012 + .006 * Math.sin(Math.PI * Math.min(1, s * 3.2)) * (1 - s * .6) + .008 * sstep(.8, 1, s); }, true, dS));
       });
       G.jacketSleeves = sl.map(function (g) { return setKey(g, function (x, y) { return (1.5 - y) / .7; }); });
-      /* лацканы + воротник */
-      var lap = [];
+      /* остроугольные атласные лацканы (peak) + воротник */
+      var lap = [], lapW = function (s) { return .5 * (1 - .55 * sstep(0, .95, s)) * (1 - Math.pow(sstep(.9, 1, s), 2)); };
       [1, -1].forEach(function (sd) {
-        lap.push(surf(c, 34, 12, function (s, t, o) {
-          var y = mix(1.545, 1.165, s), g = gJ(y);
-          var wmax = .44, w = wmax * (.2 + .8 * sstep(0, .86, s)) * (1 - Math.pow(sstep(.88, 1, s), 2));
-          o.u = yu(y); o.th = sd * (g + t * w); o.inf = ji(y) + .0055 + .011 * Math.pow(1 - t, 2.2) + .0025 * Math.sin(Math.PI * t) * .5;
+        lap.push(surf(c, 40, 14, function (s, t, o) {
+          var yTop = 1.545 + .05 * sstep(.35, 1, t), y = mix(yTop, 1.15, s), g = gJ(y);
+          o.u = yu(y); o.th = sd * (g + t * lapW(s) * (.35 + .65 * sstep(0, .25, s))); o.inf = ji(y) + .004 + .008 * Math.pow(1 - t, 2.2) + .0025 * Math.sin(Math.PI * t);
         }, false));
       });
-      lap.push(surf(c, 16, 40, function (s, t, o) {              /* воротник вокруг шеи */
-        var y = mix(1.545, 1.605, s); o.u = yu(y); o.th = mix(.95, Math.PI * 2 - .95, t); o.inf = ji(y) + .006 + .007 * Math.sin(Math.PI * s);
-      }, false));
-      G.lapels = lap.map(function (g) { return setKey(g, function (x, y) { return .35 + (1.6 - y) * 1.0; }); });
-      /* карманы */
+      lap.push(surf(c, 16, 40, function (s, t, o) { var y = mix(1.54, 1.605, s); o.u = yu(y); o.th = mix(.9, Math.PI * 2 - .9, t); o.inf = ji(y) + .004 + .007 * Math.sin(Math.PI * s); }, false));
+      /* петля для бутоньерки на левом лацкане, обмётка нитью */
+      var hole = [], hs = 0.31, ht = .42;
+      for (var q = 0; q < 18; q++) { var ph = q / 18 * Math.PI * 2, s2 = hs + .028 * Math.sin(ph), t2 = ht + .12 * Math.cos(ph), yy = mix(1.545 + .05 * sstep(.35, 1, t2), 1.15, s2), gg = gJ(yy); hole.push(c.at(yu(yy), gg + t2 * lapW(s2) * (.35 + .65 * sstep(0, .25, s2)), ji(yy) + .004 + .008 * Math.pow(1 - t2, 2.2) + .003, new T.Vector3())); }
+      lap.push(tubeG(hole, .0016, true, 40));
+      G.lapels = lap.map(function (g) { return g.attributes.aKey ? g : setKey(g, function (x, y) { return .35 + (1.6 - y) * 1.0; }); });
+      /* карманы: нагрудный «листок» и два прорезных с атласным кантом */
       var pk = [];
       pk.push(surf(c, 16, 6, function (s, t, o) { var th = mix(.46, .76, s), y = mix(1.305, 1.335, s) + t * .012; o.u = yu(y); o.th = th; o.inf = ji(y) + .0035 + .005 * Math.sin(Math.PI * t) * .8; }, false));
       [1, -1].forEach(function (sd) {
-        pk.push(surf(c, 16, 6, function (s, t, o) { var y = mix(.89, .955, t); o.u = yu(y); o.th = sd * mix(.62, 1.06, s); o.inf = ji(y) + .0045 + .006 * Math.sin(Math.PI * Math.min(1, t * 1.25)); }, false));
+        pk.push(surf(c, 16, 6, function (s, t, o) { var y = mix(.9, .936, t); o.u = yu(y); o.th = sd * mix(.62, 1.06, s); o.inf = ji(y) + .0035 + .0035 * Math.sin(Math.PI * t); }, false));
       });
-      var sq = [], mat4 = new T.Matrix4(), cp = c.at(yu(1.322), .62, ji(1.322) + .006, new T.Vector3());
+      var sq = [], cp = c.at(yu(1.322), .62, ji(1.322) + .006, new T.Vector3());
       [-.012, 0, .012].forEach(function (dx, i) {
         var g = new T.ConeGeometry(.0085, .034 + (i === 1 ? .008 : 0), 6, 1, true); g.translate(0, .02, 0); g.scale(1, 1, .35);
         g.rotateZ(dx * 6); g.translate(cp.x + dx, cp.y + .002, cp.z + .003); sq.push(setKey(g, function () { return .5; }));
       });
       G.pocketSq = sq;
       G.pockets = pk.map(function (g) { return setKey(g, function (x, y) { return (1.6 - y) / .9; }); });
-      /* пуговицы */
+      /* пуговицы: роговая, четыре отверстия, золотой крест; манжеты по четыре */
       var bt = [], tmp = new T.Vector3(), nn = new T.Vector3();
       G.btnThread = [];
-      [1.155, 1.025].forEach(function (y) {
-        var u = yu(y), i = ji(y) + .0012; c.at(u, 0, i, tmp); c.normalAt(u, 0, i, nn); bt.push(button(tmp.clone(), nn.clone(), .0118, 'horn')); G['jbtn' + y] = { p: tmp.clone(), n: nn.clone() };
-        /* золотой крест из нитки через четыре прокола */
+      [1.13].forEach(function (y) {
+        var u = yu(y), i = ji(y) + .0012; c.at(u, 0, i, tmp); c.normalAt(u, 0, i, nn); bt.push(button(tmp.clone(), nn.clone(), .0118, 'horn')); G['jbtn1.155'] = { p: tmp.clone(), n: nn.clone() };
         var q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), nn), ax = new T.Vector3(1, 0, 0).applyQuaternion(q), az = new T.Vector3(0, 0, 1).applyQuaternion(q), lift = nn.clone().multiplyScalar(.0033), r = .0042;
         [[1, 1], [1, -1]].forEach(function (d) {
           var a = tmp.clone().addScaledVector(ax, r * d[0]).addScaledVector(az, r * d[1]).add(lift), b = tmp.clone().addScaledVector(ax, -r * d[0]).addScaledVector(az, -r * d[1]).add(lift);
           G.btnThread.push([a, a.clone().lerp(b, .5).addScaledVector(nn, .0007), b]);
         });
+        [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (d) { var h = new T.CylinderGeometry(.0011, .0011, .0012, 8); h.applyMatrix4(new T.Matrix4().compose(tmp.clone().addScaledVector(ax, r * d[0]).addScaledVector(az, r * d[1]).addScaledVector(nn, .0026), q, new T.Vector3(1, 1, 1))); bt.push(setKey(h, function () { return .5; })); });
       });
       ['L', 'R'].forEach(function (k) {
-        var th = k === 'R' ? -Math.PI * .5 : Math.PI * .5;
-        [.835, .87, .905].forEach(function (u) { var a = SW['arm' + k]; a.at(u, th, .0252, tmp); a.normalAt(u, th, .0252, nn); bt.push(button(tmp.clone(), nn.clone(), .0070, 'horn')); });
+        var th = k === 'R' ? -Math.PI * .5 : Math.PI * .5, a = SW['arm' + k];
+        [.805, .838, .871, .904].forEach(function (u) { a.at(u, th, .0205, tmp); a.normalAt(u, th, .0205, nn); bt.push(button(tmp.clone(), nn.clone(), .0066, 'horn')); });
       });
       G.jacketButtons = bt;
-      /* швы пиджака */
-      var sm = [], line = function (sw, f, n, inf) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(sw.at(r[0], r[1], inf, new T.Vector3())); } return pts; };
-      var jl = function (f, n) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(c.at(yu(r[0]), r[1], ji(r[0]) + r[2], new T.Vector3())); } return pts; };
+      var sm = [], jl = function (f, n) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(c.at(yu(r[0]), r[1], ji(r[0]) + r[2], new T.Vector3())); } return pts; };
       [1, -1].forEach(function (sd) {
-        sm.push(jl(function (s) { var y = mix(1.545, 1.165, s), g = gJ(y), w = .44 * (.2 + .8 * sstep(0, .86, s)) * (1 - Math.pow(sstep(.88, 1, s), 2)); return [y, sd * (g + w * .985), .0105]; }, 34));
-        sm.push(jl(function (s) { var y = mix(1.165, .835, s); return [y, sd * (.0 + .012), .0035]; }, 18));
+        [.985, .955].forEach(function (kk) {
+          sm.push(jl(function (s) { var yTop = 1.545 + .05, y = mix(yTop, 1.15, s), g = gJ(y); var th = g + lapW(s) * kk * (.35 + .65 * sstep(0, .25, s)); return [y, sd * th, .0108]; }, 40));
+        });
+        sm.push(jl(function (s) { var y = mix(1.15, .835, s); return [y, sd * .012, .0035]; }, 18));
         sm.push(jl(function (s) { return [.835, sd * mix(.05, 2.4, s), .003]; }, 26));
-        sm.push(jl(function (s) { var th = mix(.62, 1.06, s); return [.915, sd * th, .0085]; }, 10));
+        sm.push(jl(function (s) { var th = mix(.62, 1.06, s); return [.918, sd * th, .0075]; }, 10));
       });
       sm.push(jl(function (s) { return [mix(1.305, 1.335, s), mix(.46, .76, s), .0065]; }, 8));
       ['L', 'R'].forEach(function (k) {
-        [.935, .12].forEach(function (u) { sm.push(line(SW['arm' + k], function (s) { return [u, s * Math.PI * 2]; }, 64, .0295)); });
+        [.94, .12].forEach(function (u) { sm.push(sweepLine(SW['arm' + k], function (s) { return [u, s * Math.PI * 2]; }, 64, .0215)); });
+        sm.push(sweepLine(SW['arm' + k], function (s) { return [mix(.2, .93, s), k === 'R' ? -1.0 : 1.0]; }, 16, .0205));
       });
       G.btnThread.forEach(function (p) { sm.push(p); });
       G.jacketSeam = sm;
     }
 
     function buildTrousers() {
-      var c = SW.torso, yu = function (y) { return c.uy(y); }, parts = [];
-      parts.push(surf(c, 24, 52, function (s, t, o) { var y = mix(.8, 1.075, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = .012 + .002 * sstep(1, 1.07, y); }, true));
-      parts.push(surf(c, 6, 52, function (s, t, o) { var y = mix(1.035, 1.078, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = .0135 + .0025 * Math.sin(Math.PI * s); }, true));
+      var c = SW.torso, yu = function (y) { return c.uy(y); }, parts = [], ti = .0105;
+      var dP = function (v, o) { return gauss(v.y, 1.035, .03) * .0018 * Math.sin(o.th * 11 + nz(o.th, v.y * 8)); };
+      parts.push(surf(c, 24, 56, function (s, t, o) { var y = mix(.8, 1.078, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = ti + .0015 * sstep(1, 1.07, y); }, true, dP));
+      parts.push(surf(c, 6, 56, function (s, t, o) { var y = mix(1.03, 1.08, s); o.u = yu(y); o.th = t * Math.PI * 2; o.inf = ti + .0012 + .0012 * Math.sin(Math.PI * s); }, true));
+      var strip = [];
       ['L', 'R'].forEach(function (k) {
-        parts.push(surf(SW['leg' + k], 50, 36, function (s, t, o) { o.u = mix(.0, .975, s); o.th = t * Math.PI * 2; o.inf = .022 + .006 * sstep(.6, 1, s); }, true));
+        var a = SW['leg' + k], th0 = k === 'R' ? -Math.PI * .5 : Math.PI * .5;
+        var dL = function (v, o) {
+          var front = Math.max(0, Math.cos(o.th)), u = o.u;
+          return gauss(u, .52, .07) * front * .0028 * Math.sin(u * a.len * 90 + o.th) + gauss(u, .1, .06) * .0022 * Math.sin(o.th * 5 + u * 30 + nz(o.th, u * 12)) + sstep(.8, .9, u) * (1 - sstep(.95, .99, u)) * .0038 * Math.sin(u * a.len * 70 + o.th * 2) * (.4 + front);
+        };
+        parts.push(surf(a, 56, 40, function (s, t, o) { o.u = mix(0, .93, s); o.th = t * Math.PI * 2; o.inf = ti + .0012 + .0035 * sstep(.6, 1, s); }, true, dL));
+        strip.push(surf(a, 50, 4, function (s, t, o) { o.u = mix(.04, .93, s); o.th = th0 + mix(-.17, .17, t); o.inf = ti + .0012 + .0035 * sstep(.6, 1, s) + .0022 + .0007 * Math.sin(Math.PI * t); }, false, dL));
       });
       G.trousers = parts.map(function (g) { return setKey(g, function (x, y) { return (1.1 - y) / 1.0; }); });
-      var sm = [], line = function (sw, f, n, inf) { var pts = []; for (var i = 0; i <= n; i++) { var r = f(i / n); pts.push(sw.at(r[0], r[1], inf, new T.Vector3())); } return pts; };
+      G.trouStripe = strip.map(function (g) { return setKey(g, function (x, y) { return (1.1 - y) / 1.0; }); });
+      var sm = [];
       ['L', 'R'].forEach(function (k) {
-        var th = k === 'R' ? -Math.PI * .5 : Math.PI * .5;
-        sm.push(line(SW['leg' + k], function (s) { return [mix(.05, .97, s), th]; }, 24, .0283));
-        sm.push(line(SW['leg' + k], function (s) { return [mix(.2, .97, s), 0]; }, 24, .0273));
-        sm.push(line(SW['leg' + k], function (s) { return [.935, s * Math.PI * 2]; }, 64, .0293));
+        var th = k === 'R' ? -Math.PI * .5 : Math.PI * .5, a = SW['leg' + k];
+        sm.push(sweepLine(a, function (s) { return [mix(.05, .93, s), th + .19]; }, 26, ti + .0045 + .0035 * 0));
+        sm.push(sweepLine(a, function (s) { return [mix(.05, .93, s), th - .19]; }, 26, ti + .0045));
+        sm.push(sweepLine(a, function (s) { return [mix(.2, .93, s), 0]; }, 24, ti + .0045));
       });
-      sm.push(line(c, function (s) { return [yu(1.035), s * Math.PI * 2]; }, 40, .0228));
+      sm.push(sweepLine(c, function (s) { return [yu(1.03), s * Math.PI * 2]; }, 40, ti + .0035));
       G.trouSeam = sm;
     }
 
@@ -461,31 +566,55 @@
       [1, -1].forEach(function (sd) {
         var xs = [.008, .016, .034, .056, .072, .080], ys = [.0075, .011, .019, .026, .021, .005], zs = [.007, .011, .0125, .0125, .010, .003];
         var sw = new Sweep({ pts: xs.map(function (x) { return [x * sd, 0, 0]; }), rx: ys, rz: zs, pw: 2.2 });
-        var g = surf(sw, 30, 24, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true);
+        var g = surf(sw, 30, 24, function (s, t, o) { o.u = s; o.th = t * Math.PI * 2; o.inf = 0; }, true, function (v, o) { return .0012 * Math.sin(o.u * 40 + o.th * 3); });
         g.rotateZ(sd * .12); wings.push(g);
       });
       var knot = new T.SphereGeometry(1, 16, 12); knot.scale(.0145, .0155, .0145); wings.push(knot);
-      var tie = wings.map(function (g) { g.translate(0, 1.532, .093); return setKey(g, function () { return .5; }); });
-      G.tie = tie;
+      G.tie = wings.map(function (g) { g.translate(0, 1.55, .083); return setKey(g, function () { return .5; }); });
     }
 
     /* ================================================================= */
     /* ---------- материалы ---------- */
+    function woodTex() {
+      var S = 512, cv = D.createElement('canvas'); cv.width = cv.height = S; var x = cv.getContext('2d'), r = rng(21), i, y;
+      var g = x.createLinearGradient(0, 0, S, 0); g.addColorStop(0, '#9a7650'); g.addColorStop(.5, '#b08a5e'); g.addColorStop(1, '#977250'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+      for (i = 0; i < 46; i++) { var px = r() * S, w = 5 + r() * 34; x.fillStyle = r() < .5 ? 'rgba(70,36,12,' + (.05 + r() * .09) + ')' : 'rgba(225,165,100,' + (.05 + r() * .09) + ')'; x.fillRect(px, 0, w, S); x.fillRect(px - S, 0, w, S); }
+      for (i = 0; i < 1100; i++) {
+        var p0 = r() * S, ph = r() * 6, a = .05 + r() * .22; x.strokeStyle = r() < .6 ? 'rgba(58,26,9,' + a + ')' : 'rgba(238,190,125,' + a * .8 + ')'; x.lineWidth = .4 + r() * 1.5; x.beginPath();
+        for (y = 0; y <= S; y += 16) { var xx = p0 + Math.sin(y * .02 + ph) * 2.4 + Math.sin(y * .07 + ph * 2) * .9; if (y) x.lineTo(xx, y); else x.moveTo(xx, y); }
+        x.stroke();
+      }
+      for (var k = 0; k < 4; k++) {
+        var cx = 70 + r() * (S - 140), cy = 70 + r() * (S - 140);
+        for (var rg = 1; rg < 10; rg++) { x.strokeStyle = 'rgba(48,20,6,' + (.34 - rg * .027) + ')'; x.lineWidth = 1.3; x.beginPath(); x.ellipse(cx, cy, rg * 3.2, rg * 8, 0, 0, 6.283); x.stroke(); }
+        x.fillStyle = 'rgba(35,14,4,.7)'; x.beginPath(); x.ellipse(cx, cy, 3, 6.5, 0, 0, 6.283); x.fill();
+      }
+      for (i = 0; i < 70; i++) { x.strokeStyle = 'rgba(245,215,165,' + (.18 + r() * .25) + ')'; x.lineWidth = .6; var sx = r() * S, sy = r() * S; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (r() - .5) * 22, sy + (r() - .5) * 22); x.stroke(); }
+      for (i = 0; i < 26; i++) { x.fillStyle = 'rgba(30,14,6,' + (.05 + r() * .08) + ')'; x.beginPath(); x.ellipse(r() * S, r() * S, 6 + r() * 20, 3 + r() * 10, r() * 3, 0, 6.28); x.fill(); }
+      var t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+    }
     function makeMats() {
       tex.twill = fabric('twill', 256); tex.herring = fabric('herring', 256); tex.plain = fabric('plain', 128);
       tex.stripe = weaveMap(true, 128); tex.flat = weaveMap(false, 128);
       tex.twill.repeat.set(1 / .03, 1 / .03); tex.herring.repeat.set(1 / .03, 1 / .03); tex.plain.repeat.set(1 / .012, 1 / .012);
       tex.stripe.repeat.set(1 / .03, 1 / .03); tex.flat.repeat.set(1 / .03, 1 / .03);
       var P = function (o) { var m = new T.MeshPhysicalMaterial(o); m.side = T.DoubleSide; return m; };
-      mats.body = new T.MeshPhysicalMaterial({ color: 0x050403, roughness: .38, metalness: .05, clearcoat: .5, clearcoatRoughness: .35, envMapIntensity: .35 });
-      patchBody(mats.body);
-      mats.shoes = new T.MeshPhysicalMaterial({ color: 0x0b0908, roughness: .22, metalness: .1, clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: 1 });
+      tex.wood = woodTex(); tex.wood.repeat.set(1 / .2, 1 / .4);
+      var wd = { color: 0x050403, map: tex.wood, bumpMap: tex.wood, bumpScale: .7, roughness: .42, clearcoat: .6, clearcoatRoughness: .26, envMapIntensity: .9 };
+      mats.body = new T.MeshPhysicalMaterial(wd); patchBody(mats.body);
+      mats.joint = new T.MeshPhysicalMaterial(wd); patchBody(mats.joint);
+      mats.brass = new T.MeshStandardMaterial({ color: 0xb58b42, metalness: 1, roughness: .28, envMapIntensity: 1.5 });
+      mats.rod = new T.MeshStandardMaterial({ color: 0x7c6a48, metalness: .95, roughness: .32, envMapIntensity: 1.3 });
+      mats.groove = new T.MeshBasicMaterial({ color: 0x140a04 });
+      mats.chalk = new T.MeshStandardMaterial({ color: 0xe9e0cb, roughness: 1, emissive: 0x2a2418, envMapIntensity: .3 });
+      mats.sole = new T.MeshStandardMaterial({ color: 0x070606, roughness: .55, envMapIntensity: .6 });
+      mats.shoes = new T.MeshPhysicalMaterial({ color: 0x0b0908, roughness: .3, metalness: .1, clearcoat: .8, clearcoatRoughness: .22, envMapIntensity: .8 });
       var shirt = { color: 0xb4b3ae, roughness: .72, sheen: .5, sheenRoughness: .45, sheenColor: new T.Color(0xcfc7b4), map: tex.flat, normalMap: tex.plain, normalScale: new T.Vector2(.55, .55), envMapIntensity: .55 };
       mats.shirt = [2, 3, 4].concat([1]).map(function () { return P(shirt); });
-      mats.vest = P({ color: 0x54483c, roughness: .78, sheen: .8, sheenRoughness: .5, sheenColor: new T.Color(0xc9b08a), map: tex.flat, normalMap: tex.herring, normalScale: new T.Vector2(.9, .9), envMapIntensity: .55 });
-      var jk = { color: 0x2c3650, roughness: .84, sheen: .5, sheenRoughness: .6, sheenColor: new T.Color(0x56628a), map: tex.stripe, normalMap: tex.twill, normalScale: new T.Vector2(1, 1), envMapIntensity: .6 };
-      mats.jacket = P(jk); mats.jSleeve = P(jk); mats.lapel = P(Object.assign({}, jk, { roughness: .7 })); mats.pocket = P(jk); mats.trousers = P(Object.assign({}, jk, { color: 0x262f47 }));
-      mats.tie = P({ color: 0x4a0f1c, roughness: .3, sheen: 1, sheenRoughness: .25, sheenColor: new T.Color(0xff9aa6), envMapIntensity: 1 });
+      mats.vest = P({ color: 0x4c1a26, roughness: .74, sheen: .8, sheenRoughness: .5, sheenColor: new T.Color(0xb86a78), map: tex.flat, normalMap: tex.herring, normalScale: new T.Vector2(.9, .9), envMapIntensity: .55 });
+      var jk = { color: 0x252d48, roughness: .84, sheen: .5, sheenRoughness: .6, sheenColor: new T.Color(0x56628a), map: tex.stripe, normalMap: tex.twill, normalScale: new T.Vector2(1, 1), envMapIntensity: .6 };
+      mats.jacket = P(jk); mats.jSleeve = P(jk); mats.lapel = P({ color: 0x151a2c, roughness: .24, sheen: 1, sheenRoughness: .3, sheenColor: new T.Color(0x7380b0), clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: 1.2 }); mats.pocket = P(jk); mats.trousers = P(Object.assign({}, jk, { color: 0x20283f }));
+      mats.tie = P({ color: 0x0b0b0f, roughness: .26, sheen: 1, sheenRoughness: .25, sheenColor: new T.Color(0x666a80), clearcoat: .3, envMapIntensity: 1.1 });
       mats.square = P({ color: 0xe8dfca, roughness: .6, sheen: .8, envMapIntensity: .5 });
       mats.pearl = P({ color: 0xe8e0cd, roughness: .22, metalness: .1, clearcoat: 1, clearcoatRoughness: .1, envMapIntensity: 1.2 });
       mats.gold = P({ color: 0xc89a46, roughness: .26, metalness: 1, envMapIntensity: 1.6 });
@@ -641,6 +770,80 @@
       });
     }
 
+
+    /* ---------- выкройки: плоские лекала летят и ложатся на форму ---------- */
+    var panelMesh = null;
+    function buildPanels(partGeoms) {
+      var r = rng(5), PN = { 1: 10, 2: 8, 3: 4, 4: 4, 5: 12, 7: 14, 8: 8, 9: 8, 10: 3, 12: 14, 13: 3 }, list = [];
+      Object.keys(PN).forEach(function (id) { var n = Math.round(PN[id] * Math.min(1, Q.pc * 1.3)), out = []; if (partGeoms[id]) sampleParts(partGeoms[id], n, r, out); out.forEach(function (o) { list.push({ id: +id, o: o }); }); });
+      var N = list.length; if (!N) return;
+      var geo = new T.InstancedBufferGeometry();
+      geo.setAttribute('position', new T.BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3)); geo.setIndex([0, 1, 2, 0, 2, 3]);
+      var aT = new Float32Array(N * 3), aN = new Float32Array(N * 3), aS = new Float32Array(N * 3), aD = new Float32Array(N * 4), aP = new Float32Array(N);
+      list.forEach(function (it, i) {
+        var o = it.o, ang = r() * 6.283, rad = .6 + r() * 1.3;
+        aT.set([o.p.x, o.p.y, o.p.z], i * 3); aN.set([o.n.x, o.n.y, o.n.z], i * 3);
+        aS.set([o.p.x + Math.cos(ang) * rad * 1.2, o.p.y + .3 + r() * 1.3, o.p.z + Math.sin(ang) * rad * .9 + .3], i * 3);
+        aD.set([clamp(o.key * .8 + r() * .2, 0, 1), .07 + r() * .07, r(), r()], i * 4); aP[i] = it.id;
+      });
+      geo.setAttribute('aTarget', new T.InstancedBufferAttribute(aT, 3)); geo.setAttribute('aNormal', new T.InstancedBufferAttribute(aN, 3)); geo.setAttribute('aStart', new T.InstancedBufferAttribute(aS, 3));
+      geo.setAttribute('aSeed', new T.InstancedBufferAttribute(aD, 4)); geo.setAttribute('aPart', new T.InstancedBufferAttribute(aP, 1)); geo.instanceCount = N;
+      var mat = new T.ShaderMaterial({
+        transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uAsm: pointsMat.uniforms.uAsm, uTime: U.time },
+        vertexShader: [
+          'attribute vec3 aStart,aTarget,aNormal; attribute vec4 aSeed; attribute float aPart; uniform float uAsm[16]; uniform float uTime; varying vec2 vUv; varying float vA; varying float vK;',
+          'mat3 rot(vec3 ax,float a){ ax=normalize(ax); float c=cos(a),s=sin(a),t=1.-c; return mat3(t*ax.x*ax.x+c,t*ax.x*ax.y+s*ax.z,t*ax.x*ax.z-s*ax.y, t*ax.x*ax.y-s*ax.z,t*ax.y*ax.y+c,t*ax.y*ax.z+s*ax.x, t*ax.x*ax.z+s*ax.y,t*ax.y*ax.z-s*ax.x,t*ax.z*ax.z+c); }',
+          'void main(){ float a=0.; for(int i=0;i<16;i++){ if(abs(aPart-float(i))<.5) a=uAsm[i]; }',
+          ' float d=aSeed.x*.38; float tt=clamp((a-d)/.52,0.,1.); float e=tt*tt*(3.-2.*tt);',
+          ' vec3 n=normalize(aNormal); vec3 up=abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.); vec3 t=normalize(cross(up,n)); vec3 b=cross(n,t);',
+          ' vec3 loc=(t*position.x*aSeed.y*(1.+.5*aSeed.z)+b*position.y*aSeed.y*(1.3-.4*aSeed.z));',
+          ' float ang=(1.-e)*(5.+aSeed.w*7.)+uTime*.8*(1.-e); loc=rot(vec3(aSeed.w-.5,.3+aSeed.z,.7-aSeed.w),ang)*loc;',
+          ' vec3 c=mix(aStart,aTarget+n*.007,e)+sin(e*3.1416)*vec3(sin(uTime+aSeed.w*9.),cos(uTime*.8+aSeed.z*9.),sin(uTime*.7+aSeed.x*9.))*.07;',
+          ' gl_Position=projectionMatrix*modelViewMatrix*vec4(c+loc,1.); vUv=position.xy+.5; vK=aSeed.z;',
+          ' vA=smoothstep(0.,.05,a)*(1.-smoothstep(.62,.9,a))*step(.0001,a); }'
+        ].join('\n'),
+        fragmentShader: [
+          'varying vec2 vUv; varying float vA; varying float vK;',
+          'void main(){ vec2 p=vUv-.5; float d=max(max(abs(p.x),abs(p.y))-.4,(abs(p.x)+abs(p.y))-.62+.25*vK); float al=1.-smoothstep(-.012,.012,d); if(al*vA<.01) discard;',
+          ' float ol=smoothstep(-.06,-.02,d); float dash=step(.5,fract((p.x+p.y*1.3)*22.)); float inner=(1.-smoothstep(.0,.012,abs(d+.09)))*dash;',
+          ' float gl=(1.-smoothstep(.0,.008,abs(p.x)))*step(abs(p.y),.26); float tick=(1.-smoothstep(.0,.012,abs(p.y-.3)))*step(abs(p.x),.05);',
+          ' vec3 paper=vec3(.64,.57,.45)*.42*(.85+.3*fract(sin(dot(floor(vUv*40.),vec2(12.9,78.2)))*43758.5));',
+          ' vec3 gold=vec3(1.,.66,.26); vec3 col=paper+gold*(ol*1.5+inner*1.2+gl*.8+tick*.8); gl_FragColor=vec4(col,al*vA*.86); }'
+        ].join('\n')
+      });
+      panelMesh = new T.Mesh(geo, mat); panelMesh.frustumCulled = false; panelMesh.renderOrder = 6; group.add(panelMesh);
+    }
+    /* ---------- реквизит главы 5: игла с нитью, ножницы, мел ---------- */
+    function buildProps() {
+      var pr = new T.Group(); G.props = pr; group.add(pr);
+      var steel = new T.MeshStandardMaterial({ color: 0xcfd2d8, metalness: 1, roughness: .22, envMapIntensity: 1.8 }), enamel = new T.MeshPhysicalMaterial({ color: 0x0b0b0e, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 });
+      var thr = new T.MeshStandardMaterial({ color: 0xd9a24c, emissive: 0x6a3c10, roughness: .5, metalness: .3 });
+      var B = new T.Vector3(.03, 1.19, .121), dir = new T.Vector3(.35, .38, .86).normalize(), A = B.clone().addScaledVector(dir, .12);
+      var needle = new T.Mesh(new T.CylinderGeometry(.0009, .0004, .12, 6), steel); needle.position.copy(B).addScaledVector(dir, .06); needle.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), dir.clone().negate()); pr.add(needle);
+      var eye = new T.Mesh(new T.TorusGeometry(.0013, .0004, 6, 12), steel); eye.position.copy(A).addScaledVector(dir, -.007); eye.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0).cross(dir).normalize()); pr.add(eye);
+      var th = new T.TubeGeometry(new T.CatmullRomCurve3([A.clone().addScaledVector(dir, -.007), new T.Vector3(.085, 1.215, .2), new T.Vector3(.09, 1.17, .172), new T.Vector3(.05, 1.15, .14), new T.Vector3(.012, 1.146, .1265)], false, 'catmullrom', .5), 40, .0007, 5, false);
+      pr.add(new T.Mesh(th, thr));
+      /* ножницы: две лопасти + кольца */
+      var sc = new T.Group(); sc.position.set(-.115, 1.07, .31); sc.rotation.set(.5, .3, -.8); pr.add(sc); G.scissors = sc;
+      [1, -1].forEach(function (sd) {
+        var g = new T.BoxGeometry(.011, .13, .0024, 1, 6, 1), p = g.attributes.position; for (var i = 0; i < p.count; i++) { var yy = p.getY(i); p.setX(i, p.getX(i) * (1 - .8 * Math.max(0, yy) / .065) + sd * (-.0035)); p.setY(i, yy + .065); } g.computeVertexNormals();
+        var bl = new T.Mesh(g, steel); bl.rotation.z = sd * .09; sc.add(bl);
+        var ring = new T.Mesh(new T.TorusGeometry(.018, .0042, 10, 28), enamel); ring.scale.set(.8, 1.1, 1); ring.position.set(sd * .016, -.026, 0); ring.rotation.z = sd * .2; sc.add(ring);
+        var arm = new T.Mesh(new T.CylinderGeometry(.0042, .0042, .036, 8), enamel); arm.position.set(sd * .006, -.004, 0); arm.rotation.z = sd * .26; sc.add(arm);
+      });
+      var scr = new T.Mesh(new T.CylinderGeometry(.0055, .0055, .004, 14), new T.MeshStandardMaterial({ color: 0xb58b42, metalness: 1, roughness: .3 })); scr.rotation.x = Math.PI / 2; sc.add(scr);
+      /* мел */
+      var chalk = new T.Mesh(new T.BoxGeometry(.045, .011, .011), new T.MeshStandardMaterial({ color: 0xece5d2, roughness: 1 })); chalk.position.set(-.05, 1.0, .3); chalk.rotation.set(.3, .6, .4); pr.add(chalk); G.chalkPiece = chalk;
+      pr.traverse(function (o) { if (o.isMesh) { o.castShadow = true; } });
+      pr.visible = false;
+    }
+    function buildDecal() {
+      var cv = D.createElement('canvas'); cv.width = cv.height = 128; var x = cv.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.5, '#777'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      var m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .75, alphaMap: new T.CanvasTexture(cv), depthWrite: false }));
+      m.rotation.x = -Math.PI / 2; m.position.set(0, .004, -.02); m.scale.set(.5, .6, 1); m.renderOrder = 1; scene.add(m);
+      var m2 = m.clone(); m2.position.set(0, .004, -.265); m2.scale.set(.5, .5, 1); scene.add(m2);
+    }
+
     function buildEnvMap() {
       var es = new T.Scene(); es.background = new T.Color(0x070605);
       var box = function (w, h, x, y, z, col, k) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(col).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); es.add(m); };
@@ -663,7 +866,10 @@
       var sh = mats.shirt, apply = function (mat, id) { if (mat.userData.cloth && !mat.userData.patched) { mat.userData.patched = 1; patchCloth(mat, PU[id]); } return mat; };
       /* тело: часть 0 (контур) */
       G.body.forEach(function (g) { mk(0, g, mats.body); });
+      mk(0, merge(G.joints), mats.joint); mk(0, merge(G.screws), mats.brass); mk(0, merge(G.grooves), mats.groove); mk(0, merge(G.chalk), mats.chalk, false);
+      var rodM = merge(G.rod); G.rodMesh = new T.Mesh(rodM, mats.rod); G.rodMesh.castShadow = true; G.rodMesh.receiveShadow = true; group.add(G.rodMesh);
       var shoes = new T.Mesh(G.shoes, mats.shoes); shoes.castShadow = true; shoes.receiveShadow = true; group.add(shoes); G.shoesMesh = shoes;
+      var soles = new T.Mesh(G.soles, mats.sole); soles.castShadow = true; soles.receiveShadow = true; group.add(soles);
       var add = function (id, list, mat) { var geom = merge(list); apply(mat, id); var m = mk(id, geom, mat); (partGeoms[id] = partGeoms[id] || []); return m; };
       /* каждая деталь = отдельная часть со своим прогрессом */
       var cm = function (id, list, mat) { var g = merge(list); apply(mat, id); var m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; m.userData.part = id; group.add(m); (partGeoms[id] = partGeoms[id] || []).push(g); return m; };
@@ -674,7 +880,7 @@
       M.vest = inst(mats.vest, 5); M.vestBtn = inst(mats.gold, 6);
       M.jacket = inst(mats.jacket, 7); M.jSleeve = inst(mats.jSleeve, 8); M.lapel = inst(mats.lapel, 9); M.pocket = inst(mats.pocket, 10); M.jBtn = inst(mats.horn, 11);
       M.trousers = inst(mats.trousers, 12); M.tie = inst(mats.tie, 13);
-      M.shirtBtn = inst(mats.pearl, 4); M.square = inst(mats.square, 10);
+      M.shirtBtn = inst(mats.pearl, 4); M.square = inst(mats.square, 10); M.stripe = inst(mats.lapel, 12); M.cuffLink = inst(mats.gold, 4);
       G.meshes = []; NM = [M.shirtTorso, M.shirtSleeves, M.shirtCollar, M.shirtDetails, M.vest, M.jacket, M.jSleeve, M.lapel, M.pocket, M.trousers]; NM.forEach(function (m) { m.userData.ns = m.normalScale.x; });
       var pushM = function (m) { G.meshes.push(m); return m; };
       pushM(cm(1, G.shirtTorso, M.shirtTorso)); pushM(cm(2, G.shirtSleeves, M.shirtSleeves)); pushM(cm(3, G.shirtCollar, M.shirtCollar));
@@ -683,12 +889,12 @@
       G.shirtDetails.forEach(function (g) { (g.attributes.position.count < 400 && g.__btn ? detBtn : detCloth).push(g); });
       /* пуговицы отличаем по числу вершин: lathe (18+1)*n */
       detCloth = []; detBtn = [];
-      G.shirtDetails.forEach(function (g, i) { (i >= 1 && i <= 6 || i === 8 || i === 10 ? detBtn : detCloth).push(g); });
+      G.shirtDetails.forEach(function (g, i) { (i >= 1 && i <= 6 ? detBtn : detCloth).push(g); });
       pushM(cm(4, detCloth, M.shirtDetails)); pushM(cm(4, detBtn, M.shirtBtn));
       pushM(cm(5, G.vest, M.vest)); pushM(cm(6, G.vestButtons, M.vestBtn));
       pushM(cm(7, G.jacket, M.jacket)); pushM(cm(8, G.jacketSleeves, M.jSleeve)); pushM(cm(9, G.lapels, M.lapel));
       pushM(cm(10, G.pockets, M.pocket)); pushM(cm(10, G.pocketSq, M.square)); pushM(cm(11, G.jacketButtons, M.jBtn));
-      pushM(cm(12, G.trousers, M.trousers)); pushM(cm(13, G.tie, M.tie));
+      pushM(cm(12, G.trousers, M.trousers)); pushM(cm(12, G.trouStripe, M.stripe)); pushM(cm(13, G.tie, M.tie)); pushM(cm(4, G.cuffLinks, M.cuffLink));
       /* швы */
       var seamMat = function (key) {
         return new T.ShaderMaterial({
@@ -703,7 +909,7 @@
           ].join('\n')
         });
       };
-      [['shirt', G.shirtSeam, 1.], ['vest', G.vestSeam, 1.], ['jacket', G.jacketSeam, 1.], ['trousers', G.trouSeam, 1.]].forEach(function (a) {
+      [['shirt', G.shirtSeam, 1.], ['vest', G.vestSeam, 1.], ['jacket', G.jacketSeam, 1.], ['trousers', G.trouSeam, 1.], ['shoe', G.shoeSeam, 1.]].forEach(function (a) {
         var g = mergeSeams(a[1].map(function (pts) { return tube(pts, .0013); }));
         var m = new T.Mesh(g, seamMat(a[0])); m.renderOrder = 5; m.frustumCulled = false; group.add(m); seamMeshes.push(m);
       });
@@ -716,7 +922,7 @@
       var rim2 = new T.DirectionalLight(0x9fb8e8, 1.8); rim2.position.set(3.4, 2.2, -3); scene.add(rim2);
       var fill = new T.DirectionalLight(0xffe6c4, .5); fill.position.set(-2.5, 1.6, 3.5); scene.add(fill);
       scene.add(new T.HemisphereLight(0x8a7a66, 0x0a0908, .25));
-      buildParticles(partGeoms);
+      buildParticles(partGeoms); buildPanels(partGeoms); buildProps(); buildDecal();
       ptrLight = new T.PointLight(0xffd7a0, 0, 0, 2); scene.add(ptrLight);
       buildHS();
       /* вывод в постпроцесс */
@@ -789,7 +995,7 @@
       add('lapel', 9, 3.0, 4.4, c, yu(1.4), gJ(1.4) + .3, ji(1.4) + .014, .7);
       add('pocket', 10, 3.1, 4.4, c, yu(1.318), .6, ji(1.318) + .01, .6);
       HS.push({ id: 'jbtn', part: 11, g0: 3.1, g1: 4.4, p: G['jbtn1.155'].p.clone(), n: G['jbtn1.155'].n.clone(), d: .45, wp: new T.Vector3(), nw: new T.Vector3(), el: null, vis: 0 });
-      add('tie', 13, 3.85, 4.4, c, yu(1.532), 0, .032, .5);
+      add('tie', 13, 3.85, 4.4, c, yu(1.55), 0, .03, .5);
       add('trou', 12, 3.85, 4.4, SW.legR, .55, 0, .026, 1.1);
       if (!D.getElementById('sv-css')) {
         var st = D.createElement('style'); st.id = 'sv-css';
@@ -923,8 +1129,8 @@
       U.seamBoost.value = sstep(4.3, 4.8, g) * .85;
       /* манекен: линии -> тёмный мрамор */
       var solid = sstep(.15, 1.0, g);
-      mats.body.color.setRGB(mix(.012, .13, solid), mix(.011, .12, solid), mix(.010, .108, solid));
-      BU.line.value = mix(1, .2, solid) * (.25 + .75 * intro);
+      var kb = mix(.014, .62, solid); mats.body.color.setRGB(kb * .86, kb * .88, kb * .9); mats.joint.color.setRGB(kb * .62, kb * .62, kb * .64);
+      BU.line.value = mix(1, .07, solid) * (.25 + .75 * intro);
       BU.scan.value = .1 + (.5 + .5 * Math.sin(tm * .5)) * 1.75;
       pointsMat.uniforms.uBody.value = mix(.85, .22, sstep(.2, 1.3, g)) * intro;
       pointsMat.uniforms.uResid.value = .2;
@@ -956,6 +1162,7 @@
         var pd = _q.copy(wp).addScaledVector(dr, hs.d);
         tgt.lerp(wp, dw); pos.lerp(pd, dw);
       }
+      if (API.cam) { pos.fromArray(API.cam.p); tgt.fromArray(API.cam.t); }
       camera.position.copy(pos); camera.lookAt(tgt);
       if (bump > .001 && !RM) camera.rotateZ(bump * .035 * dirn);
       applyShift(); camera.updateMatrixWorld(true);
@@ -971,6 +1178,7 @@
         pointsMat.uniforms.uPtr.value.copy(group.worldToLocal(P)); pointsMat.uniforms.uPR.value = .1 + .12 * dd;
       } else ptrLight.intensity = 0;
       pointsMat.uniforms.uPA.value = RM ? 0 : pt.a;
+      if (G.props) { var pv = sstep(4.2, 4.5, g); G.props.visible = pv > .001; G.props.scale.setScalar(.2 + .8 * pv); if (G.scissors && !RM) { G.scissors.rotation.y = .3 + .25 * Math.sin(tm * .4); G.scissors.rotation.x = .5 + .1 * Math.sin(tm * .33); } }
       /* дым: билборды */
       G.smoke.forEach(function (q, k) { q.quaternion.copy(camera.quaternion); var b = q.userData.base; q.position.x = b[0] + (RM ? 0 : Math.sin(tm * .07 + k) * .18); q.position.y = b[1] + (RM ? 0 : Math.sin(tm * .05 + k * 2) * .06); });
       /* постпроцесс */
