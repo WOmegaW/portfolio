@@ -273,8 +273,8 @@ footer a{color:var(--muted)}
         <div>
           <p class="lbl" data-i="c.band">Диапазон</p>
           <div class="seg" id="band">
-            <button data-v="ultra"><span data-i="c.ultra">Почти неслышный</span><small>17–19 kHz</small></button>
-            <button data-v="audible"><span data-i="c.audible">Слышимый</span><small>1–5 kHz</small></button>
+            <button data-v="ultra"><span data-i="c.ultra">Почти неслышный</span><small data-i="band.ultra">17–19 kHz</small></button>
+            <button data-v="audible"><span data-i="c.audible">Слышимый</span><small data-i="band.audible">1–5 kHz</small></button>
           </div>
         </div>
         <div>
@@ -364,8 +364,8 @@ footer a{color:var(--muted)}
         <div><b>16-MFSK</b><span data-i="s.mod">модуляция, 2 банка × 16 тонов</span></div>
         <div><b>42–200</b><span data-i="s.rate">бит/с «в эфире» по скоростям</span></div>
         <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
-        <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
-        <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
+        <div><b data-i="band.ultra">17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
+        <div><b data-i="band.audible">1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
         <div><b>51</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
       </div>
     </div>
