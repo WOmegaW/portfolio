@@ -145,6 +145,30 @@
       chs.push(o);
     });
   }
+  /* ---------- живое видео в сценах (Wan 2.2) ---------- */
+  var VIDS = {}, vidsReady = false;
+  function loadVidManifest() {
+    if (RM || !window.fetch) return;
+    fetch('photo/videos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { VIDS = m || {}; vidsReady = true; syncVideo(); }).catch(function () {});
+  }
+  function syncVideo() {
+    if (!vidsReady || RM) return;
+    chs.forEach(function (o, i) {
+      var name = D.chapters[i].ph, file = VIDS[name];
+      if (!file) return;
+      var near = Math.abs(i - cur) <= 1;
+      if (!o.vid && near) {
+        var v = document.createElement('video');
+        v.className = 'vd'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+        v.preload = 'auto'; v.src = 'photo/' + file;
+        v.style.objectPosition = (o.fx * 100) + '% ' + (o.fy * 100) + '%';
+        v.addEventListener('playing', function () { v.classList.add('on'); });
+        o.img.insertAdjacentElement('afterend', v); o.vid = v;
+      }
+      if (!o.vid) return;
+      if (i === cur) { var pr = o.vid.play(); if (pr && pr.catch) pr.catch(function () {}); } else o.vid.pause();
+    });
+  }
   function ensureImg(i) {
     if (i < 0 || i > LAST) return;
     var o = chs[i]; if (o.loaded) return; o.loaded = true;
@@ -223,9 +247,17 @@
     }
   }
   function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(t) { var c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+  var DROP = { 1: 1, 2: 1, 3: 1 }; /* главы-одежда: рубашка, жилет, пиджак */
   function applyR(o) {
     var r = o.r;
-    o.el.style.clipPath = o.el.style.webkitClipPath = RM ? 'none' : clipFor(KIND[o.i % KIND.length], r);
+    if (DROP[o.i] && !RM) {
+      /* одежда «надевается»: слой падает сверху и накладывается на предыдущий кадр */
+      o.el.style.clipPath = o.el.style.webkitClipPath = 'none';
+      o.el.style.opacity = r >= 1 ? '' : clamp(r * 1.8, 0, 1).toFixed(3);
+      o.el.style.mixBlendMode = r >= 1 ? '' : 'screen';
+      o.kb.style.filter = r >= 1 ? '' : 'blur(' + ((1 - easeOut(r)) * 9).toFixed(1) + 'px) brightness(' + (1 + (1 - r) * .5).toFixed(2) + ')';
+    } else o.el.style.clipPath = o.el.style.webkitClipPath = RM ? 'none' : clipFor(KIND[o.i % KIND.length], r);
     var rf = clamp((r - .2) / .8, 0, 1); o.rf = rf;
     o.fr.style.clipPath = o.fr.style.webkitClipPath = (RM || rf >= 1) ? 'none' : 'inset(0 0 ' + ((1 - easeOut(rf)) * 100).toFixed(2) + '% 0)';
     o.fr.style.opacity = RM ? 1 : clamp(rf * 3, 0, 1);
@@ -289,6 +321,7 @@
     var c = chs[n];
     c.intro = instant ? 1 : 0;
     if (!instant) gsap.to(c, { intro: 1, duration: 2.2, delay: .5, ease: 'power2.out' });
+    syncVideo();
     var onRight = D.chapters[n].side === 'r';
     copyEl.classList.toggle('r', onRight); film.classList.toggle('side-r', onRight);
     swapCopy(n, instant);
@@ -526,19 +559,37 @@
   /* ---------- цикл: Кен Бёрнс, параллакс, строчка, курсор/лупа ---------- */
   var pg = qs('#pg'), nav = qs('#nav'), rf = qs('#rf');
   var pX = -100, pY = -100, rX = -100, rY = -100, lensOn = false, lensEl = null, lensImg = null, lensSrc = '', cr = qs('#cr'), cd = qs('#cd'), curW = qs('#cur');
+  /* свет и цветокоррекция меняются по ходу прокрутки: сепия, насыщенность, яркость, оттенок */
+  var GRADE = [[.04, .9, 1.0, -6], [.16, .86, .96, 0], [.2, .9, .94, 4], [.1, .84, .96, -2], [.14, .9, .95, 2], [.1, 1.0, .92, -4], [.18, 1.05, .95, 4], [.2, .92, .96, 0]];
+  var AMB = [[120, 160, 255, .13], [255, 205, 150, .11], [255, 170, 90, .13], [200, 205, 225, .09], [255, 190, 120, .11], [255, 170, 80, .15], [255, 200, 100, .17], [255, 215, 150, .13]];
+  var ambEl = qs('#amb'), lastLiving = 0;
+  function mixArr(a, b, t) { return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
+  function living(now) {
+    if (RM || now - lastLiving < 40) return;
+    lastLiving = now;
+    var f = clamp(prog * N - .5, 0, N - 1), i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), t = f - i0;
+    var g = mixArr(GRADE[i0], GRADE[i1], t), a = mixArr(AMB[i0], AMB[i1], t);
+    film.style.setProperty('--grade', 'sepia(' + g[0].toFixed(3) + ') saturate(' + g[1].toFixed(3) + ') contrast(1.06) brightness(' + g[2].toFixed(3) + ') hue-rotate(' + g[3].toFixed(1) + 'deg)');
+    var flick = (cur === 5 || cur === 6) ? 1 + .22 * Math.sin(now / 410) * Math.sin(now / 1130) : 1 + .06 * Math.sin(now / 1900);
+    var bx = 50 + Math.sin(f * 1.35 + now / 5200) * 30;
+    ambEl.style.background = 'radial-gradient(60% 85% at ' + bx.toFixed(1) + '% -8%,rgba(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ',' + (a[3] * flick).toFixed(3) + '),transparent 72%)';
+  }
   function tick() {
     sm.x += (mx - sm.x) * .07; sm.y += (my - sm.y) * .07;
     var now = performance.now();
     var inFilm = filmST && scrollY < filmST.end + H;
     if (inFilm) {
       drawDust(now);
+      living(now);
       chs.forEach(function (o, i) {
         if (!o.vis) return;
         var lp = clamp(prog * N - i, 0, 1), dir = i % 2 ? 1 : -1;
         var enter = RM ? 0 : 1 - easeOut(clamp(o.r, 0, 1));
-        var s = RM ? 1 : (1.04 + .09 * lp + enter * .3);
+        var drop = DROP[i] && !RM && o.r < 1;
+        var s = RM ? 1 : (1.04 + .09 * lp + (drop ? (1 - easeOutBack(clamp(o.r, 0, 1))) * .1 : enter * .3));
         var bob = (o.full && !RM) ? Math.sin(now / 1700 + i * 1.3) * .45 : 0;
-        var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0 + bob);
+        var dropY = drop ? -(1 - easeOutBack(clamp(o.r, 0, 1))) * 30 : 0;
+        var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0 + bob + dropY);
         o.kb.style.transform = 'translate3d(' + tx.toFixed(2) + '%,' + ty.toFixed(2) + '%,0) scale(' + s.toFixed(4) + ')';
         if (!RM) {
           o.fr.style.transform = wide ? 'rotateY(' + (sm.x * 2.6).toFixed(2) + 'deg) rotateX(' + (-sm.y * 1.8).toFixed(2) + 'deg) translate3d(' + (-sm.x * 6).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)' : 'translate3d(' + (-sm.x * 5).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)';
@@ -804,7 +855,7 @@
     html.classList.add('ld');
     buildChapters(); buildRail(); buildProcess(); buildSections();
     applyLang(lang);
-    layout(); initDust(); sizeDust();
+    layout(); initDust(); sizeDust(); loadVidManifest();
     ensureImg(0);
     initNav(); initForm(); initReveal(); initCursor(); initInput(); initScroll(); initMagnet();
     if (HAS_GSAP) gsap.ticker.add(tick); else (function f() { tick(); requestAnimationFrame(f); })();
