@@ -1,7 +1,7 @@
 /* Sartor & Vell — контент (концепт, компания вымышлена). Меняется владельцем; тексты на 4 языках. */
 window.SARTOR_DATA = {
   /* scene.js (WebGL) подключается app.js только если true и нет ?nogl */
-  scene: false,
+  scene: true,
   /* Кадры-фолбэк (?nogl, нет WebGL): img/<name>-800.webp / -1600.webp — готовит агент фото */
   chapters: [
     { id: 'silhouette', img: 'ch0-silhouette', n: '00', stat: ['44 h', {
