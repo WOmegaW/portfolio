@@ -116,7 +116,8 @@
     D.chapters.forEach(function (c, i) {
       var p = P[c.ph];
       var el = document.createElement('div');
-      el.className = 'ch'; el.style.zIndex = i;
+      var full = /^ch-/.test(c.ph);
+      el.className = 'ch' + (full ? ' full' : ''); el.style.zIndex = i;
       el.innerHTML =
         '<div class="ch-bg" style="background-image:url(' + lqSrc(c.ph) + ')"></div>' +
         '<div class="ch-fr" data-lens><div class="kc"><div class="kb">' +
@@ -129,7 +130,7 @@
       var o = {
         i: i, el: el, bg: qs('.ch-bg', el), fr: qs('.ch-fr', el), kb: qs('.kb', el), img: qs('img.ph', el),
         svg: qs('svg.st', el), mp: qs('.stm', el), sp: qs('.stp', el), sn: qs('.stn', el), hsl: qs('.hs', el), cap: qs('.cap', el),
-        ar: p[0] / p[1], r: 0, skip: false, vis: false, loaded: false, len: 1, stitch: 0, intro: 0, hp: [], fw: 0, fh: 0, fx: .5, fy: .5, rf: 0
+        full: full, ar: p[0] / p[1], r: 0, skip: false, vis: false, loaded: false, len: 1, stitch: 0, intro: 0, hp: [], fw: 0, fh: 0, fx: .5, fy: .5, rf: 0
       };
       o.img.addEventListener('load', function () { o.img.classList.add('on'); });
       o.cap.textContent = '';
@@ -163,7 +164,9 @@
     html.classList.toggle('wide', wide);
     chs.forEach(function (o, i) {
       var c = D.chapters[i], p = P[c.ph], ar = o.ar, fw, fh, fx, fy, ox = .5, oy = .5;
-      if (wide) {
+      if (o.full) {
+        fx = 0; fy = 0; fw = W; fh = H; ox = p[3]; oy = p[4];
+      } else if (wide) {
         var padR = Math.max(18, W * .03) + 68, top = Math.max(76, H * .1), availH = H - top - Math.max(56, H * .075);
         if (ar < 1) {
           fh = availH; fw = fh * ar;
@@ -196,7 +199,7 @@
         b.style.left = m[0].toFixed(1) + 'px'; b.style.top = m[1].toFixed(1) + 'px';
         b.style.display = (m[0] < 26 || m[0] > fw - 26 || m[1] < 26 || m[1] > fh - 26) ? 'none' : '';
       });
-      o.cap.style.display = wide ? '' : 'none';
+      o.cap.style.display = (wide && !o.full) ? '' : 'none';
     });
     if (curCard) positionCard();
   }
@@ -286,6 +289,8 @@
     var c = chs[n];
     c.intro = instant ? 1 : 0;
     if (!instant) gsap.to(c, { intro: 1, duration: 2.2, delay: .5, ease: 'power2.out' });
+    var onRight = D.chapters[n].side === 'r';
+    copyEl.classList.toggle('r', onRight); film.classList.toggle('side-r', onRight);
     swapCopy(n, instant);
     chs.forEach(function (o, i) {
       o.hp.forEach(function (b) { b.classList.remove('show', 'act'); });
@@ -488,19 +493,52 @@
     });
   }
 
+  /* ---------- пылинки в луче света ---------- */
+  var dustCv = qs('#dust'), dustCx = dustCv && dustCv.getContext && dustCv.getContext('2d'), dust = [], dustW = 0, dustH = 0, dustT = 0;
+  function initDust() {
+    if (!dustCx || RM) return;
+    var count = MOBILE ? 36 : 90;
+    for (var i = 0; i < count; i++) dust.push({ x: Math.random(), y: Math.random(), z: .3 + Math.random() * .7, ph: Math.random() * 6.28, v: .004 + Math.random() * .012 });
+  }
+  function sizeDust() {
+    if (!dustCx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dustW = film.clientWidth; dustH = film.clientHeight;
+    dustCv.width = Math.round(dustW * dpr); dustCv.height = Math.round(dustH * dpr);
+    dustCx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function drawDust(now) {
+    if (!dustCx || RM || !dust.length) return;
+    var dt = Math.min(now - dustT, 60) / 1000; dustT = now;
+    dustCx.clearRect(0, 0, dustW, dustH);
+    var beam = wide ? .5 : .5;
+    for (var i = 0; i < dust.length; i++) {
+      var d = dust[i];
+      d.y -= d.v * d.z * dt * 8; d.x += Math.sin(now / 2400 + d.ph) * .00018;
+      if (d.y < -.02) { d.y = 1.02; d.x = Math.random(); }
+      var inBeam = 1 - clamp(Math.abs(d.x - beam) / .32, 0, 1), a = (.16 + .5 * inBeam) * d.z;
+      dustCx.globalAlpha = a; dustCx.fillStyle = '#f4dfae';
+      dustCx.beginPath(); dustCx.arc(d.x * dustW - sm.x * 14 * d.z, d.y * dustH, .6 + d.z * 1.5, 0, 6.283); dustCx.fill();
+    }
+    dustCx.globalAlpha = 1;
+  }
+
   /* ---------- цикл: Кен Бёрнс, параллакс, строчка, курсор/лупа ---------- */
   var pg = qs('#pg'), nav = qs('#nav'), rf = qs('#rf');
   var pX = -100, pY = -100, rX = -100, rY = -100, lensOn = false, lensEl = null, lensImg = null, lensSrc = '', cr = qs('#cr'), cd = qs('#cd'), curW = qs('#cur');
   function tick() {
     sm.x += (mx - sm.x) * .07; sm.y += (my - sm.y) * .07;
+    var now = performance.now();
     var inFilm = filmST && scrollY < filmST.end + H;
     if (inFilm) {
+      drawDust(now);
       chs.forEach(function (o, i) {
         if (!o.vis) return;
         var lp = clamp(prog * N - i, 0, 1), dir = i % 2 ? 1 : -1;
         var enter = RM ? 0 : 1 - easeOut(clamp(o.r, 0, 1));
         var s = RM ? 1 : (1.04 + .09 * lp + enter * .3);
-        var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0);
+        var bob = (o.full && !RM) ? Math.sin(now / 1700 + i * 1.3) * .45 : 0;
+        var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0 + bob);
         o.kb.style.transform = 'translate3d(' + tx.toFixed(2) + '%,' + ty.toFixed(2) + '%,0) scale(' + s.toFixed(4) + ')';
         if (!RM) {
           o.fr.style.transform = wide ? 'rotateY(' + (sm.x * 2.6).toFixed(2) + 'deg) rotateX(' + (-sm.y * 1.8).toFixed(2) + 'deg) translate3d(' + (-sm.x * 6).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)' : 'translate3d(' + (-sm.x * 5).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)';
@@ -640,7 +678,7 @@
   function openLb(i, from) {
     var it = D.gallery[i], p = P[it.ph]; lbFrom = from;
     lbI.src = hiSrc(it.ph); lbI.dataset.hi = hiSrc(it.ph); lbI.dataset.ar = (p[0] / p[1]).toFixed(4); lbI.dataset.fx = .5; lbI.dataset.fy = .5; lbI.alt = it[lang];
-    qs('#lbc').textContent = it[lang] + ' · ' + p[5] + ' / Unsplash';
+    qs('#lbc').textContent = it[lang] + ' · AI render';
     qs('#lb').classList.add('on'); qs('#lbx').focus(); setLens(null);
     if (lenis) lenis.stop();
     if (HAS_GSAP && !RM) gsap.fromTo('#lb figure', { clipPath: 'inset(0 0 100% 0)', scale: 1.04 }, { clipPath: 'inset(0 0 0% 0)', scale: 1, duration: .9, ease: 'expo.out' });
@@ -668,7 +706,7 @@
     railBtns.forEach(function (b, i) { var t = D.chapters[i][lang].k; b.firstChild.textContent = t; b.setAttribute('aria-label', (i + 1) + '/' + N + ' · ' + t); });
     chs.forEach(function (o, i) {
       var c = D.chapters[i]; o.img.alt = c[lang].k + ' — ' + c[lang].h;
-      o.cap.textContent = u.fig + ' ' + c.n + ' · ' + P[c.ph][5] + ' / Unsplash';
+      o.cap.textContent = u.fig + ' ' + c.n + ' · AI render';
       o.hp.forEach(function (b, k) { b.setAttribute('aria-label', c.hs[k].t[lang]); });
     });
     qsa('#proceso .ps').forEach(function (d, i) { var t = D.process[i][lang]; qs('h3', d).textContent = t.t; qs('p', d).textContent = t.d; qs('img', d).alt = t.t; });
@@ -766,13 +804,13 @@
     html.classList.add('ld');
     buildChapters(); buildRail(); buildProcess(); buildSections();
     applyLang(lang);
-    layout();
+    layout(); initDust(); sizeDust();
     ensureImg(0);
     initNav(); initForm(); initReveal(); initCursor(); initInput(); initScroll(); initMagnet();
     if (HAS_GSAP) gsap.ticker.add(tick); else (function f() { tick(); requestAnimationFrame(f); })();
     window.addEventListener('resize', function () {
       clearTimeout(resizeT);
-      resizeT = setTimeout(function () { layout(); if (started) swapCopyStatic(); if (HAS_GSAP && window.ScrollTrigger) ScrollTrigger.refresh(); }, 180);
+      resizeT = setTimeout(function () { layout(); sizeDust(); if (started) swapCopyStatic(); if (HAS_GSAP && window.ScrollTrigger) ScrollTrigger.refresh(); }, 180);
     });
     var img0 = chs[0].img, ready = false;
     function go() { if (ready) return; ready = true; layout(); begin(); }
