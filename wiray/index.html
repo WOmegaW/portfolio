@@ -192,8 +192,8 @@ footer a{color:var(--muted)}
     </a>
     <span class="sp"></span>
     <nav><a href="#how" data-i="nav.how">Как это работает</a><a href="#live" data-i="nav.live">Свой компьютер</a><a href="tests.html" data-i="nav.tests">Самопроверка</a></nav>
-    <div class="lang" role="group" aria-label="Язык">
-      <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
+    <div class="lang" role="group" aria-label="Язык" data-i-aria="aria.lang">
+      <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="en">EN</button><button data-lang="uk">UK</button>
     </div>
   </div>
 </header>
@@ -213,7 +213,7 @@ footer a{color:var(--muted)}
       </div>
     </section>
 
-    <section class="console" id="console" aria-label="Радар">
+    <section class="console" id="console" aria-label="Радар" data-i-aria="aria.radar">
       <div class="card plan">
         <div class="bar">
           <div class="seg" id="src" role="group">
@@ -222,7 +222,7 @@ footer a{color:var(--muted)}
           <span class="conn demo" id="conn"><i></i><span id="connT"></span></span>
         </div>
         <div class="stage" id="stage">
-          <canvas id="plan" width="860" height="620" role="img" aria-label="План квартиры с тепловой картой возмущений Wi-Fi"></canvas>
+          <canvas id="plan" width="860" height="620" role="img" aria-label="План квартиры с тепловой картой возмущений Wi-Fi" data-i-aria="aria.plan"></canvas>
           <div class="ov" id="ov" hidden><b id="ovT"></b><small id="ovS"></small><div class="pb"><i id="ovP"></i></div></div>
           <div class="tap" id="tapHint" data-i="tap">Нажмите на план — человек пойдёт туда</div>
         </div>
@@ -408,6 +408,6 @@ footer a{color:var(--muted)}
 
 <script src="engine.js?v=3"></script>
 <script src="myplan.js?v=1"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
