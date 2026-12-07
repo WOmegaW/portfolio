@@ -1,4 +1,4 @@
-/* AIR//GAP — интерфейс: микрофон, передача, визуализация, чат/JSON/ключ, языки RU/ES/EN. */
+/* AIR//GAP — интерфейс: микрофон, передача, визуализация, чат/JSON/ключ, языки RU/ES/UK/EN. */
 (function () {
   'use strict';
   const M = window.AirModem;
@@ -78,7 +78,11 @@
       'file.bad': 'Файл повреждён: звук пережат или записан через микрофон. Попросите отправителя прислать MP3 ещё раз — именно файлом.',
       'file.none': 'Сообщение в файле не найдено: файл повреждён или это не MP3 из AIR//GAP. Попросите прислать его ещё раз — файлом.',
       'file.cant': 'Не получилось открыть файл: ', 'file.ask': 'Попросить прислать заново', 'file.askText': 'Файл AIR//GAP не открылся. Пришли, пожалуйста, MP3 ещё раз — файлом, не голосовым сообщением.',
-      'file.copied': 'Текст просьбы скопирован — вставьте его в чат отправителю.', 'file.noLame': 'Модуль MP3 ещё загружается — нажмите через секунду.'
+      'file.copied': 'Текст просьбы скопирован — вставьте его в чат отправителю.', 'file.noLame': 'Модуль MP3 ещё загружается — нажмите через секунду.',
+      'a.help': 'Как пользоваться', 'a.lang': 'Язык', 'a.scope': 'Эфир', 'a.spec': 'Спектр', 'a.fall': 'Водопад', 'a.frame': 'Структура кадра',
+      'scope.nosig': '— нет сигнала —',
+      'doc.title': 'AIR//GAP — передача данных звуком',
+      'doc.desc': 'Акустический модем в браузере: текст, JSON и криптоключи передаются звуком от динамика к микрофону — без Wi-Fi, Bluetooth и интернета.'
     },
     es: {
       'nav.tests': 'Autotest', 'nav.how': 'Cómo funciona',
@@ -147,7 +151,84 @@
       'file.bad': 'Archivo dañado: el sonido se recomprimió o se grabó con micrófono. Pide que te reenvíen el MP3, como archivo.',
       'file.none': 'No se encontró el mensaje: el archivo está dañado o no es un MP3 de AIR//GAP. Pide que te lo reenvíen, como archivo.',
       'file.cant': 'No se pudo abrir el archivo: ', 'file.ask': 'Pedir que lo reenvíen', 'file.askText': 'El archivo AIR//GAP no se abrió. Envíame el MP3 otra vez, como archivo y no como nota de voz, por favor.',
-      'file.copied': 'Texto copiado: pégalo en el chat con quien lo envió.', 'file.noLame': 'El módulo MP3 aún se está cargando: pulsa de nuevo en un segundo.'
+      'file.copied': 'Texto copiado: pégalo en el chat con quien lo envió.', 'file.noLame': 'El módulo MP3 aún se está cargando: pulsa de nuevo en un segundo.',
+      'a.help': 'Cómo se usa', 'a.lang': 'Idioma', 'a.scope': 'Señal', 'a.spec': 'Espectro', 'a.fall': 'Cascada', 'a.frame': 'Estructura de la trama',
+      'scope.nosig': '— sin señal —',
+      'doc.title': 'AIR//GAP — datos por sonido',
+      'doc.desc': 'Módem acústico en el navegador: texto, JSON y claves criptográficas viajan como sonido del altavoz al micrófono, sin wifi, Bluetooth ni internet.'
+    },
+    uk: {
+      'nav.tests': 'Самоперевірка', 'nav.how': 'Як це працює',
+      'hero.k': 'акустичний модем', 'hero.h': 'Дані <em>повітрям</em> — звуком',
+      'hero.lead': 'Один пристрій передає текст, JSON або криптоключ через динамік, а другий ловить його мікрофоном і декодує в реальному часі. Працює просто в браузері.',
+      'hero.net': 'інтернет', 'hero.pair': 'сполучення',
+      'scope.t': 'Ефір · спектр і водоспад', 'scope.zoomBand': 'уся смуга', 'scope.zoomFull': 'лише канал',
+      'm.level': 'Рівень у смузі', 'm.sync': 'Синхронізація', 'm.rx': 'Приймання', 'm.tx': 'Передавання',
+      'c.band': 'Діапазон', 'c.ultra': 'Майже нечутний', 'c.audible': 'Чутний', 'c.speed': 'Швидкість',
+      'c.slow': 'Надійно', 'c.normal': 'Нормально', 'c.fast': 'Швидко', 'c.vol': 'Гучність',
+      'c.auto': 'Авто «прийнято» / «повторіть»', 'c.listen': 'Слухати ефір', 'c.stop': 'Зупинити приймання',
+      'bps': 'біт/с',
+      't.chat': 'Чат', 't.key': 'Криптоключ',
+      'chat.empty': 'Тут з’являтимуться повідомлення. Відкрийте цю сторінку на другому пристрої й натисніть там «Слухати ефір».',
+      'chat.ph': 'Повідомлення…', 'chat.ask': 'Попросити повторити', 'send': 'Надіслати', 'copy': 'Копіювати', 'copied': 'Скопійовано',
+      'json.fmt': 'Форматувати', 'json.got': 'Прийнятий JSON', 'json.bad': 'Це не JSON: ', 'none': 'Поки що нічого не прийнято.',
+      'key.mine': 'Ключ для надсилання · AES-256', 'key.gen0': 'Натисніть «Згенерувати» — ключ створюється в цьому браузері (crypto.getRandomValues).',
+      'key.fp': 'Відбиток', 'key.gen': 'Згенерувати', 'key.got': 'Прийнятий ключ',
+      'key.cmp': 'Порівняйте відбитки на обох екранах: збіглися — ключ дійшов біт у біт.',
+      'est': (b, s) => `${b} Б · ≈ ${s} с в ефірі`, 'tooLong': 'надто довго: максимум 512 байтів',
+      'st.idle': 'Натисніть «Слухати ефір», щоб приймати. Надсилати можна й без мікрофона.',
+      'st.listen': 'Слухаю обидва діапазони: 17–19 кГц і 1–5 кГц…', 'st.sync': p => `Упіймав початок кадру (кореляція ${p})…`,
+      'st.got': 'Прийнято ✓', 'st.bad': 'Пакет пошкоджено — запитано повтор', 'st.badNo': 'Пакет пошкоджено — натисніть «Попросити повторити»',
+      'st.tx': 'Передаю…', 'st.txDone': 'Передано. Чекаю на відповідь…', 'st.micErr': 'Немає доступу до мікрофона: ',
+      'st.noMic': 'Цей браузер не дає доступу до мікрофона. Потрібні https (GitHub Pages) і Safari/Chrome.',
+      'st.hidden': 'Сторінка пішла у фон — приймання на iPhone при цьому зупиняється.',
+      'hint.ios': 'iPhone: вимкніть «Без звуку» збоку й тримайте екран увімкненим. Вище 17 кГц динамік і мікрофон iPhone слабкі — надійніше «Чутний».',
+      'hint.mac': 'Для «майже нечутного» режиму ставте гучність на максимум: на 17–19 кГц більшість людей чує лише легкий писк або нічого.',
+      'sys.ask': 'Надіслано запит «повторіть»', 'sys.rep': 'Співрозмовник просить повторити — надсилаю ще раз',
+      'sys.fail': 'Не дійшло після 3 спроб: підійдіть ближче або виберіть «Надійно» / «Чутний»',
+      'sys.bad': 'Пакет пошкоджено (шум або відлуння) — запитано повтор', 'sys.badNo': 'Пакет пошкоджено — натисніть «Попросити повторити»',
+      'sys.json': 'Прийнято JSON → вкладка JSON', 'sys.key': 'Прийнято криптоключ → вкладка «Криптоключ»',
+      'm.sending': 'надсилається…', 'm.sent': 'надіслано', 'm.ok': 'доставлено ✓✓', 'm.retry': n => `повтор ${n}…`, 'm.lost': 'не доставлено',
+      'm.fixed': n => n ? `виправлено байтів: ${n}` : 'без помилок',
+      'band.ultra': '17–19 кГц', 'band.audible': '1–5 кГц',
+      'how.t': 'Як це працює', 'how.sub': 'Кожне повідомлення — це короткий «кадр» звуку. Приймач постійно слухає обидва діапазони, ловить початок кадру й розбирає його за символами в міру надходження.',
+      'f.ch': 'ЧИРП', 'f.chS': 'свіп по смузі, 0,12 с — синхронізація', 'f.hd': 'ЗАГОЛОВОК', 'f.hdS': 'тип · номер · довжина + RS(6)',
+      'f.dt': 'ДАНІ', 'f.dtS': 'текст, JSON або ключ, до 512 байтів', 'f.crcS': 'контроль', 'f.rsS': '+16 байтів на блок, перемежування',
+      'k1.t': 'Один тон за раз — 4 біти', 'k1.p': '16 частот = 16 значень. Ми вибрали MFSK, а не OFDM: у телефона крихітний динамік, а в кімнаті сильне відлуння. Один чистий тон вичавлює з динаміка максимум гучності, а приймачеві досить знайти найгучнішу частоту — без точного підлаштування фази й вирівнювання каналу, яких вимагає OFDM.',
+      'k2.t': 'Два банки частот', 'k2.p': 'Парні символи звучать на «парних» частотах, непарні — на «непарних». Відлуння попереднього символу ще висить у кімнаті, але потрапляє в чужий банк і не плутає приймач. Плюс захисний інтервал перед кожним вікном аналізу.',
+      'k3.t': 'Чирп і узгоджений фільтр', 'k3.p': 'Кадр починається зі свіпу по всій смузі. Приймач порівнює звук із ним через кореляцію на основі ШПФ і знаходить початок із точністю до відліку, навіть коли шум гучніший за сигнал.',
+      'k4.t': 'Виправлення й «повторіть»', 'k4.p': 'Рід–Соломон виправляє до 8 зіпсованих байтів на блок, а байти, почуті невпевнено, позначаються «стертими» — так виправляється до 16. CRC-32 ловить решту: якщо пакет не врятувати, приймач звуком просить «повторіть», і передавач сам надсилає ще раз.',
+      's.mod': 'модуляція, 2 банки × 16 тонів', 's.rate': 'біт/с «в ефірі» за швидкостями', 's.key': 'ключ AES-256 на «швидкій»',
+      's.ultra': 'майже нечутний діапазон', 's.aud': 'чутний діапазон', 's.tests': 'автотестів кодера й декодера',
+      'try.t': 'Перевірка на двох пристроях', 'try.sub': 'Наприклад, ноутбук і iPhone. Знадобиться близько двох хвилин.',
+      'st.1': 'Відкрийте цю сторінку <b>на обох пристроях</b>. На iPhone — у Safari; перемикач «Без звуку» збоку вимкніть, гучність — на максимум.',
+      'st.2': 'На обох натисніть <b>«Слухати ефір»</b> і дозвольте мікрофон. Індикатор у шапці засвітиться зеленим.',
+      'st.3': 'Спершу виберіть <b>«Чутний»</b> і <b>«Нормально»</b>. Покладіть пристрої поруч, за 20–50 см, динаміком до мікрофона.',
+      'st.4': 'На ноутбуці напишіть у чат «Привіт» і натисніть <b>«Надіслати»</b>. На водоспаді побіжать смужки, а на iPhone з’явиться повідомлення. Ноутбук отримає звукове «прийнято» й позначить ✓✓.',
+      'st.5': 'Тепер спробуйте <b>«Майже нечутний»</b>: найкраще працює між двома ноутбуками або з ноутбука на iPhone. Якщо не доходить — піднесіть ближче або поверніться до «Чутного».',
+      'st.6': 'Вкладка <b>«Криптоключ»</b>: «Згенерувати» → «Надіслати». Порівняйте відбитки на обох екранах — мають збігтися. Вкладка <b>JSON</b> працює так само.',
+      'st.7': 'Через інтернет: на ноутбуці напишіть повідомлення й натисніть <b>«Зробити MP3»</b> → «Завантажити» та надішліть у Telegram <b>як файл</b>. На iPhone збережіть його у «Файли», відкрийте цю сторінку й натисніть <b>«Відкрити аудіофайл»</b>.',
+      'lim.t': 'Обмеження — чесно',
+      'l1.t': 'Швидкість', 'l1.p': 'Це модем, а не Wi-Fi: 25 байтів на секунду на «швидкій» і близько 5 на «надійній». Коротке повідомлення або ключ — від 2 до 12 секунд; максимум 512 байтів за раз.',
+      'l2.t': 'Дальність', 'l2.p': 'Найдалі — «Надійно» в «Чутному»: кілька метрів у кімнаті (у симуляції з відлунням — до 6–8 м). «Нормально» — 1–2 м, «Швидко» — майже впритул. Допомагають гучність на максимум і динамік, спрямований на мікрофон; заважають шум, тканина й долоня на мікрофоні.',
+      'l3.t': 'iPhone', 'l3.p': 'Динамік і мікрофон iPhone майже не працюють вище 17 кГц — для iPhone надійніше «Чутний». Мікрофон вмикається лише після натискання кнопки, екран не повинен гаснути, сторінка має бути відкрита (не у фоні).',
+      'foot': 'Концепт для портфоліо. Це демонстрація технології: звук чує будь-який мікрофон поруч, тому справжні секрети так не передавайте.',
+      'foot.back': '← Усі роботи',
+      'band.file': 'з файлу', 'm.file': 'збережено в MP3',
+      'file.t': 'Через інтернет — MP3-файлом', 'file.make': '⤓ Зробити MP3', 'file.open': '⤒ Відкрити аудіофайл',
+      'file.hint': 'Коли пристрої далеко: збережіть повідомлення з відкритої вкладки як MP3 — у вибраному вище діапазоні, чутному чи майже нечутному — і надішліть його як файл (Telegram, WhatsApp, пошта). Файл завжди «надійний»: його можна відкрити тут або програти вголос поруч із телефоном, який слухає ефір.',
+      'file.empty': { chat: 'Спершу напишіть повідомлення в полі чату.', json: 'У полі JSON помилка — виправте її.', key: '' },
+      'file.making': 'Готую MP3…', 'file.ultra': 'Майже нечутний файл майже тихий для вуха — це нормально. Він крихкіший: пересилайте лише як файл. Якщо в отримувача не відкриється — зробіть MP3 у «Чутному».', 'file.ready': (n, kb, s, b) => `Готово: ${n} · ${b} · ${kb} КБ · ${s} с. Надішліть його як файл — не голосовим повідомленням і не записом екрана: так звук псується.`,
+      'file.share': 'Поділитися…', 'file.save': 'Завантажити', 'file.reading': 'Читаю файл…', 'file.decoding': p => `Шукаю повідомлення у звуці… ${p}%`,
+      'file.found': n => `✓ Прийнято з файлу: ${n}. Дивіться в чаті` + (n > 1 ? ' і вкладках.' : '.'),
+      'file.bad': 'Файл пошкоджено: звук перестиснуто або записано через мікрофон. Попросіть відправника надіслати MP3 ще раз — саме файлом.',
+      'file.none': 'Повідомлення у файлі не знайдено: файл пошкоджено або це не MP3 з AIR//GAP. Попросіть надіслати його ще раз — файлом.',
+      'file.cant': 'Не вдалося відкрити файл: ', 'file.ask': 'Попросити надіслати знову', 'file.askText': 'Файл AIR//GAP не відкрився. Надішли, будь ласка, MP3 ще раз — файлом, не голосовим повідомленням.',
+      'file.copied': 'Текст прохання скопійовано — вставте його в чат відправникові.', 'file.noLame': 'Модуль MP3 ще завантажується — натисніть за секунду.',
+      'a.help': 'Як користуватися', 'a.lang': 'Мова', 'a.scope': 'Ефір', 'a.spec': 'Спектр', 'a.fall': 'Водоспад', 'a.frame': 'Структура кадру',
+      'scope.nosig': '— немає сигналу —',
+      'doc.title': 'AIR//GAP — передавання даних звуком',
+      'doc.desc': 'Акустичний модем у браузері: текст, JSON і криптоключі передаються звуком від динаміка до мікрофона — без Wi-Fi, Bluetooth та інтернету.'
     },
     en: {
       'nav.tests': 'Self-test', 'nav.how': 'How it works',
@@ -216,7 +297,11 @@
       'file.bad': 'The file is damaged: the sound was re-compressed or recorded through a microphone. Ask the sender to send the MP3 again — as a file.',
       'file.none': 'No message found: the file is damaged or is not an AIR//GAP MP3. Ask for it to be sent again — as a file.',
       'file.cant': 'Could not open the file: ', 'file.ask': 'Ask to send again', 'file.askText': 'The AIR//GAP file did not open. Please send the MP3 again — as a file, not a voice message.',
-      'file.copied': 'Request text copied — paste it into your chat with the sender.', 'file.noLame': 'The MP3 module is still loading — tap again in a second.'
+      'file.copied': 'Request text copied — paste it into your chat with the sender.', 'file.noLame': 'The MP3 module is still loading — tap again in a second.',
+      'a.help': 'How to use', 'a.lang': 'Language', 'a.scope': 'Air', 'a.spec': 'Spectrum', 'a.fall': 'Waterfall', 'a.frame': 'Frame structure',
+      'scope.nosig': '— no signal —',
+      'doc.title': 'AIR//GAP — data over sound',
+      'doc.desc': 'An acoustic modem in the browser: text, JSON and crypto keys travel as sound from speaker to microphone — no Wi-Fi, Bluetooth or internet.'
     }
   };
   let lang = store.get('lang', null);
@@ -237,6 +322,10 @@
     document.documentElement.lang = lang;
     $all('[data-i]').forEach(el => { const v = t(el.dataset.i); if (typeof v === 'string') el.textContent = v; });
     $all('[data-i-html]').forEach(el => { el.innerHTML = t(el.dataset.iHtml); });
+    $all('[data-i-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.iAria)); });
+    $all('[data-i-title]').forEach(el => { el.title = t(el.dataset.iTitle); });
+    document.title = t('doc.title');
+    const md = $('meta[name="description"]'); if (md) md.setAttribute('content', t('doc.desc'));
     $all('[data-i-ph]').forEach(el => { el.placeholder = t(el.dataset.iPh); });
     $all('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     $('#listenT').textContent = t(S.listening ? 'c.stop' : 'c.listen');
@@ -581,7 +670,7 @@
     sctx.fillStyle = 'rgba(127,156,143,.8)'; sctx.font = `${10 * dpr}px "JetBrains Mono", monospace`; sctx.textBaseline = 'top';
     const step = S.zoom ? (f1 - f0 > 3000 ? 1000 : 500) : 4000;
     for (let f = Math.ceil(f0 / step) * step; f < f1; f += step) { const x = fx(f); sctx.fillText((f / 1000).toFixed(step < 1000 ? 1 : 0) + 'k', x + 3 * dpr, 4 * dpr); }
-    if (!S.an) { sctx.fillStyle = 'rgba(76,100,89,.9)'; sctx.textAlign = 'center'; sctx.fillText('— no signal —', w / 2, h / 2 - 6 * dpr); sctx.textAlign = 'left'; return null; }
+    if (!S.an) { sctx.fillStyle = 'rgba(76,100,89,.9)'; sctx.textAlign = 'center'; sctx.fillText(t('scope.nosig'), w / 2, h / 2 - 6 * dpr); sctx.textAlign = 'left'; return null; }
     S.an.getFloatFrequencyData(S.spec);
     const sr = S.ctx.sampleRate, bin = sr / S.an.fftSize, row = new Float32Array(w);
     for (let x = 0; x < w; x++) {
