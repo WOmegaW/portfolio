@@ -289,7 +289,7 @@
     window.addEventListener('load', function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); });
     /* WebGL-сцена: подключается, если data.js: scene:true и нет ?nogl */
     if (D.scene && !NOGL) {
-      var s = document.createElement('script'); s.src = 'scene.js?v=1'; s.async = false;
+      var s = document.createElement('script'); s.src = 'scene.js?v=3'; s.async = false;
       s.onerror = function () { html.classList.remove('gl'); };
       document.body.appendChild(s);
     }
