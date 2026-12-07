@@ -10,6 +10,7 @@ const byId = id => VILLAS.find(v => v.id === id);
 function plural(n, one, few, many) { const a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 const T = {
 ru: {
+ 'lb.label': 'Фото',
  'nav.villas': 'Виллы', 'nav.coast': 'Районы', 'nav.buy': 'Как купить', 'nav.visit': 'Просмотр', 'nav.menu': 'Меню', 'nav.sell': 'Продать', 'pdf': 'Буклет PDF', 'cur.label': 'Валюта',
  'tour.video': 'Видео-тур', 'tour.360': '3D-тур 360°', 'tour.badge': '3D-тур', 'tour.hint': 'Тяните, чтобы осмотреться', 'tour.rooms': 'Комнаты', 'tour.zoomIn': 'Приблизить', 'tour.zoomOut': 'Отдалить',
  'tour.pause': 'Пауза', 'tour.play': 'Продолжить', 'tour.replay': 'Смотреть ещё раз', 'tour.beds': 'спальни', 'tour.endText': 'Понравилось? Покажем виллу вживую — или проведём видеопросмотр по WhatsApp.',
@@ -86,7 +87,86 @@ ru: {
  'calc.note': 'Расчёт ориентировочный. Нерезидентам испанские банки обычно дают до 60–70% стоимости дома.',
  'title': 'виллы на Коста-дель-Соль'
 },
+uk: {
+ 'lb.label': 'Фото',
+ 'nav.villas': 'Вілли', 'nav.coast': 'Райони', 'nav.buy': 'Як купити', 'nav.visit': 'Огляд', 'nav.menu': 'Меню', 'nav.sell': 'Продати', 'pdf': 'Буклет PDF', 'cur.label': 'Валюта',
+ 'tour.video': 'Відеотур', 'tour.360': '3D-тур 360°', 'tour.badge': '3D-тур', 'tour.hint': 'Потягніть, щоб роззирнутися', 'tour.rooms': 'Кімнати', 'tour.zoomIn': 'Наблизити', 'tour.zoomOut': 'Віддалити',
+ 'tour.pause': 'Пауза', 'tour.play': 'Продовжити', 'tour.replay': 'Дивитися ще раз', 'tour.beds': 'спальні', 'tour.endText': 'Сподобалося? Покажемо віллу наживо або проведемо відеоогляд у WhatsApp.',
+ 'room.living': 'Вітальня', 'room.kitchen': 'Кухня', 'room.dining': 'Їдальня', 'room.bed': 'Спальня', 'room.bath': 'Ванна', 'room.pool': 'Басейн', 'room.view': 'Вид із тераси', 'room.terrace': 'Тераса', 'room.garden': 'Сад', 'room.inside': 'Інтер’єр', 'room.outside': 'Вілла ззовні',
+
+ 'near.title': 'Що поруч', 'near.note': 'Хвилини авто; до пляжу — пішки або авто.',
+ 'near': { beach: 'Пляж', golf: 'Гольф', school: 'Міжнародна школа', hospital: 'Лікарня', shops: 'Магазини', town: 'Центр міста', airport: 'Аеропорт Малаги' },
+ 'st.new': 'Новинка', 'st.reduced': 'Ціну знижено', 'st.reserved': 'Зарезервована', 'st.sold': 'Продана', 'st.was': 'Попередня ціна',
+ 'cur.note': d => `Перерахунок за курсом Європейського центрального банку${d ? ' на ' + d : ''}. Угоду укладають в євро.`,
+ 'sell.title': 'Продаєте віллу?', 'sell.lead': 'Безкоштовно оцінимо ваш будинок за 48 годин: за реальними угодами у вашому районі, з урахуванням виду, тераси й сонця. Наші покупці з Великої Британії, Скандинавії, Німеччини та Бельгії вже шукають будинки на цьому узбережжі.',
+ 'sell.p1': 'Оцінка за реальними угодами у вашому районі, а не за середньою ціною', 'sell.p2': 'Професійна зйомка: фото, відео та 3D-тур', 'sell.p3': 'Показ трьома мовами — на цьому сайті та міжнародних порталах',
+ 'sell.form': 'Безкоштовна оцінка', 'sell.area': 'Район', 'sell.other': 'Інший район', 'sell.type': 'Тип нерухомості',
+ 'sell.types': { villa: 'Вілла', townhouse: 'Таунхаус', apartment: 'Квартира', plot: 'Ділянка', other: 'Інше' },
+ 'sell.beds': 'Спальні', 'sell.built': 'Площа, м²', 'sell.addr': 'Адреса або урбанізація (необов’язково)', 'sell.send': 'Отримати оцінку',
+ 'sell.ok.t': 'Заявку на оцінку прийнято', 'sell.ok.p': n => `${n}, зв’яжемося з вами протягом 24 годин і домовимося про візит.`,
+ 'cta.visit': 'Записатися на огляд', 'cta.see': 'Дивитися вілли', 'cta.visitThis': 'Записатися на огляд',
+ 'hero.title': 'Вілли над морем Коста-дель-Соль',
+ 'hero.text': n => `Підбираємо будинок за тим, як у ньому лягає світло: ранкова кава на східній терасі, вечеря біля басейну на заході сонця. ${n} ${plural(n, 'вілла', 'вілли', 'вілл')} від Сотогранде до Малаги.`,
+ 'dial.label': 'Час доби', 'dial.hint': 'Потягніть сонце небом або просто гортайте вниз: за одну сторінку на узбережжі мине цілий день.',
+ 'dayhint.text': '<b>Поки ви гортаєте, на узбережжі минає день.</b> Угорі ранок, унизу вечірні вогні. Годинник у кутку показує, котра година на узбережжі.', 'dayhint.btn': 'Час доби на сайті', 'toTop': 'Нагору',
+ 'ph.dawn': 'Ранній ранок', 'ph.morning': 'Ранок', 'ph.noon': 'Полудень', 'ph.afternoon': 'По обіді', 'ph.golden': 'Золота година', 'ph.dusk': 'Після заходу сонця',
+ 'villas.title': 'Будинки, у яких живе світло',
+ 'villas.lead': 'Для кожної вілли вказано, куди дивиться тераса і скільки годин на ній сонце влітку. Це перше, про що питають наші покупці.',
+ 'filter.area': 'Район', 'filter.all': 'Усі райони', 'filter.beds': 'Спальні', 'filter.any': 'усі', 'filter.price': 'Ціна', 'filter.anyp': 'будь-яка',
+ 'filter.p2': 'до 2 млн €', 'filter.p3': 'до 3 млн €', 'filter.p5': 'до 5 млн €',
+ 'flt.sea': 'Вид на море', 'flt.new': 'Новобудова', 'flt.beach': 'До пляжу 10 хвилин', 'flt.fav': 'Лише обране',
+ 'sort.label': 'Сортування', 'sort.rec': 'Радимо', 'sort.pa': 'Спочатку дешевші', 'sort.pd': 'Спочатку дорожчі', 'sort.area': 'Більша площа',
+ 'count': n => `${n} ${plural(n, 'вілла', 'вілли', 'вілл')}`,
+ 'empty': 'За цими умовами вілл немає.', 'emptyFav': 'В обраному поки порожньо. Натисніть на серце біля вілли, щоб зберегти її.', 'reset': 'Скинути фільтри',
+ 'sun': (a, b) => `Сонце на терасі ${a}–${b}`, 'photos': n => `${n} фото`,
+ 'badge.new': 'Новобудова', 'badge.sea': 'Вид на море',
+ 'beds': n => `${n} ${plural(n, 'спальня', 'спальні', 'спалень')}`, 'm2': 'м²',
+ 'fav.add': 'Додати в обране', 'fav.remove': 'Прибрати з обраного', 'fav.header': 'Обране',
+ 'cmp.add': 'Порівняти', 'cmp.added': 'У порівнянні', 'cmp.tray': n => `У порівнянні ${n} з 3`, 'cmp.open': 'Порівняти', 'cmp.clear': 'Очистити порівняння',
+ 'cmp.max': 'Порівняти можна до трьох вілл. Приберіть одну, щоб додати нову.', 'cmp.title': 'Порівняння вілл', 'cmp.remove': 'Прибрати з порівняння', 'cmp.need': 'Додайте ще одну віллу, щоб порівняти.',
+ 'share': 'Поділитися', 'copied': 'Посилання на віллу скопійовано', 'favAdded': 'Додано в обране', 'favRemoved': 'Прибрано з обраного',
+ 'coast.title': 'Узбережжя за одну годину', 'coast.lead': 'Від аеропорту Малаги до Естепони менше години трасою вздовж моря. Оберіть район: карта наблизиться й покаже кожну віллу з ціною.',
+ 'atlas.allTitle': 'Усе узбережжя', 'atlas.allText': (a, v) => `${a} ${plural(a, 'район', 'райони', 'районів')} і ${v} ${plural(v, 'вілла', 'вілли', 'вілл')} від Гібралтару до Малаги. Що західніше, то довші заходи сонця й тихіші вечори; ближче до Малаги — аеропорт за п’ятнадцять хвилин.`, 'atlas.airport': n => `${n} хв від аеропорту`, 'atlas.from': p => `від ${p}`, 'atlas.range': (a, b) => `від ${a} до ${b}`, 'atlas.show': n => `Показати ${n} ${plural(n, 'віллу', 'вілли', 'вілл')} в каталозі`, 'atlas.pick': 'Натисніть на віллу на карті або в списку, і тут відкриється її картка з калькулятором.', 'atlas.more': 'Усі фото й подробиці', 'atlas.scale': '10 км',
+ 'coast.map': 'Карта узбережжя від Гібралтару до Малаги', 'coast.sea': 'Середземне море',
+ 'zone.villas': n => `${n} ${plural(n, 'вілла', 'вілли', 'вілл')} у продажу`,
+ 'buy.title': 'Як купити будинок в Іспанії', 'buy.lead': 'Зазвичай від першого огляду до ключів минає шість–вісім тижнів. Ми ведемо угоду українською, російською, іспанською та англійською.',
+ 's1.t': 'Огляд', 's1.p': 'Показуємо будинок у ту пору доби, яка важлива для вас. Якщо ви не в Іспанії — по відеозв’язку, з тієї самої тераси.', 's1.d': '1–3 дні',
+ 's2.t': 'Завдаток', 's2.p': 'Договір завдатку (contrato de arras), зазвичай 10% ціни. Після нього будинок знімають з продажу.', 's2.d': '1 тиждень',
+ 's3.t': 'Перевірка', 's3.p': 'Юрист перевіряє виписку з реєстру (nota simple), борги та ліцензії. Допомагаємо оформити NIE і рахунок у банку.', 's3.d': '3–5 тижнів',
+ 's4.t': 'Нотаріус і ключі', 's4.p': 'Підписання в нотаріуса. Податок на купівлю вторинного житла в Андалусії — 7%, на новобудову — ПДВ 10%. Ключі того ж дня.', 's4.d': '1 день',
+ 'visit.title': 'Записатися на огляд', 'visit.lead': 'Залиште контакт — передзвонимо протягом години в робочий час і запропонуємо час.',
+ 'visit.q': 'Найчастіше просять показати будинок на заході сонця.', 'visit.qs': 'Ми підлаштовуємо огляд під сонце: приїжджайте за годину до заходу, і ви побачите будинок у найкращому світлі.',
+ 'f.phone': 'Телефон', 'f.email': 'E-mail', 'f.both': 'Залиште і телефон, і e-mail: якщо в одному буде помилка, зв’яжемося за іншим.',
+ 'e.phone': 'Перевірте номер: потрібно щонайменше 9 цифр.', 'e.email': 'Перевірте e-mail: наприклад, anna@gmail.com',
+ 'ph.name': 'Наприклад, Анна', 'ph.phone': '+34 600 123 456', 'ph.email': 'anna@gmail.com', 'ph.msg': 'Наприклад: хочу подивитися ще кілька вілл поруч',
+ 'ph.addr': 'Наприклад: Nueva Andalucía, La Cerquilla', 'ph.sellMsg': 'Коли зручно зустрітися, чи є ремонт, басейн…',
+ 'map.in': 'Наблизити', 'map.out': 'Віддалити', 'map.reset': 'Показати весь район', 'map.hint': 'Ctrl + колесо — масштаб. Карту можна пересувати мишею.',
+ 'loc.title': 'Де розташована', 'loc.gmaps': 'Відкрити в Google Картах', 'loc.note': 'Показано приблизний район. Точна адреса — під час запису на огляд.',
+ 'agent.title': 'Ваш агент із цієї вілли', 'agent.call': 'Зателефонувати', 'agent.wa': 'Вітаю! Цікавить {0}.',
+ 'f.name': 'Ім’я', 'f.contact': 'Телефон або e-mail', 'f.villa': 'Вілла', 'f.any': 'Ще не обрав(-ла) — допоможіть підібрати', 'f.light': 'Коли показати будинок',
+ 'l.m': 'Зранку', 'l.d': 'Вдень', 'l.s': 'На заході сонця', 'l.st': 'за годину до заходу',
+ 'f.msg': 'Коментар (необов’язково)', 'f.send': 'Надіслати заявку', 'f.note': 'Це демонстраційна форма: заявка нікуди не надсилається.', 'f.privacy': 'Надсилаючи заявку, ви погоджуєтеся з політикою конфіденційності.',
+ 'f.sending': 'Надсилаємо…', 'e.send': 'Не вдалося надіслати заявку. Перевірте інтернет і спробуйте ще раз або напишіть нам у WhatsApp.',
+ 'legal.raia': 'Номер у реєстрі агентів нерухомості Андалусії (RAIA)', 'openPage': 'Сторінка вілли',
+ 'cookie.text': 'Ми використовуємо cookies статистики, щоб розуміти, які вілли переглядають. Увімкнути їх?', 'cookie.yes': 'Прийняти', 'cookie.no': 'Відхилити', 'cookie.more': 'Докладніше',
+ 'e.name': 'Напишіть, як до вас звертатися.', 'e.contact': 'Потрібен телефон або e-mail, щоб ми могли зв’язатися.',
+ 'ok.t': 'Заявку надіслано', 'ok.p': (n, v) => `${n}, передзвонимо протягом години й запропонуємо час огляду${v ? ': ' + v : ''}.`, 'ok.again': 'Надіслати ще одну',
+ 'wa': 'Написати у WhatsApp', 'wa.text': v => v ? `Вітаю! Цікавить ${v}. Коли можна подивитися?` : 'Вітаю! Допоможіть підібрати віллу на Коста-дель-Соль.',
+ 'foot.tag': 'Вілли на схилах Коста-дель-Соль.', 'foot.demo': 'Концепт-проєкт для портфоліо. Агентство Vertiente, вілли, ціни та контакти вигадані, люди на фото — не співробітники. Фото: Unsplash, StockSnap (CC0).',
+ 'd.close': 'Закрити', 'd.ref': 'Об’єкт', 'd.beds': 'Спальні', 'd.baths': 'Ванні', 'd.built': 'Площа будинку', 'd.plot': 'Ділянка', 'd.face': 'Тераса дивиться',
+ 'd.sun': 'Сонце на терасі влітку', 'd.year': 'Рік побудови', 'd.energy': 'Енергосертифікат', 'd.beach': 'До пляжу', 'd.ppm': 'Ціна за м²', 'd.sea': 'Вид на море',
+ 'min': n => `${n} хв`, 'yes': 'Так', 'no': 'Ні',
+ 'face': { s: 'на південь', sw: 'на південний захід', w: 'на захід', se: 'на південний схід' },
+ 'gal.prev': 'Попереднє фото', 'gal.next': 'Наступне фото', 'gal.full': 'Відкрити фото на весь екран', 'gal.of': (i, n) => `${i} з ${n}`,
+ 'calc.title': 'Скільки коштує купівля', 'calc.price': 'Ціна вілли', 'calc.itp': 'Податок на передачу (ITP), 7%', 'calc.iva': 'ПДВ (IVA) 10% і гербовий збір (AJD) 1,2%',
+ 'calc.notary': 'Нотаріус і реєстр, близько 0,5%', 'calc.lawyer': 'Юрист, 1% + ПДВ', 'calc.total': 'Разом з витратами',
+ 'calc.mort': 'Іпотека', 'calc.down': 'Перший внесок', 'calc.rate': 'Ставка, % річних', 'calc.term': 'Строк', 'calc.years': n => `${n} ${plural(n, 'рік', 'роки', 'років')}`,
+ 'calc.loan': 'Кредит', 'calc.monthly': 'Платіж на місяць', 'calc.cash': 'Потрібно власних коштів (внесок і витрати)',
+ 'calc.note': 'Розрахунок орієнтовний. Нерезидентам іспанські банки зазвичай дають до 60–70% вартості будинку.',
+ 'title': 'вілли на Коста-дель-Соль'
+},
 es: {
+ 'lb.label': 'Fotos',
  'nav.villas': 'Villas', 'nav.coast': 'Zonas', 'nav.buy': 'Cómo comprar', 'nav.visit': 'Visita', 'nav.menu': 'Menú', 'nav.sell': 'Vender', 'pdf': 'Ficha PDF', 'cur.label': 'Moneda',
  'tour.video': 'Vídeo tour', 'tour.360': 'Tour 3D 360°', 'tour.badge': 'Tour 3D', 'tour.hint': 'Arrastra para mirar alrededor', 'tour.rooms': 'Estancias', 'tour.zoomIn': 'Acercar', 'tour.zoomOut': 'Alejar',
  'tour.pause': 'Pausa', 'tour.play': 'Continuar', 'tour.replay': 'Ver otra vez', 'tour.beds': 'dormitorios', 'tour.endText': '¿Te gusta? Te la enseñamos en persona o por videollamada de WhatsApp.',
@@ -164,6 +244,7 @@ es: {
  'title': 'villas en la Costa del Sol'
 },
 en: {
+ 'lb.label': 'Photos',
  'nav.villas': 'Villas', 'nav.coast': 'Areas', 'nav.buy': 'How to buy', 'nav.visit': 'Viewing', 'nav.menu': 'Menu', 'nav.sell': 'Sell', 'pdf': 'PDF brochure', 'cur.label': 'Currency',
  'tour.video': 'Video tour', 'tour.360': '3D tour 360°', 'tour.badge': '3D tour', 'tour.hint': 'Drag to look around', 'tour.rooms': 'Rooms', 'tour.zoomIn': 'Zoom in', 'tour.zoomOut': 'Zoom out',
  'tour.pause': 'Pause', 'tour.play': 'Play', 'tour.replay': 'Watch again', 'tour.beds': 'bedrooms', 'tour.endText': 'Like it? We will show it to you in person — or on a WhatsApp video call.',
@@ -252,16 +333,20 @@ const navLang = (navigator.language || '').slice(0, 2);
 let lang = store.get('vt-lang', null);
 if (!T[lang]) lang = T[navLang] ? navLang : 'en';
 const t = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
-const LOCALE = { ru: 'ru-RU', es: 'es-ES', en: 'en-GB' };
+const LOCALE = { uk: 'uk-UA', ru: 'ru-RU', es: 'es-ES', en: 'en-GB' };
 /* Валюта: цены в базе в евро, показываем в выбранной валюте по курсу ЕЦБ */
 const CURS = SITE.currencies || ['EUR'];
 let cur = store.get('vt-cur', 'EUR'); if (!CURS.includes(cur)) cur = 'EUR';
 let rates = { EUR: 1, ...(SITE.fallbackRates || {}) }, ratesDate = '';
 const conv = n => n * (rates[cur] || 1);
-const money = n => new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(conv(n));
+// для украинского Intl может вернуть код валюты («EUR») вместо знака — подставляем знак вручную
+const CUR_SIGN = { EUR: '€', GBP: '£', USD: '$', SEK: 'kr', NOK: 'kr', CHF: 'CHF', DKK: 'kr' };
+const curFmt = (n, o) => new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: cur, ...o }).formatToParts(n)
+  .map(p => p.type === 'currency' && lang === 'uk' ? (CUR_SIGN[cur] || p.value) : p.value).join('');
+const money = n => curFmt(conv(n), { maximumFractionDigits: 0 });
 const num = n => new Intl.NumberFormat(LOCALE[lang]).format(n);
 const hm = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
-const L = v => v[lang] || v.en;
+const L = v => (v[lang] && v[lang].name) ? v[lang] : v.en;
 const areaName = a => AREAS[a].name[lang] || AREAS[a].name.en;
 const areaText = a => AREAS[a].text[lang] || AREAS[a].text.en;
 // районы, в которых сейчас есть виллы (пустые не показываем во вкладках, на карте и в фильтре)
@@ -590,6 +675,7 @@ let atlasArea = 'all', atlasVilla = null, vb = null, vbAnim = 0;
 const unproj = (x, y) => [x / KX + LNG0, LAT0 - y / KY];
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const GEO_TXT = {
+  uk: ['Рухайте карту двома пальцями', 'Ctrl + колесо — масштаб', '⌘ + колесо — масштаб'],
   ru: ['Двигайте карту двумя пальцами', 'Ctrl + колесо — масштаб', '⌘ + колесо — масштаб'],
   es: ['Usa dos dedos para mover el mapa', 'Ctrl + rueda para el zoom', '⌘ + rueda para el zoom'],
   en: ['Use two fingers to move the map', 'Ctrl + scroll to zoom', '⌘ + scroll to zoom']
@@ -779,7 +865,7 @@ function zoomMap(f, px, py) {                                      // f < 1 — 
     if (z) zoomMap(z > 0 ? 1 / 1.45 : 1.45); else flyTo(atlasArea);
   }));
 }
-const compact = n => new Intl.NumberFormat(LOCALE[lang], { notation: 'compact', style: 'currency', currency: cur, maximumFractionDigits: 2 }).format(conv(n));
+const compact = n => curFmt(conv(n), { notation: 'compact', maximumFractionDigits: 2 });
 const areaVillas = a => VILLAS.filter(v => v.area === a).sort((x, y) => y.price - x.price);
 function renderPins() {
   const A = atlasArea, html = [];
@@ -1320,9 +1406,9 @@ function rowsToVillas(rows) {
       status: ['new', 'reduced', 'reserved', 'sold'].includes(g('status').toLowerCase()) ? g('status').toLowerCase() : '', oldPrice: toNum(g('oldprice')),
       tour: g('tour'), video: g('video'),
       gallery: g('photos').split(/[|\n]|,\s*(?=https?:|[a-z])/).map(s => s.trim()).filter(Boolean) };
-    ['ru', 'es', 'en'].forEach(l => { v[l] = { name: g('name_' + l), where: g('where_' + l), desc: g('desc_' + l) }; });
+    ['ru', 'uk', 'es', 'en'].forEach(l => { v[l] = { name: g('name_' + l), where: g('where_' + l), desc: g('desc_' + l) }; });
     return v;
-  }).filter(v => v.id && AREAS[v.area] && v.price && v.gallery.length && (v.es.name || v.en.name || v.ru.name));
+  }).filter(v => v.id && AREAS[v.area] && v.price && v.gallery.length && (v.es.name || v.en.name || v.ru.name || v.uk.name));
 }
 async function loadSheet() {
   if (!SITE.sheetUrl) return;
