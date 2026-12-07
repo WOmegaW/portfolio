@@ -1,6 +1,6 @@
 /* dev/app.js — рендер и переключатель языков. Тексты — в data.js */
 (function () {
-  var LANGS = ["en", "ru", "uk", "pl", "es"];
+  var LANGS = ["en", "uk", "pl", "es"];
   var KEY = "dev-lang";
   var $ = function (id) { return document.getElementById(id); };
   var T = window.T, WORKS = window.WORKS, LEVELS = window.LEVELS, CONTACT = window.CONTACT || {};
@@ -10,10 +10,12 @@
   function pickLang() {
     var s = null;
     try { s = localStorage.getItem(KEY); } catch (e) {}
+    if (s === "ru") return "en";
     if (LANGS.indexOf(s) > -1) return s;
     var nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
     for (var i = 0; i < nav.length; i++) {
       var c = String(nav[i]).toLowerCase().slice(0, 2);
+      if (c === "ru") return "en";
       if (LANGS.indexOf(c) > -1) return c;
     }
     return "en";

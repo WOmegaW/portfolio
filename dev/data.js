@@ -8,67 +8,56 @@ window.BASE = "https://womegaw.github.io/portfolio/";
 window.WORKS = [
   { id: "jewelry", dir: "jewelry", kind: "site", name: "NOCTIS", d: {
     en: "Jewelry house: dark cinematic site with scroll scenes, real photos and sound.",
-    ru: "Ювелирный дом: тёмный кинематографичный сайт со сценами на скролле, реальными фото и звуком.",
     uk: "Ювелірний дім: темний кінематографічний сайт зі сценами на прокручуванні, реальними фото та звуком.",
     pl: "Dom jubilerski: ciemna, filmowa strona ze scenami przy przewijaniu, prawdziwymi zdjęciami i dźwiękiem.",
     es: "Casa de joyería: web oscura y cinematográfica con escenas al hacer scroll, fotos reales y sonido." } },
   { id: "malagamotor", dir: "malagamotor", kind: "site", name: "Málaga Motor", d: {
     en: "Car rental on the Costa del Sol, styled as a 70s road movie: film countdown intro, widescreen frame.",
-    ru: "Прокат авто на Коста-дель-Соль в стиле дорожного кино 70-х: заставка с киноотсчётом, широкий экран.",
     uk: "Прокат авто на Коста-дель-Соль у стилі дорожнього кіно 70-х: заставка з кіновідліком, широкий екран.",
     pl: "Wypożyczalnia aut na Costa del Sol w stylu kina drogi z lat 70.: intro z odliczaniem, szeroki kadr.",
     es: "Alquiler de coches en la Costa del Sol al estilo road movie de los 70: intro con cuenta atrás, formato panorámico." } },
   { id: "yachts", dir: "yachts", kind: "site", name: "SALITRE", d: {
     en: "Yacht charter in Puerto Banús: animated water over a real photo, a wake that follows the finger.",
-    ru: "Аренда яхт в Пуэрто-Банусе: живая вода поверх реального фото, след за пальцем.",
     uk: "Оренда яхт у Пуерто-Банусі: жива вода поверх реального фото, слід за пальцем.",
     pl: "Czarter jachtów w Puerto Banús: żywa woda na prawdziwym zdjęciu, kilwater podążający za palcem.",
     es: "Chárter de yates en Puerto Banús: agua animada sobre una foto real y una estela que sigue al dedo." } },
   { id: "villas", dir: "villas", kind: "site", name: "Vertiente", d: {
     en: "Villa agency: 23 villas in 9 areas, interactive map, a background that passes through a whole day as you scroll.",
-    ru: "Агентство вилл: 23 виллы в 9 районах, интерактивная карта, фон проживает целый день по мере прокрутки.",
     uk: "Агентство вілл: 23 вілли в 9 районах, інтерактивна карта, фон проживає цілий день під час прокручування.",
     pl: "Agencja willi: 23 wille w 9 dzielnicach, interaktywna mapa, tło przechodzi przez cały dzień podczas przewijania.",
     es: "Agencia de villas: 23 villas en 9 zonas, mapa interactivo y un fondo que recorre un día entero al hacer scroll." } },
   { id: "alba", dir: "alba", kind: "site", name: "ALBA", d: {
     en: "Perfume house: a 3D glass bottle (WebGL) you can rotate with a finger.",
-    ru: "Парфюмерный дом: 3D-флакон из стекла (WebGL), который крутится пальцем.",
     uk: "Парфумерний дім: 3D-флакон зі скла (WebGL), який крутиться пальцем.",
     pl: "Dom perfumeryjny: szklany flakon 3D (WebGL), który obracasz palcem.",
     es: "Casa de perfumes: un frasco de cristal en 3D (WebGL) que se gira con el dedo." } },
   { id: "nails", dir: "nails", kind: "site", name: "Nácar", d: {
     en: "Manicure salon: cinematic slideshow and a gallery of works with the final price and time.",
-    ru: "Маникюрный салон: киношное слайд-шоу и галерея работ с итоговой ценой и временем.",
     uk: "Манікюрний салон: кіношне слайд-шоу та галерея робіт з остаточною ціною й часом.",
     pl: "Salon manicure: filmowy pokaz slajdów i galeria prac z ostateczną ceną i czasem.",
     es: "Salón de manicura: presentación cinematográfica y galería de trabajos con precio final y duración." } },
   { id: "watchmaker", dir: "watchmaker", kind: "site", name: "Chronos", d: {
     en: "Watchmaker's workshop in a technical-drawing style: a mechanism assembled line by line, before/after slider.",
-    ru: "Мастерская часовщика в стиле технического чертежа: механизм собирается линиями, слайдер «до/после».",
     uk: "Майстерня годинникаря в стилі технічного креслення: механізм збирається лініями, слайдер «до/після».",
     pl: "Pracownia zegarmistrza w stylu rysunku technicznego: mechanizm składany z linii, suwak „przed/po”.",
     es: "Taller de relojería con estilo de plano técnico: un mecanismo que se dibuja línea a línea y un comparador antes/después." } },
   { id: "beerlog", dir: "b-5a483a9ee2be", kind: "site", name: "BEERLOG", d: {
     en: "Demo concept for a real sports bar in Málaga: matches on 14 screens, boxing, PlayStation, a VIP room and a match-day kitchen.",
-    ru: "Демо-концепт для реального спорт-бара в Малаге: матчи на 14 экранах, бокс, PlayStation, VIP-комната и кухня к матчу.",
     uk: "Демо-концепт для справжнього спорт-бару в Малазі: матчі на 14 екранах, бокс, PlayStation, VIP-кімната та кухня до матчу.",
     pl: "Demo-koncept dla prawdziwego baru sportowego w Maladze: mecze na 14 ekranach, boks, PlayStation, pokój VIP i kuchnia na dzień meczu.",
     es: "Demo conceptual para un bar deportivo real de Málaga: partidos en 14 pantallas, boxeo, PlayStation, sala VIP y cocina para el partido." } },
   { id: "air", dir: "air", kind: "app", name: "AIR//GAP", d: {
     en: "Sends data by sound: text goes out through a speaker and is received by another device's microphone, no Wi-Fi. Live spectrum, error correction.",
-    ru: "Передача данных звуком: текст уходит через динамик, второе устройство принимает микрофоном, без Wi-Fi. Живой спектр, коррекция ошибок.",
     uk: "Передача даних звуком: текст іде через динамік, інший пристрій приймає мікрофоном, без Wi-Fi. Живий спектр, корекція помилок.",
     pl: "Przesyłanie danych dźwiękiem: tekst wychodzi z głośnika, a drugie urządzenie odbiera go mikrofonem, bez Wi-Fi. Widmo na żywo, korekcja błędów.",
     es: "Envío de datos por sonido: el texto sale por el altavoz y otro dispositivo lo recibe con el micrófono, sin Wi-Fi. Espectro en vivo y corrección de errores." } },
   { id: "wiray", dir: "wiray", kind: "app", name: "WI·RAY", d: {
     en: "A motion radar built on home Wi-Fi. The demo is a physical simulation in the browser, with a heat map of an apartment.",
-    ru: "Радар движения на домашнем Wi-Fi. Демо — физическая симуляция в браузере с тепловой картой квартиры.",
     uk: "Радар руху на домашньому Wi-Fi. Демо — фізична симуляція в браузері з тепловою картою квартири.",
     pl: "Radar ruchu oparty na domowym Wi-Fi. Demo to symulacja fizyczna w przeglądarce z mapą cieplną mieszkania.",
     es: "Radar de movimiento con el Wi-Fi de casa. La demo es una simulación física en el navegador con mapa de calor de un piso." } },
   { id: "factura", dir: "factura", kind: "app", name: "Factura", d: {
     en: "Invoices and quotes for freelancers in Spain: VAT/IRPF, sequential numbering, live A4 preview and PDF, quarterly tax estimate.",
-    ru: "Счета и сметы для автономо в Испании: IVA/IRPF, нумерация по порядку, живой предпросмотр A4 и PDF, оценка налогов за квартал.",
     uk: "Рахунки та кошториси для самозайнятих в Іспанії: IVA/IRPF, нумерація по порядку, живий перегляд A4 і PDF, оцінка податків за квартал.",
     pl: "Faktury i wyceny dla freelancerów w Hiszpanii: IVA/IRPF, numeracja po kolei, podgląd A4 na żywo i PDF, szacunek podatków za kwartał.",
     es: "Facturas y presupuestos para autónomos en España: IVA/IRPF, numeración correlativa, vista previa A4 en vivo, PDF y estimación trimestral de impuestos." } }
@@ -77,7 +66,6 @@ window.WORKS = [
 window.BUTLER_TAGS = ["Python", "Telegram Bot API", "automation", "CI", "tests"];
 
 window.LEVELS = [
-  { id: "ru", pct: 100, lvl: "native" },
   { id: "uk", pct: 100, lvl: "native" },
   { id: "pl", pct: 75, lvl: "B2" },
   { id: "es", pct: 75, lvl: "B2" },
@@ -123,55 +111,11 @@ window.T = {
       ["Expected pay", "€1,500 / month (negotiable)"]
     ],
     langsH: "Languages",
-    langNames: { ru: "Russian", uk: "Ukrainian", pl: "Polish", es: "Spanish", en: "English" },
+    langNames: { uk: "Ukrainian", pl: "Polish", es: "Spanish", en: "English" },
     lvlNative: "native",
     contactH: "Contact", contactText: "Happy to talk about a role or a trial task.", contactNone: "Contact details on request.",
     footer: "All sites in this portfolio are demo concepts, not client orders.",
     uiLang: "Language"
-  },
-  ru: {
-    htmlTitle: "Heorhii Nedosiekov (Carbonara) — разработчик на базе AI",
-    htmlDesc: "Разработчик на базе AI: сайты, программы, Telegram-боты, автоматизация. Ищу удалённую работу на полный день. Живые демо внутри.",
-    skip: "Перейти к содержимому",
-    nav: { elec: "Электроника", about: "Обо мне", services: "Что делаю", works: "Работы", process: "Как работаю", terms: "Условия", langs: "Языки" },
-    status: "Ищу удалённую работу на полный день",
-    aka: "он же Carbonara",
-    sub: "Разработчик на базе AI — сайты, программы, Telegram-боты, автоматизация",
-    lead: "Я делаю рабочие программы с помощью AI-инструментов: ставлю задачу, проверяю результат и дорабатываю, пока всё не заработает. Доказательства — проекты ниже.",
-    write: "Написать", seeWorks: "Смотреть работы",
-    servicesH: "Что делаю",
-    services: [
-      ["Telegram-боты", "Боты для заявок, заказов, напоминаний и уведомлений. Могу сделать с помощью AI-инструментов."],
-      ["Автоматизации", "Рутина превращается в скрипты: сбор данных, отчёты, рассылки, обработка файлов."],
-      ["Сайты", "Лендинги и многостраничные сайты: адаптивные, быстрые, на нескольких языках. Примеры — ниже."],
-      ["Внутренние программы", "Небольшие программы для команды: счета, калькуляторы, панели, ввод данных — прямо в браузере."]
-    ],
-    elec: { h: "Электроника и изобретения", text: "Паяю и программирую платы на микроконтроллерах. Вместе с другом мы собрали прототип турели с запуском по движению (идея из турели в игре Rust): Raspberry Pi Pico W, датчики движения, лазерный указатель, звуковой модуль и поворотные механизмы на моторах и сервоприводах — всё запрограммировано на Python. Плата ещё и сама раздаёт небольшое веб-приложение: открываешь её IP-адрес с телефона и управляешь турелью по Wi-Fi.", py: "Python: базовый уровень (самоучка).", tag: "Изобретатель по натуре." },
-    mail: { copy: "Скопировать", copied: "Скопировано", gmail: "Открыть в Gmail", subj: "Здравствуйте, Heorhii — по поводу работы" },
-    botsH: "Боты и автоматизации",
-    butler: { title: "AI Butler — Telegram-ассистент, который ведёт чаты вместо меня", lead: "Бот на Python, который берёт на себя переписку, пока меня нет: выжидает настраиваемое время (по умолчанию 2 минуты), затем отвечает за меня голосом или текстом и держит меня в курсе.", items: ["Учёт присутствия: бот видит, активен ли я в чате; время ожидания настраивается (/wait).","Разбор сообщений: срочные и опасные сообщения получают ответ всегда; ключевое слово «bot» ловится в разных формах слова, а похожие слова игнорируются.","Два режима ответа — короткое подтверждение и диалог — с разными голосовыми и текстовыми репликами и ограничением частоты для каждого чата.","Заметки владельцу: тихие сводки о действиях бота, плюс команды /status и /debug, которые объясняют каждое решение.","Инженерная часть: плановый «тикер» и вебхуки, автоматический деплой через CI, 540+ автотестов."] },
-    worksH: "Работы",
-    worksNote: "Сайты ниже — демо-концепты, а не заказы клиентов. Они показывают, что я умею.",
-    sitesH: "Сайты", appsH: "Программы", open: "Открыть демо", kindSite: "Сайт", kindApp: "Программа",
-    processH: "Как работаю",
-    process: [
-      ["Задача", "Обсуждаем, что нужно и каким должен быть результат."],
-      ["Прототип", "Делаю первую рабочую версию с помощью AI-инструментов."],
-      ["Правки", "Вы смотрите, я исправляю и дорабатываю."],
-      ["Запуск", "Публикую и передаю файлы с инструкцией."]
-    ],
-    termsH: "Условия",
-    terms: [
-      ["Доступность", "Полный день, 8 часов — готов и на больше, если нужно"],
-      ["Формат", "Удалённо"],
-      ["Ожидания по оплате", "1 500 € / месяц (обсуждаемо)"]
-    ],
-    langsH: "Языки",
-    langNames: { ru: "Русский", uk: "Украинский", pl: "Польский", es: "Испанский", en: "Английский" },
-    lvlNative: "родной",
-    contactH: "Контакты", contactText: "Буду рад обсудить вакансию или тестовое задание.", contactNone: "Контакты — по запросу.",
-    footer: "Все сайты в этом портфолио — демо-концепты, а не заказы клиентов.",
-    uiLang: "Язык"
   },
   uk: {
     htmlTitle: "Heorhii Nedosiekov (Carbonara) — розробник на базі AI",
@@ -211,7 +155,7 @@ window.T = {
       ["Очікування щодо оплати", "1 500 € / місяць (обговорюється)"]
     ],
     langsH: "Мови",
-    langNames: { ru: "Російська", uk: "Українська", pl: "Польська", es: "Іспанська", en: "Англійська" },
+    langNames: { uk: "Українська", pl: "Польська", es: "Іспанська", en: "Англійська" },
     lvlNative: "рідна",
     contactH: "Контакти", contactText: "Із задоволенням обговорю вакансію чи тестове завдання.", contactNone: "Контакти — на запит.",
     footer: "Усі сайти в цьому портфоліо — демо-концепти, а не замовлення клієнтів.",
@@ -255,7 +199,7 @@ window.T = {
       ["Oczekiwania finansowe", "1 500 € miesięcznie (do uzgodnienia)"]
     ],
     langsH: "Języki",
-    langNames: { ru: "Rosyjski", uk: "Ukraiński", pl: "Polski", es: "Hiszpański", en: "Angielski" },
+    langNames: { uk: "Ukraiński", pl: "Polski", es: "Hiszpański", en: "Angielski" },
     lvlNative: "ojczysty",
     contactH: "Kontakt", contactText: "Chętnie porozmawiam o ofercie lub zadaniu próbnym.", contactNone: "Dane kontaktowe na prośbę.",
     footer: "Wszystkie strony w tym portfolio to koncepty demonstracyjne, a nie zlecenia klientów.",
@@ -299,7 +243,7 @@ window.T = {
       ["Expectativa salarial", "1.500 € al mes (negociable)"]
     ],
     langsH: "Idiomas",
-    langNames: { ru: "Ruso", uk: "Ucraniano", pl: "Polaco", es: "Español", en: "Inglés" },
+    langNames: { uk: "Ucraniano", pl: "Polaco", es: "Español", en: "Inglés" },
     lvlNative: "nativo",
     contactH: "Contacto", contactText: "Encantado de hablar sobre una vacante o una prueba técnica.", contactNone: "Datos de contacto a petición.",
     footer: "Todas las webs de este portafolio son conceptos de demostración, no encargos de clientes.",
