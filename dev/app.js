@@ -127,6 +127,12 @@
       $(w.kind === "app" ? "apps" : "sites").appendChild(a);
     });
 
+    $("botsH").textContent = t.botsH;
+    var bu = $("butler"); bu.textContent = "";
+    bu.appendChild(h("h4", null, t.butler.title)); bu.appendChild(h("p", "lead2", t.butler.lead));
+    var ul = h("ul"); t.butler.items.forEach(function (x) { ul.appendChild(h("li", null, x)); }); bu.appendChild(ul);
+    var ch = h("ul", "chips"); window.BUTLER_TAGS.forEach(function (x) { ch.appendChild(h("li", null, x)); }); bu.appendChild(ch);
+
     $("processH").textContent = t.processH;
     var st = $("steps"); st.textContent = "";
     t.process.forEach(function (s) { st.appendChild(card(s[0], s[1])); });

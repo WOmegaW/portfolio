@@ -74,6 +74,8 @@ window.WORKS = [
     es: "Facturas y presupuestos para autónomos en España: IVA/IRPF, numeración correlativa, vista previa A4 en vivo, PDF y estimación trimestral de impuestos." } }
 ];
 
+window.BUTLER_TAGS = ["Python", "Telegram Bot API", "automation", "CI", "tests"];
+
 window.LEVELS = [
   { id: "ru", pct: 100, lvl: "native" },
   { id: "uk", pct: 100, lvl: "native" },
@@ -102,6 +104,8 @@ window.T = {
     ],
     elec: { h: "Electronics & inventions", text: "I solder and program microcontroller boards. With a friend I built a motion-triggered turret prototype (inspired by the turret from the game Rust): Raspberry Pi Pico, motion sensors, a laser pointer module, a sound module, and rotating mechanisms driven by motors and servos, all programmed in Python.", py: "Python: basic level (self-taught).", tag: "Inventor at heart." },
     mail: { copy: "Copy", copied: "Copied", gmail: "Open in Gmail", subj: "Hello Heorhii — about work" },
+    botsH: "Bots & automation",
+    butler: { title: "AI Butler — Telegram assistant that handles chats for me", lead: "A Python bot that takes over conversations while I'm away: it waits a configurable time (2 minutes by default), then answers for me by voice or text and keeps me informed.", items: ["Presence-aware: tracks whether I'm active in the chat; wait timer is configurable (/wait).","Message triage: urgent and danger messages are always answered; a keyword trigger for \"bot\" matches word forms and ignores look-alikes.","Two reply modes — short acknowledgement and dialog — with varied voice and text replies and per-chat rate limiting.","Owner notes: silent summaries of what the bot did, plus /status and /debug commands that explain every decision.","Engineering: scheduled ticker plus webhooks, automated CI deploy, 540+ automated tests."] },
     worksH: "Work",
     worksNote: "The sites below are demo concepts, not client orders. They show what I can build.",
     sitesH: "Websites", appsH: "Programs", open: "Open demo", kindSite: "Website", kindApp: "Program",
@@ -144,6 +148,8 @@ window.T = {
     ],
     elec: { h: "Электроника и изобретения", text: "Паяю и программирую платы на микроконтроллерах. Вместе с другом собрал прототип турели с запуском по движению (идея из турели в игре Rust): Raspberry Pi Pico, датчики движения, лазерный указатель, звуковой модуль и поворотные механизмы на моторах и сервоприводах — всё запрограммировано на Python.", py: "Python: базовый уровень (самоучка).", tag: "Изобретатель по натуре." },
     mail: { copy: "Скопировать", copied: "Скопировано", gmail: "Открыть в Gmail", subj: "Здравствуйте, Heorhii — по поводу работы" },
+    botsH: "Боты и автоматизации",
+    butler: { title: "AI Butler — Telegram-ассистент, который ведёт чаты вместо меня", lead: "Бот на Python, который берёт на себя переписку, пока меня нет: выжидает настраиваемое время (по умолчанию 2 минуты), затем отвечает за меня голосом или текстом и держит меня в курсе.", items: ["Учёт присутствия: бот видит, активен ли я в чате; время ожидания настраивается (/wait).","Разбор сообщений: срочные и опасные сообщения получают ответ всегда; ключевое слово «bot» ловится в разных формах слова, а похожие слова игнорируются.","Два режима ответа — короткое подтверждение и диалог — с разными голосовыми и текстовыми репликами и ограничением частоты для каждого чата.","Заметки владельцу: тихие сводки о действиях бота, плюс команды /status и /debug, которые объясняют каждое решение.","Инженерная часть: плановый «тикер» и вебхуки, автоматический деплой через CI, 540+ автотестов."] },
     worksH: "Работы",
     worksNote: "Сайты ниже — демо-концепты, а не заказы клиентов. Они показывают, что я умею.",
     sitesH: "Сайты", appsH: "Программы", open: "Открыть демо", kindSite: "Сайт", kindApp: "Программа",
@@ -186,6 +192,8 @@ window.T = {
     ],
     elec: { h: "Електроніка та винаходи", text: "Паяю та програмую плати на мікроконтролерах. Разом із другом зібрав прототип турелі із запуском за рухом (ідея з турелі в грі Rust): Raspberry Pi Pico, датчики руху, лазерний вказівник, звуковий модуль і поворотні механізми на моторах та сервоприводах — усе запрограмовано на Python.", py: "Python: базовий рівень (самоук).", tag: "Винахідник за натурою." },
     mail: { copy: "Скопіювати", copied: "Скопійовано", gmail: "Відкрити в Gmail", subj: "Вітаю, Heorhii — щодо роботи" },
+    botsH: "Боти та автоматизації",
+    butler: { title: "AI Butler — Telegram-асистент, який веде чати замість мене", lead: "Бот на Python, який бере на себе листування, поки мене немає: вичікує налаштований час (за замовчуванням 2 хвилини), потім відповідає за мене голосом або текстом і тримає мене в курсі.", items: ["Облік присутності: бот бачить, чи я активний у чаті; час очікування налаштовується (/wait).","Розбір повідомлень: термінові та небезпечні повідомлення отримують відповідь завжди; ключове слово «bot» ловиться в різних формах слова, а схожі слова ігноруються.","Два режими відповіді — коротке підтвердження і діалог — з різними голосовими та текстовими репліками й обмеженням частоти для кожного чату.","Нотатки власнику: тихі зведення про дії бота, а також команди /status і /debug, що пояснюють кожне рішення.","Інженерна частина: плановий «тікер» і вебхуки, автоматичний деплой через CI, 540+ автотестів."] },
     worksH: "Роботи",
     worksNote: "Сайти нижче — демо-концепти, а не замовлення клієнтів. Вони показують, що я вмію.",
     sitesH: "Сайти", appsH: "Програми", open: "Відкрити демо", kindSite: "Сайт", kindApp: "Програма",
@@ -228,6 +236,8 @@ window.T = {
     ],
     elec: { h: "Elektronika i wynalazki", text: "Lutuję i programuję płytki z mikrokontrolerami. Razem z kolegą zbudowałem prototyp wieżyczki uruchamianej ruchem (pomysł z wieżyczki w grze Rust): Raspberry Pi Pico, czujniki ruchu, wskaźnik laserowy, moduł dźwiękowy i obrotowe mechanizmy na silnikach i serwach — wszystko zaprogramowane w Pythonie.", py: "Python: poziom podstawowy (samouk).", tag: "Wynalazca z natury." },
     mail: { copy: "Kopiuj", copied: "Skopiowano", gmail: "Otwórz w Gmailu", subj: "Dzień dobry, Heorhii — w sprawie pracy" },
+    botsH: "Boty i automatyzacje",
+    butler: { title: "AI Butler — asystent Telegram, który prowadzi czaty za mnie", lead: "Bot w Pythonie, który przejmuje rozmowy, gdy mnie nie ma: czeka konfigurowalny czas (domyślnie 2 minuty), potem odpowiada za mnie głosowo lub tekstem i informuje mnie o wszystkim.", items: ["Świadomość obecności: bot widzi, czy jestem aktywny na czacie; czas oczekiwania jest konfigurowalny (/wait).","Selekcja wiadomości: pilne i niebezpieczne wiadomości zawsze dostają odpowiedź; wyzwalacz „bot” rozpoznaje różne formy wyrazu i ignoruje podobnie wyglądające słowa.","Dwa tryby odpowiedzi — krótkie potwierdzenie i dialog — z różnymi odpowiedziami głosowymi i tekstowymi oraz limitem częstotliwości dla każdego czatu.","Notatki dla właściciela: ciche podsumowania działań bota oraz komendy /status i /debug, które wyjaśniają każdą decyzję.","Strona inżynierska: cykliczny „ticker” i webhooki, automatyczny deploy przez CI, ponad 540 testów automatycznych."] },
     worksH: "Prace",
     worksNote: "Strony poniżej to koncepty demonstracyjne, a nie zlecenia klientów. Pokazują, co potrafię.",
     sitesH: "Strony", appsH: "Programy", open: "Otwórz demo", kindSite: "Strona", kindApp: "Program",
@@ -270,6 +280,8 @@ window.T = {
     ],
     elec: { h: "Electrónica e inventos", text: "Suelto estaño y programo placas con microcontroladores. Con un amigo construí el prototipo de una torreta activada por movimiento (inspirada en la torreta del juego Rust): Raspberry Pi Pico, sensores de movimiento, un puntero láser, un módulo de sonido y mecanismos giratorios con motores y servos, todo programado en Python.", py: "Python: nivel básico (autodidacta).", tag: "Inventor de corazón." },
     mail: { copy: "Copiar", copied: "Copiado", gmail: "Abrir en Gmail", subj: "Hola, Heorhii — sobre trabajo" },
+    botsH: "Bots y automatización",
+    butler: { title: "AI Butler — asistente de Telegram que atiende los chats por mí", lead: "Un bot en Python que se encarga de las conversaciones cuando no estoy: espera un tiempo configurable (2 minutos por defecto), luego responde por mí con voz o texto y me mantiene informado.", items: ["Consciente de mi presencia: detecta si estoy activo en el chat; el tiempo de espera es configurable (/wait).","Triaje de mensajes: los mensajes urgentes y de peligro siempre reciben respuesta; el disparador de la palabra «bot» reconoce sus formas y descarta palabras parecidas.","Dos modos de respuesta — acuse breve y diálogo — con respuestas de voz y texto variadas y límite de frecuencia por chat.","Notas para el dueño: resúmenes silenciosos de lo que hizo el bot, y los comandos /status y /debug, que explican cada decisión.","Parte técnica: ticker programado y webhooks, despliegue automático con CI, más de 540 tests automáticos."] },
     worksH: "Trabajos",
     worksNote: "Las webs de abajo son conceptos de demostración, no encargos de clientes. Muestran lo que sé hacer.",
     sitesH: "Webs", appsH: "Programas", open: "Abrir demo", kindSite: "Web", kindApp: "Programa",

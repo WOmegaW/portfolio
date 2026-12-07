@@ -65,6 +65,11 @@ h1{font-size:clamp(34px,6.2vw,64px);overflow-wrap:anywhere}
 .mailbox .addr{font:600 clamp(16px,4.6vw,22px)/1.3 'Onest',sans-serif;color:var(--tx);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;word-break:break-all}
 .mailbox button,.mailbox a.gm{font:600 14px 'Onest',sans-serif;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .mailbox button:hover,.mailbox a.gm:hover{border-color:var(--ac);color:var(--ac)}
+.butler{max-width:900px;padding:28px}
+.butler h4{margin:0 0 10px;font:600 clamp(17px,2.4vw,22px)/1.3 'Unbounded',sans-serif}
+.butler .lead2{color:var(--tx);margin:0 0 16px}
+.butler ul{margin:0 0 18px;padding-left:20px;color:var(--mut);font-size:15px}.butler li{margin-bottom:8px}
+.butler ul.chips{padding-left:0;margin:0}.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}.chips li{border:1px solid var(--ac-d);color:var(--ac);background:rgba(56,214,245,.06);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:500}
 .note{color:var(--mut);max-width:760px;margin:-8px 0 30px;padding-left:14px;border-left:3px solid var(--ac-d)}
 h3.sub2{font:600 15px 'Unbounded',sans-serif;color:var(--ac);margin:34px 0 16px;letter-spacing:.04em}
 .g3{grid-template-columns:repeat(3,1fr)}
@@ -128,6 +133,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut);fon
     <h2 id="worksH"></h2><p class="note" id="worksNote"></p>
     <h3 class="sub2" id="sitesH"></h3><div class="grid g3" id="sites"></div>
     <h3 class="sub2" id="appsH"></h3><div class="grid g3" id="apps"></div>
+    <h3 class="sub2" id="botsH"></h3><article class="card rv butler" id="butler"></article>
   </div></section>
   <section id="process"><div class="wrap"><h2 id="processH"></h2><div class="grid steps" id="steps"></div></div></section>
   <section id="terms"><div class="wrap"><h2 id="termsH"></h2><div class="grid terms" id="termsGrid"></div></div></section>
@@ -135,7 +141,7 @@ footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--mut);fon
   <section id="contact"><div class="wrap contact"><h2 id="contactH"></h2><p id="contactText"></p><a class="btn pri" id="writeBtn2" href="#" hidden></a><div class="mailbox" id="mailBox" hidden></div><p class="none" id="contactNone" hidden></p></div></section>
 </main>
 <footer><div class="wrap" id="footer"></div></footer>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
