@@ -152,23 +152,26 @@
     if (RM || !window.fetch) return;
     fetch('photo/videos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) { VIDS = m || {}; vidsReady = true; syncVideo(); }).catch(function () {});
   }
+  /* видео привязано к прокрутке: вниз - кадры вперёд, вверх - назад; само не играет и не перезапускается */
   function syncVideo() {
     if (!vidsReady || RM) return;
     chs.forEach(function (o, i) {
       var name = D.chapters[i].ph, file = VIDS[name];
-      if (!file) return;
-      var near = Math.abs(i - cur) <= 1;
-      if (!o.vid && near) {
-        var v = document.createElement('video');
-        v.className = 'vd'; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-        v.preload = 'auto'; v.src = 'photo/' + file;
-        v.style.objectPosition = (o.fx * 100) + '% ' + (o.fy * 100) + '%';
-        v.addEventListener('playing', function () { v.classList.add('on'); });
-        o.img.insertAdjacentElement('afterend', v); o.vid = v;
-      }
-      if (!o.vid) return;
-      if (i === cur) { var pr = o.vid.play(); if (pr && pr.catch) pr.catch(function () {}); } else o.vid.pause();
+      if (!file || o.vid || Math.abs(i - cur) > 1) return;
+      var v = document.createElement('video');
+      v.className = 'vd'; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      v.preload = 'auto'; v.src = 'photo/' + file;
+      v.style.objectPosition = (o.fx * 100) + '% ' + (o.fy * 100) + '%';
+      v.addEventListener('loadeddata', function () { v.currentTime = 0; v.classList.add('on'); });
+      o.img.insertAdjacentElement('afterend', v); o.vid = v; o.vt = null;
     });
+  }
+  function scrubVideo(o, lp) {
+    var v = o.vid;
+    if (!v || !v.duration) return;
+    var target = lp * (v.duration - .04);
+    o.vt = o.vt == null ? target : o.vt + (target - o.vt) * .22;
+    if (!v.seeking && Math.abs(v.currentTime - o.vt) > .008) v.currentTime = o.vt;
   }
   function ensureImg(i) {
     if (i < 0 || i > LAST) return;
@@ -591,6 +594,7 @@
         var bob = (o.full && !RM) ? Math.sin(now / 1700 + i * 1.3) * .45 : 0;
         var dropY = drop ? -(1 - easeOutBack(clamp(o.r, 0, 1))) * 30 : 0;
         var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0 + bob + dropY);
+        scrubVideo(o, lp);
         o.kb.style.transform = 'translate3d(' + tx.toFixed(2) + '%,' + ty.toFixed(2) + '%,0) scale(' + s.toFixed(4) + ')';
         if (!RM) {
           o.fr.style.transform = wide ? 'rotateY(' + (sm.x * 2.6).toFixed(2) + 'deg) rotateX(' + (-sm.y * 1.8).toFixed(2) + 'deg) translate3d(' + (-sm.x * 6).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)' : 'translate3d(' + (-sm.x * 5).toFixed(1) + 'px,' + (-sm.y * 4).toFixed(1) + 'px,0)';
