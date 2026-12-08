@@ -81,12 +81,13 @@
 
   /* ---------- фото-хелперы ---------- */
   function lqSrc(n) { return 'photo/' + n + '-lqip.webp'; }
-  function hiSrc(n) { return 'photo/' + n + '-2560.webp'; }
+  function hiSrc(n) { return 'photo/' + n + (P[n][6] ? '-3840.webp' : '-2560.webp'); }
   function setPhoto(img, n, sizes, wide) {
     var p = P[n];
     img.dataset.hi = hiSrc(n); img.dataset.ar = (p[0] / p[1]).toFixed(4);
     if (sizes) img.sizes = sizes;
-    if (wide) { img.srcset = 'photo/' + n + '-1280.webp ' + p[2] + 'w, photo/' + n + '-2560.webp ' + p[0] + 'w'; }
+    /* всегда отдаём все размеры: браузер сам берёт нужный под экран и плотность пикселей */
+    img.srcset = 'photo/' + n + '-1280.webp ' + p[2] + 'w, photo/' + n + '-2560.webp ' + p[0] + 'w' + (p[6] ? ', photo/' + n + '-3840.webp ' + p[6] + 'w' : '');
     img.src = 'photo/' + n + '-1280.webp';
   }
 

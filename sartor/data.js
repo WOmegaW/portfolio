@@ -62,7 +62,7 @@ window.SARTOR_DATA = {
   ]
   ,
   /* Фото: имя -> [w2560, h2560, w1280, focusX, focusY, автор] (photo/manifest.json) */
-  P: {"atelier-cutting":[1707,2560,853,0.5,0.45,"AI render"],"bowtie-adjust":[2560,1707,1280,0.5,0.65,"AI render"],"ch-0":[2560,1463,1280,0.5,0.5,"AI render"],"ch-1":[2560,1463,1280,0.5,0.5,"AI render"],"ch-2":[2560,1463,1280,0.5,0.5,"AI render"],"ch-3":[2560,1463,1280,0.5,0.5,"AI render"],"ch-4":[2560,1463,1280,0.5,0.5,"AI render"],"ch-5":[2560,1463,1280,0.5,0.5,"AI render"],"ch-6":[2560,1463,1280,0.5,0.5,"AI render"],"ch-7":[2560,1463,1280,0.5,0.5,"AI render"],"herringbone-loupe":[1707,2560,853,0.5,0.6,"AI render"],"jacket-flat":[1920,2560,960,0.5,0.55,"AI render"],"mannequin-brick":[1707,2560,853,0.45,0.55,"AI render"],"shirt-hangers":[1707,2560,853,0.5,0.45,"AI render"],"shoes-oxford":[2560,1707,1280,0.55,0.5,"AI render"],"suit-tux-bowtie":[1707,2560,853,0.5,0.35,"AI render"],"suit-vest-hands":[1707,2560,853,0.5,0.55,"AI render"],"tools-thimble":[1920,2560,960,0.5,0.35,"AI render"]},
+  P: {"atelier-cutting":[1706,2560,853,0.5,0.45,"AI render",2560],"bowtie-adjust":[2560,1706,1280,0.5,0.65,"AI render",3840],"ch-0":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-1":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-2":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-3":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-4":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-5":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-6":[2560,1461,1280,0.5,0.5,"AI render",3840],"ch-7":[2560,1461,1280,0.5,0.5,"AI render",3840],"herringbone-loupe":[1706,2560,853,0.5,0.6,"AI render",2560],"jacket-flat":[1920,2560,960,0.5,0.55,"AI render",2880],"mannequin-brick":[1706,2560,853,0.45,0.55,"AI render",2560],"shirt-hangers":[1706,2560,853,0.5,0.45,"AI render",2560],"shoes-oxford":[2560,1706,1280,0.55,0.5,"AI render",3840],"suit-tux-bowtie":[1706,2560,853,0.5,0.35,"AI render",2560],"suit-vest-hands":[1706,2560,853,0.5,0.55,"AI render",2560],"tools-thimble":[1920,2560,960,0.5,0.35,"AI render",2880]},
   /* Процесс: горизонтальный скролл */
   process: [
     { ph: 'tools-thimble', es: { t: 'Medidas', d: 'Treinta y ocho medidas con cinta y un ojo entrenado: hombro, espalda, postura. Anotamos cómo te mueves, no solo cuánto mides.' }, ru: { t: 'Замеры', d: 'Тридцать восемь мерок лентой и намётанный глаз: плечи, спина, осанка. Мы записываем, как вы двигаетесь, а не только какого вы роста.' }, en: { t: 'Measuring', d: 'Thirty-eight measurements with a tape and a trained eye: shoulder, back, posture. We note how you move, not only how tall you are.' }, uk: { t: 'Заміри', d: 'Тридцять вісім мірок стрічкою й натреноване око: плечі, спина, постава. Ми записуємо, як ви рухаєтесь, а не лише який у вас зріст.' } },
@@ -110,11 +110,11 @@ window.SARTOR_DATA = {
     silhouette: { ph: 'ch-0', stitch: [], hs: [at('shoulder', .545, .35), at('cuff', .447, .545)] },
     shirt: { ph: 'ch-1', stitch: [], hs: [at('cutaway', .5, .36), at('cotton', .47, .6), at('cuff', .27, .66)] },
     waistcoat: { ph: 'ch-2', stitch: [], hs: [at('buttons', .495, .5), at('lapel', .47, .37), at('cuff', .24, .47)] },
-    jacket: { ph: 'ch-3', stitch: [], hs: [at('lapel', .45, .32), at('buttonhole', .5, .52), at('pocket', .59, .33), at('sleeveBtn', .4, .75)] },
-    cut: { ph: 'ch-4', stitch: [], hs: [at('cufflinks', .46, .585), at('sleeveBtn', .515, .67)] },
+    jacket: { ph: 'ch-3', stitch: [], hs: [at('lapel', .45, .27), at('buttonhole', .49, .66), at('pocket', .56, .38), at('sleeveBtn', .39, .8)] },
+    cut: { ph: 'ch-4', stitch: [], hs: [at('cufflinks', .8, .77), at('sleeveBtn', .66, .62)] },
     worn: { ph: 'ch-5', stitch: [], hs: [at('shoulder', .54, .47), at('collar', .36, .33)] },
     procession: { ph: 'ch-6', stitch: [], hs: [at('charcoal', .22, .62), at('midnight', .49, .62), at('ivory', .78, .62)] },
-    details: { ph: 'ch-7', stitch: [], hs: [at('sleeveBtn', .41, .43), at('cufflinks', .55, .78)] }
+    details: { ph: 'ch-7', stitch: [], hs: [at('sleeveBtn', .34, .58), at('cuff', .56, .68)] }
   };
   window.SARTOR_DATA.chapters.forEach(function (c) { var x = X[c.id]; for (var k in x) c[k] = x[k]; });
 })();
