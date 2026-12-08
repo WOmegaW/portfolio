@@ -5,7 +5,8 @@
   var D = window.SARTOR_DATA, P = D.P;
   var html = document.documentElement;
   var PARAMS = location.search;
-  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* телефоны часто сообщают «уменьшить движение» из-за экономии заряда: сайт - это анимация, поэтому настройка учитывается только по явному ?calm=1 */
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches && /[?&]calm=1/.test(location.search));
   var FINE = window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches;
   function qs(s, r) { return (r || document).querySelector(s); }
   function qsa(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -162,7 +163,11 @@
       v.className = 'vd'; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
       v.preload = 'auto'; v.src = 'photo/' + file;
       v.style.objectPosition = (o.fx * 100) + '% ' + (o.fy * 100) + '%';
-      v.addEventListener('loadeddata', function () { v.currentTime = 0; v.classList.add('on'); });
+      v.addEventListener('loadedmetadata', function () {
+        /* телефоны не буферизуют видео без play: тихо запускаем и сразу ставим на паузу, чтобы кадры были готовы к прокрутке */
+        var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () {});
+      });
+      v.addEventListener('loadeddata', function () { v.classList.add('on'); });
       o.img.insertAdjacentElement('afterend', v); o.vid = v; o.vt = null;
     });
   }
