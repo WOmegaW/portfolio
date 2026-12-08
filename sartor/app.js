@@ -256,11 +256,11 @@
   function applyR(o) {
     var r = o.r;
     if (DROP[o.i] && !RM) {
-      /* одежда «надевается»: слой падает сверху и накладывается на предыдущий кадр */
+      /* одежда «надевается»: чистое плавное появление, без просвечивания и цветных ореолов */
       o.el.style.clipPath = o.el.style.webkitClipPath = 'none';
-      o.el.style.opacity = r >= 1 ? '' : clamp(r * 1.8, 0, 1).toFixed(3);
-      o.el.style.mixBlendMode = r >= 1 ? '' : 'screen';
-      o.kb.style.filter = r >= 1 ? '' : 'blur(' + ((1 - easeOut(r)) * 9).toFixed(1) + 'px) brightness(' + (1 + (1 - r) * .5).toFixed(2) + ')';
+      o.el.style.opacity = r >= 1 ? '' : easeOut(clamp(r * 1.15, 0, 1)).toFixed(3);
+      o.el.style.mixBlendMode = '';
+      o.kb.style.filter = '';
     } else o.el.style.clipPath = o.el.style.webkitClipPath = RM ? 'none' : clipFor(KIND[o.i % KIND.length], r);
     var rf = clamp((r - .2) / .8, 0, 1); o.rf = rf;
     o.fr.style.clipPath = o.fr.style.webkitClipPath = (RM || rf >= 1) ? 'none' : 'inset(0 0 ' + ((1 - easeOut(rf)) * 100).toFixed(2) + '% 0)';
@@ -277,6 +277,7 @@
   }
   var caT = null;
   function caPulse(dir) {
+    return; /* цветное расщепление и вспышка при переходе отключены: выглядели как грязное наложение */
     if (RM || MOBILE || !HAS_GSAP) return;
     var fr = qs('#ca-r'), fb = qs('#ca-b'), o = { v: 0 };
     if (caT) caT.kill();
@@ -307,7 +308,7 @@
       for (var k = 0; k < n; k++) if (!chs[k].skip && chs[k].r < 1 && k !== prev) { gsap.killTweensOf(chs[k]); chs[k].r = 1; applyR(chs[k]); }
       if (t.r >= 1) t.r = 0;
       gsap.killTweensOf(t);
-      gsap.to(t, { r: 1, duration: first ? 1.9 : 1.35, ease: 'power3.inOut', onUpdate: function () { applyR(t); updVis(); }, onComplete: function () { for (var q = 0; q < n; q++) chs[q].skip = chs[q].skip; updVis(); } });
+      gsap.to(t, { r: 1, duration: first ? 1.9 : 1.1, ease: 'power2.inOut', onUpdate: function () { applyR(t); updVis(); }, onComplete: function () { for (var q = 0; q < n; q++) chs[q].skip = chs[q].skip; updVis(); } });
       if (!first) caPulse(1);
     } else {
       chs[n].skip = false;
