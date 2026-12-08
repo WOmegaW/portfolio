@@ -132,7 +132,7 @@
       var o = {
         i: i, el: el, bg: qs('.ch-bg', el), fr: qs('.ch-fr', el), kb: qs('.kb', el), img: qs('img.ph', el),
         svg: qs('svg.st', el), mp: qs('.stm', el), sp: qs('.stp', el), sn: qs('.stn', el), hsl: qs('.hs', el), cap: qs('.cap', el),
-        full: full, ar: p[0] / p[1], r: 0, skip: false, vis: false, loaded: false, len: 1, stitch: 0, intro: 0, hp: [], fw: 0, fh: 0, fx: .5, fy: .5, rf: 0
+        full: full, ar: p[0] / p[1], r: 1, sy: 100, skip: false, vis: false, loaded: false, len: 1, stitch: 0, intro: 0, hp: [], fw: 0, fh: 0, fx: .5, fy: .5, rf: 0
       };
       o.img.addEventListener('load', function () { o.img.classList.add('on'); });
       o.cap.textContent = '';
@@ -271,12 +271,19 @@
     o.fr.style.clipPath = o.fr.style.webkitClipPath = (RM || rf >= 1) ? 'none' : 'inset(0 0 ' + ((1 - easeOut(rf)) * 100).toFixed(2) + '% 0)';
     o.fr.style.opacity = RM ? 1 : clamp(rf * 3, 0, 1);
   }
+  /* сплошная лента: кадры лежат друг под другом и едут вместе с прокруткой, встык, без наложений и затуханий */
+  var STRIP_Z = .24;
+  function smooth01(t) { return t * t * (3 - 2 * t); }
+  function stripY(i, f) {
+    var tin = i === 0 ? 1 : smooth01(clamp((f - (i - STRIP_Z / 2)) / STRIP_Z, 0, 1));
+    var tout = i === LAST ? 0 : smooth01(clamp((f - (i + 1 - STRIP_Z / 2)) / STRIP_Z, 0, 1));
+    return (1 - tin) * 100 - tout * 100;
+  }
   function updVis() {
-    var top = 0;
-    for (var j = 0; j < N; j++) if (chs[j].r >= 1 && !chs[j].skip) top = j;
-    chs.forEach(function (o, j) {
-      var v = !o.skip && o.r > 0 && j >= top;
-      if (j === top && chs[top].r < 1) v = true;
+    var f = prog * N;
+    chs.forEach(function (o, i) {
+      var y = stripY(i, f), v = y > -99.9 && y < 99.9;
+      if (Math.abs(y - o.sy) > .001 || v !== o.vis) { o.sy = y; o.el.style.transform = 'translate3d(0,' + y.toFixed(3) + '%,0)'; }
       if (v !== o.vis) { o.vis = v; o.el.style.visibility = v ? 'visible' : 'hidden'; }
     });
   }
@@ -302,30 +309,8 @@
     closeCard();
     chs.forEach(function (o, i) { o.el.classList.toggle('on', i === n); });
     ensureImg(n); ensureImg(n + 1); ensureImg(n - 1);
-    var fwd = n > prev || first;
-    if (RM || !HAS_GSAP) {
-      chs.forEach(function (o, i) { o.skip = false; o.r = i <= n ? 1 : 0; applyR(o); });
-      updVis(); afterIn(n, prev, true); return;
-    }
-    if (fwd) {
-      var t = chs[n]; t.skip = false;
-      for (var j = prev + 1; j < n; j++) { chs[j].skip = true; chs[j].r = 1; }
-      for (var k = 0; k < n; k++) if (!chs[k].skip && chs[k].r < 1 && k !== prev) { gsap.killTweensOf(chs[k]); chs[k].r = 1; applyR(chs[k]); }
-      if (t.r >= 1) t.r = 0;
-      gsap.killTweensOf(t);
-      gsap.to(t, { r: 1, duration: first ? 1.9 : 1.1, ease: 'power2.inOut', onUpdate: function () { applyR(t); updVis(); }, onComplete: function () { for (var q = 0; q < n; q++) chs[q].skip = chs[q].skip; updVis(); } });
-      if (!first) caPulse(1);
-    } else {
-      chs[n].skip = false;
-      if (chs[n].r < 1) { gsap.killTweensOf(chs[n]); gsap.to(chs[n], { r: 1, duration: .6, onUpdate: function () { applyR(chs[n]); updVis(); } }); }
-      for (var m = n + 1; m < N; m++) {
-        var u = chs[m]; u.skip = false;
-        if (u.r > 0) { gsap.killTweensOf(u); gsap.to(u, { r: 0, duration: m === prev ? 1.15 : .5, ease: 'power3.inOut', onUpdate: (function (u) { return function () { applyR(u); updVis(); }; })(u) }); }
-      }
-      caPulse(-1);
-    }
     updVis();
-    afterIn(n, prev, false);
+    afterIn(n, prev, RM || !HAS_GSAP);
   }
   function afterIn(n, prev, instant) {
     var c = chs[n];
@@ -591,12 +576,12 @@
     if (inFilm) {
       drawDust(now);
       living(now);
+      updVis();
       chs.forEach(function (o, i) {
         if (!o.vis) return;
-        var lp = clamp(prog * N - i, 0, 1), dir = i % 2 ? 1 : -1;
-        var enter = RM ? 0 : 1 - easeOut(clamp(o.r, 0, 1));
-        var drop = DROP[i] && !RM && o.r < 1;
-        var s = RM ? 1 : (1.04 + .09 * lp + (drop ? (1 - easeOutBack(clamp(o.r, 0, 1))) * .1 : enter * .3));
+        var lp = clamp((prog * N - i + STRIP_Z / 2) / (1 + STRIP_Z), 0, 1), dir = i % 2 ? 1 : -1;
+        var enter = 0, drop = false;
+        var s = RM ? 1 : (1.04 + .09 * lp);
         var bob = (o.full && !RM) ? Math.sin(now / 1700 + i * 1.3) * .45 : 0;
         var dropY = drop ? -(1 - easeOutBack(clamp(o.r, 0, 1))) * 30 : 0;
         var tx = RM ? 0 : (dir * (lp - .5) * 2.6 - sm.x * 1.4), ty = RM ? 0 : (-(lp - .5) * 1.6 - sm.y * 1.0 + bob + dropY);
