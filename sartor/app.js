@@ -100,6 +100,8 @@
   var lenis = null, filmST = null, procST = null;
   var curCard = null;
   var MOBILE = window.matchMedia && matchMedia('(max-width: 700px)').matches;
+  var LITE = MOBILE || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  if (LITE) document.documentElement.classList.add('lite');
   var KIND = ['iris', 'shutter', 'circle', 'diag', 'blinds', 'box'];
 
   /* ---------- сборка глав ---------- */
@@ -161,7 +163,7 @@
       if (!file || o.vid || Math.abs(i - cur) > 1) return;
       var v = document.createElement('video');
       v.className = 'vd'; v.muted = true; v.loop = false; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-      v.preload = 'auto'; v.src = 'photo/' + file;
+      v.preload = 'auto'; v.src = 'photo/' + (LITE ? file.replace('.mp4', '-m.mp4') : file);
       v.style.objectPosition = (o.fx * 100) + '% ' + (o.fy * 100) + '%';
       v.addEventListener('loadedmetadata', function () {
         /* телефоны не буферизуют видео без play: тихо запускаем и сразу ставим на паузу, чтобы кадры были готовы к прокрутке */
@@ -560,11 +562,10 @@
   var ambEl = qs('#amb'), lastLiving = 0;
   function mixArr(a, b, t) { return a.map(function (v, k) { return v + (b[k] - v) * t; }); }
   function living(now) {
-    if (RM || now - lastLiving < 40) return;
+    if (RM || now - lastLiving < 120) return;
     lastLiving = now;
     var f = clamp(prog * N - .5, 0, N - 1), i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), t = f - i0;
     var g = mixArr(GRADE[i0], GRADE[i1], t), a = mixArr(AMB[i0], AMB[i1], t);
-    film.style.setProperty('--grade', 'sepia(' + g[0].toFixed(3) + ') saturate(' + g[1].toFixed(3) + ') contrast(1.06) brightness(' + g[2].toFixed(3) + ') hue-rotate(' + g[3].toFixed(1) + 'deg)');
     var flick = (cur === 5 || cur === 6) ? 1 + .22 * Math.sin(now / 410) * Math.sin(now / 1130) : 1 + .06 * Math.sin(now / 1900);
     var bx = 50 + Math.sin(f * 1.35 + now / 5200) * 30;
     ambEl.style.background = 'radial-gradient(60% 85% at ' + bx.toFixed(1) + '% -8%,rgba(' + Math.round(a[0]) + ',' + Math.round(a[1]) + ',' + Math.round(a[2]) + ',' + (a[3] * flick).toFixed(3) + '),transparent 72%)';

@@ -113,9 +113,9 @@ html:not(.cm) .cr,html:not(.cm) .cd{opacity:0}
 .kc{position:absolute;inset:0;overflow:hidden;background:#0d0c0b}
 .kb{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
 .kb .lq{position:absolute;inset:-4%;background-size:cover;background-position:center;filter:blur(16px)}
-.kb img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.3s ease;filter:var(--grade)}
+.kb img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.3s ease}
 .kb img.ph.on{opacity:1}
-.kb video.vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;filter:var(--grade);pointer-events:none}
+.kb video.vd{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
 .kb video.vd.on{opacity:1}
 .amb{position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen}
 .edge{position:absolute;inset:-12px;border:1px solid rgba(201,164,92,.3);pointer-events:none}
@@ -296,6 +296,8 @@ footer .cr2{flex-basis:100%;font-size:.72rem;opacity:.7}
 }
 @media(max-height:560px) and (orientation:landscape){.copy p,.copy .st2,.copy .num{display:none}}
 html.rm .grain{animation:none}
+html.lite .grain,html.lite .dust,html.lite body::after,html.lite .leak{display:none}
+html.lite .ch-bg{filter:brightness(.5)}
 html.rm .proc{height:auto;overflow:visible;padding:80px 0}
 html.rm .pt{position:static;flex-direction:column;align-items:flex-start;height:auto;gap:60px}
 html.rm .pl2{display:none}
@@ -413,7 +415,7 @@ html.rm .pl2{display:none}
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="data.js?v=20"></script>
-<script src="app.js?v=22"></script>
+<script src="data.js?v=21"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>
