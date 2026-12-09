@@ -108,13 +108,13 @@ window.SARTOR_DATA = {
   function at(key, x, y) { return { x: x, y: y, t: H[key].t, d: H[key].d }; }
   var X = {
     silhouette: { ph: 'ch-0', stitch: [], hs: [at('shoulder', .546, .33), at('cuff', .454, .53)] },
-    shirt: { ph: 'ch-1', stitch: [], hs: [at('cutaway', .5, .18), at('cotton', .47, .55), at('cuff', .31, .63)] },
-    waistcoat: { ph: 'ch-2', stitch: [], hs: [at('buttons', .503, .56), at('lapel', .457, .36), at('cuff', .38, .77)] },
-    jacket: { ph: 'ch-3', stitch: [], hs: [at('lapel', .47, .37), at('buttonhole', .5, .58), at('pocket', .565, .7), at('sleeveBtn', .62, .79)] },
+    shirt: { ph: 'ch-1', stitch: [], hs: [at('cutaway', .5, .15), at('cotton', .5, .45), at('cuff', .33, .75)] },
+    waistcoat: { ph: 'ch-2', stitch: [], hs: [at('buttons', .5, .6), at('lapel', .47, .32), at('cuff', .4, .82)] },
+    jacket: { ph: 'ch-3', stitch: [], hs: [at('lapel', .48, .32), at('buttonhole', .51, .58), at('pocket', .57, .7), at('sleeveBtn', .63, .81)] },
     cut: { ph: 'ch-4', stitch: [], hs: [at('cufflinks', .79, .62), at('sleeveBtn', .84, .71)] },
     worn: { ph: 'ch-5', stitch: [], hs: [at('shoulder', .56, .43), at('collar', .41, .34)] },
     procession: { ph: 'ch-6', stitch: [], hs: [at('charcoal', .25, .5), at('midnight', .46, .53), at('ivory', .71, .5)] },
-    details: { ph: 'ch-7', stitch: [], hs: [at('sleeveBtn', .34, .45), at('cuff', .61, .57)] }
+    details: { ph: 'ch-7', stitch: [], hs: [at('sleeveBtn', .83, .5), at('cuff', .52, .66)] }
   };
   window.SARTOR_DATA.chapters.forEach(function (c) { var x = X[c.id]; for (var k in x) c[k] = x[k]; });
 })();
