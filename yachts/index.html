@@ -150,7 +150,7 @@ html:not(.rm) .wave .w2s{animation-duration:22s;animation-direction:reverse}
 .menu a small{flex:none;width:2.8em;font:500 12px/1 var(--text);letter-spacing:.16em;color:var(--gold)}
 .menu a.btn{margin-top:28px;align-self:flex-start;display:inline-flex;align-items:center;min-height:52px;font:600 13px/1 var(--text);letter-spacing:.12em;padding:0 28px}
 @media (max-width:1100px){.nav{display:none}.burger{display:block}}
-@media (max-width:640px){.top .cta{display:none}.top .wrap{gap:8px;height:64px}.brand{min-width:0}.brand b{font-size:20px}.brand span{font-size:7.5px;letter-spacing:.2em}.lang button{min-width:40px;padding:0 4px}}
+@media (max-width:640px){.top .cta{display:none}.top .wrap{gap:8px;height:64px}.brand{min-width:0}.brand b{font-size:20px}.brand span{font-size:7.5px;letter-spacing:.14em}.lang button{min-width:34px;padding:0 2px}.lang{padding:2px}}
 
 /* первый экран */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:var(--night)}
@@ -680,7 +680,7 @@ footer{position:relative;background:var(--night);padding:clamp(80px,10vw,140px) 
     <nav class="nav" id="nav" data-i-al="nav.al">
       <a href="#fleet" data-i="nav.fleet">Flota</a><a href="#routes" data-i="nav.routes">Rutas</a><a href="#sunset" data-i="nav.sunset">Atardecer</a><a href="#booking" data-i="nav.book">Reserva</a><a href="#faq" data-i="nav.faq">Preguntas</a>
     </nav>
-    <div class="lang" role="group" data-i-al="lang.al"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button></div>
+    <div class="lang" role="group" data-i-al="lang.al"><button type="button" data-lang="ru">RU</button><button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="uk">UK</button></div>
     <a class="btn cta mag" href="#booking" data-i="cta.book">Reservar</a>
     <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" data-i-al="menu"><i></i></button>
   </div>
@@ -901,8 +901,8 @@ footer{position:relative;background:var(--night);padding:clamp(80px,10vw,140px) 
 <div class="mbar" id="mbar" aria-hidden="true"><div><small id="mbarTxt"></small><b id="mbarTot">0 €</b></div><a class="btn" href="#sum" id="mbarBtn" tabindex="-1" data-i="mbar.go">Resumen</a></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="app.js?v=9"></script>
+<script type="module" src="app.js?v=10"></script>
 </body>
 </html>

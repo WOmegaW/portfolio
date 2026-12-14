@@ -237,9 +237,9 @@ footer a{color:var(--muted)}
     <span class="sp"></span>
     <a class="tl" href="tests.html" data-i="nav.tests">Самопроверка</a>
     <a class="tl" href="#how" data-i="nav.how">Как устроено</a>
-    <button class="help" id="helpB" type="button" aria-label="Как пользоваться" title="Как пользоваться">?</button>
-    <div class="lang" role="group" aria-label="Язык">
-      <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="en">EN</button>
+    <button class="help" id="helpB" type="button" aria-label="Как пользоваться" title="Как пользоваться" data-i-aria="a.help" data-i-title="a.help">?</button>
+    <div class="lang" role="group" aria-label="Язык" data-i-aria="a.lang">
+      <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="uk">UK</button><button data-lang="en">EN</button>
     </div>
   </div>
 </header>
@@ -255,10 +255,10 @@ footer a{color:var(--muted)}
 
     <div class="console">
       <!-- Эфир -->
-      <div class="panel scope" aria-label="Эфир">
+      <div class="panel scope" aria-label="Эфир" data-i-aria="a.scope">
         <div class="ph"><span data-i="scope.t">Эфир · спектр и водопад</span><button class="vbtn" id="zoom" data-i="scope.zoomBand">полоса</button></div>
-        <canvas id="spec" class="cv" aria-label="Спектр"></canvas>
-        <canvas id="fall" class="cv" aria-label="Водопад"></canvas>
+        <canvas id="spec" class="cv" aria-label="Спектр" data-i-aria="a.spec"></canvas>
+        <canvas id="fall" class="cv" aria-label="Водопад" data-i-aria="a.fall"></canvas>
         <div class="meters">
           <div class="m"><div class="row"><span data-i="m.level">Уровень в полосе</span><b id="lvlv">—</b></div><div class="bar lvl"><i id="lvl"></i></div></div>
           <div class="m"><div class="row"><span data-i="m.sync">Синхронизация</span><b id="syncv">—</b></div><div class="bar"><i id="sync"></i></div></div>
@@ -273,8 +273,8 @@ footer a{color:var(--muted)}
         <div>
           <p class="lbl" data-i="c.band">Диапазон</p>
           <div class="seg" id="band">
-            <button data-v="ultra"><span data-i="c.ultra">Почти неслышный</span><small>17–19 kHz</small></button>
-            <button data-v="audible"><span data-i="c.audible">Слышимый</span><small>1–5 kHz</small></button>
+            <button data-v="ultra"><span data-i="c.ultra">Почти неслышный</span><small data-i="band.ultra">17–19 kHz</small></button>
+            <button data-v="audible"><span data-i="c.audible">Слышимый</span><small data-i="band.audible">1–5 kHz</small></button>
           </div>
         </div>
         <div>
@@ -347,7 +347,7 @@ footer a{color:var(--muted)}
     <div class="wrap">
       <h2 data-i="how.t">Как устроено</h2>
       <p class="sub" data-i="how.sub">Каждое сообщение — это короткий «кадр» звука. Приёмник постоянно слушает оба диапазона, ловит начало кадра и разбирает его по символам по мере поступления.</p>
-      <div class="frame" aria-label="Структура кадра">
+      <div class="frame" aria-label="Структура кадра" data-i-aria="a.frame">
         <div class="f-ch"><b data-i="f.ch">ЧИРП</b><span data-i="f.chS">свип по полосе, 0,12 с — синхронизация</span></div>
         <div class="f-hd"><b data-i="f.hd">ЗАГОЛОВОК</b><span data-i="f.hdS">тип · номер · длина + RS(6)</span></div>
         <div class="f-dt"><b data-i="f.dt">ДАННЫЕ</b><span data-i="f.dtS">текст, JSON или ключ, до 512 байт</span></div>
@@ -364,8 +364,8 @@ footer a{color:var(--muted)}
         <div><b>16-MFSK</b><span data-i="s.mod">модуляция, 2 банка × 16 тонов</span></div>
         <div><b>42–200</b><span data-i="s.rate">бит/с «в эфире» по скоростям</span></div>
         <div><b>≈3 s</b><span data-i="s.key">ключ AES-256 на «быстрой»</span></div>
-        <div><b>17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
-        <div><b>1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
+        <div><b data-i="band.ultra">17–19 kHz</b><span data-i="s.ultra">почти неслышный диапазон</span></div>
+        <div><b data-i="band.audible">1–5 kHz</b><span data-i="s.aud">слышимый диапазон</span></div>
         <div><b>51</b><span data-i="s.tests">автотестов кодера и декодера</span></div>
       </div>
     </div>
@@ -409,7 +409,7 @@ footer a{color:var(--muted)}
 <script src="modem.js?v=3"></script>
 <script src="vendor/lame.min.js?v=1.2.1" defer></script>
 <script src="airfile.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="tour.js?v=2"></script>
+<script src="app.js?v=5"></script>
+<script src="tour.js?v=3"></script>
 </body>
 </html>

@@ -73,6 +73,8 @@ nav a:hover::after,nav a.on::after{right:0}
 .lang{display:flex;border:1.5px solid currentColor;border-radius:99px;overflow:hidden}
 .lang button{background:none;border:0;padding:8px 11px;font:500 12px var(--mono);letter-spacing:.08em;min-height:40px;min-width:40px}
 .lang button[aria-pressed=true]{background:var(--red);color:var(--ink)}
+@media (max-width:480px){.lang button{padding:8px 6px;min-width:34px;letter-spacing:.04em}.hr{gap:6px}.logo{font-size:20px}}
+@media (max-width:380px){.logo{font-size:16px;gap:5px}.lang button{padding:8px 4px;min-width:30px;font-size:11px;letter-spacing:.02em}.burger{width:40px;height:40px}.burger::before,.burger::after{left:11px;right:11px}.burger::before{top:15px}.burger::after{top:23px}}
 .burger{display:none;background:none;border:1.5px solid currentColor;width:44px;height:44px;border-radius:50%;position:relative}
 .burger::before,.burger::after{content:"";position:absolute;left:12px;right:12px;height:2px;background:currentColor;transition:transform .3s}
 .burger::before{top:17px}.burger::after{top:25px}
@@ -421,6 +423,7 @@ footer a:hover{color:var(--red)}
       <button type="button" data-lang="ru" aria-pressed="true">RU</button>
       <button type="button" data-lang="es" aria-pressed="false">ES</button>
       <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="uk" aria-pressed="false">UK</button>
     </div>
     <button type="button" class="burger" id="burger" aria-label="Menu" aria-expanded="false"></button>
   </div>
@@ -549,7 +552,7 @@ footer a:hover{color:var(--red)}
 
 <script src="vendor/gsap.min.js?v=3"></script>
 <script src="vendor/ScrollTrigger.min.js?v=3"></script>
-<script src="data.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -45,6 +45,8 @@ const T = {
     'f.write': 'Escríbenos',
     'f.concept': 'Proyecto conceptual para portafolio. ALBA es una marca ficticia: los perfumes, los precios y el taller no existen.',
     'f.tech': 'Escena 3D: three.js (MIT). Tipografías: Forum y Geologica.',
+    'nav.aria': 'Secciones', 'lang.aria': 'Idioma', 'doc.title': 'ALBA — Casa de perfumes, Marbella',
+    'doc.desc': 'ALBA, casa de perfumes de autor en Marbella: frasco de vidrio en 3D, notas de azahar, mar y cedro, compón tu propia esencia. Proyecto conceptual.',
   },
   ru: {
     'nav.notes': 'Ноты', 'nav.compose': 'Состав', 'nav.coll': 'Коллекция', 'nav.atelier': 'Мастерская', bag: 'Пробники',
@@ -81,6 +83,46 @@ const T = {
     'f.write': 'Напишите нам',
     'f.concept': 'Концепт для портфолио. ALBA — вымышленный бренд: ароматы, цены и мастерская не существуют.',
     'f.tech': '3D-сцена: three.js (MIT). Шрифты: Forum и Geologica.',
+    'nav.aria': 'Разделы', 'lang.aria': 'Язык', 'doc.title': 'ALBA — Парфюмерный дом, Марбелья',
+    'doc.desc': 'ALBA — авторский парфюмерный дом в Марбелье: стеклянный флакон в 3D, ноты цветов апельсина, моря и кедра, соберите собственный аромат. Концептуальный проект.',
+  },
+  uk: {
+    'nav.notes': 'Ноти', 'nav.compose': 'Склад', 'nav.coll': 'Колекція', 'nav.atelier': 'Майстерня', bag: 'Пробники',
+    'hero.sub': 'Парфумерний дім із Марбельї. Аромати, народжені на світанку.',
+    'hero.drag': 'Потягніть, щоб повернути флакон', 'hero.dragT': 'Проведіть убік, щоб повернути флакон', 'hero.cta': 'Відкрити ноти',
+    'hero.hint': 'Поверніть флакон', 'picks.icon': 'Найулюбленіші', 'picks.note': 'З цією нотою', 'pick.add': 'Додати', 'pick.added': 'Додано',
+    'buy.t': 'Колекція', 'buy.from': 'від {p} €', 'mix.match': 'Схоже на {name} — {price} €', 'mix.matchAdd': 'Додати',
+    'dot.0': 'Початок', 'dot.1': 'Флакон', 'dot.2': 'Квіти апельсина', 'dot.3': 'Море', 'dot.4': 'Дерево', 'dot.5': 'Склад', 'dot.6': 'Колекція', 'dot.7': 'Майстерня', 'dots': 'Розділи сторінки',
+    'c1.k': 'Флакон', 'c1.t': 'Дванадцять міліметрів скла й бурштин усередині',
+    'c1.p': 'Кожен флакон ми вирізаємо з цільного скла й наповнюємо вручну. Він важкий, як морська галька, і тримає світло шостої ранку.',
+    'c1.m1': 'Скло', 'c1.m2': 'Вага', 'c1.m3': 'Об’єм',
+    'c2.k': 'Верхня нота', 'c2.t': 'Квіти апельсина зі старого міста',
+    'c2.p': 'У квітні апельсинові дерева на площі Наранхос розквітають одночасно. Ми збираємо квіти до сходу сонця, поки вони ще пахнуть ніччю.',
+    'c3.k': 'Нота серця', 'c3.t': 'Сіль, піна й мокрий камінь',
+    'c3.p': 'Середземне море о сьомій ранку: тихе, прохолодне, мінеральне. Солоний акорд лишається на шкірі, як після купання.',
+    'c4.k': 'Базова нота', 'c4.t': 'Кедр, ладанник і тонка нитка диму',
+    'c4.p': 'Сьєрра-Бланка на заході сонця. Суха деревина, тепла смола ладанника й далекий дим каміна. Тримається до наступного ранку.',
+    'mix.k': 'Лабораторія', 'mix.t': 'Створіть свій аромат', 'mix.legend': 'Ноти',
+    'mix.p': 'Рухайте ноти — колір флакона, хмара часток і назва змінюються разом із вами.',
+    'n.citrus': 'Цитрус', 'n.flor': 'Квіти', 'n.wood': 'Дерево', 'n.sea': 'Море',
+    'mix.cta': 'Забронювати пробник 2 мл', 'mix.done': 'Пробник заброньовано', 'mix.note': 'Це демонстрація: замовлення нікуди не надсилається.',
+    'mix.toast': 'Пробник «{name}» заброньовано. Чекаємо на вас у майстерні.',
+    'mix.desc': 'Початок — {a}. Серце — {b}. Шлейф — {c}.',
+    'ph.citrus': 'бергамот і лимонна цедра', 'ph.flor': 'щойно розкриті квіти апельсина', 'ph.wood': 'кедр і ладанник', 'ph.sea': 'морська сіль і мокрий камінь',
+    'coll.t': 'Колекція', 'coll.p': 'Шість екстрактів по 50 мл у цільному склі. Кришки з латуні, алебастру, оніксу й димчастого скла.',
+    'coll.add': 'Додати', 'coll.added': 'Додано', 'coll.toast': '«{name}» — у вашому кошику.',
+    'at.k': 'Майстерня', 'at.t': 'Сорок квадратних метрів у старому місті',
+    'at.p': 'Нас троє: двоє парфумерів і склодув. Ми робимо 300 флаконів на місяць і нумеруємо кожен вручну.',
+    'at.f1': 'флаконів на місяць', 'at.f2': 'тижнів спокою', 'at.f3': 'у погребі',
+    'at.s1t': 'Збір на світанку', 'at.s1p': 'Квіти й листя — до сьомої ранку, поки ефірна олія найконцентрованіша.',
+    'at.s2t': 'Шість тижнів спокою', 'at.s2p': 'Екстракт дозріває в бурштиновому склі, в темряві, за 16 °C.',
+    'at.s3t': 'Розлив уручну', 'at.s3p': 'На кожному флаконі — номер партії та підпис того, хто його наповнив.',
+    'f.tag': 'Авторські аромати, створені в Марбельї.', 'f.visit': 'Завітайте', 'f.addr': 'Старе місто, Марбелья', 'f.hours': 'Вівторок — субота, 10:00–14:00 і 17:00–20:30',
+    'f.write': 'Напишіть нам',
+    'f.concept': 'Концепт для портфоліо. ALBA — вигаданий бренд: аромати, ціни й майстерня не існують.',
+    'f.tech': '3D-сцена: three.js (MIT). Шрифти: Forum і Geologica.',
+    'nav.aria': 'Розділи', 'lang.aria': 'Мова', 'doc.title': 'ALBA — Парфумерний дім, Марбелья',
+    'doc.desc': 'ALBA — авторський парфумерний дім у Марбельї: скляний флакон у 3D, ноти квітів апельсина, моря й кедра, створіть власну композицію. Концептуальний проєкт.',
   },
   en: {
     'nav.notes': 'Notes', 'nav.compose': 'Compose', 'nav.coll': 'Collection', 'nav.atelier': 'Atelier', bag: 'Samples',
@@ -117,29 +159,31 @@ const T = {
     'f.write': 'Write to us',
     'f.concept': 'Portfolio concept. ALBA is a fictional brand: the perfumes, prices and atelier do not exist.',
     'f.tech': '3D scene: three.js (MIT). Typefaces: Forum and Geologica.',
+    'nav.aria': 'Sections', 'lang.aria': 'Language', 'doc.title': 'ALBA — Perfume house, Marbella',
+    'doc.desc': 'ALBA, an independent perfume house in Marbella: a 3D glass bottle, notes of orange blossom, sea and cedar, compose your own scent. Concept project.',
   },
 };
 
 // коллекция (названия — на испанском во всех языках, как у бренда)
 const PERFUMES = [
   { id: 'alba', name: 'Alba 06:42', liq: '#E7B54C', price: 165, cap: 'brass', tags: ['icon', 'azahar', 'citrus'], mix: [0.45, 0.4, 0.1, 0.05],
-    notes: { es: 'Bergamota, azahar, almizcle blanco', ru: 'Бергамот, цветы апельсина, белый мускус', en: 'Bergamot, orange blossom, white musk' },
-    desc: { es: 'La primera luz sobre el paseo marítimo.', ru: 'Первый свет над набережной.', en: 'First light over the seafront.' } },
+    notes: { es: 'Bergamota, azahar, almizcle blanco', ru: 'Бергамот, цветы апельсина, белый мускус', uk: 'Бергамот, квіти апельсина, білий мускус', en: 'Bergamot, orange blossom, white musk' },
+    desc: { es: 'La primera luz sobre el paseo marítimo.', ru: 'Первый свет над набережной.', uk: 'Перше світло над набережною.', en: 'First light over the seafront.' } },
   { id: 'abril', name: 'Azahar de Abril', liq: '#F2CF7E', price: 155, cap: 'alabaster', tags: ['azahar', 'flor'], mix: [0.25, 0.65, 0.05, 0.05],
-    notes: { es: 'Azahar, neroli, miel de romero', ru: 'Цветы апельсина, нероли, розмариновый мёд', en: 'Orange blossom, neroli, rosemary honey' },
-    desc: { es: 'La plaza de los Naranjos una mañana de abril.', ru: 'Площадь Наранхос апрельским утром.', en: 'Plaza de los Naranjos on an April morning.' } },
+    notes: { es: 'Azahar, neroli, miel de romero', ru: 'Цветы апельсина, нероли, розмариновый мёд', uk: 'Квіти апельсина, нероллі, розмариновий мед', en: 'Orange blossom, neroli, rosemary honey' },
+    desc: { es: 'La plaza de los Naranjos una mañana de abril.', ru: 'Площадь Наранхос апрельским утром.', uk: 'Площа Наранхос квітневого ранку.', en: 'Plaza de los Naranjos on an April morning.' } },
   { id: 'marea', name: 'Marea Baja', liq: '#7DB8B0', price: 165, cap: 'alabaster', tags: ['sea', 'flor'], mix: [0.1, 0.15, 0.1, 0.65],
-    notes: { es: 'Sal marina, algas, iris', ru: 'Морская соль, водоросли, ирис', en: 'Sea salt, seaweed, iris' },
-    desc: { es: 'La orilla cuando el agua se retira.', ru: 'Берег, когда вода отступает.', en: 'The shore as the water pulls back.' } },
+    notes: { es: 'Sal marina, algas, iris', ru: 'Морская соль, водоросли, ирис', uk: 'Морська сіль, водорості, ірис', en: 'Sea salt, seaweed, iris' },
+    desc: { es: 'La orilla cuando el agua se retira.', ru: 'Берег, когда вода отступает.', uk: 'Берег, коли вода відступає.', en: 'The shore as the water pulls back.' } },
   { id: 'piedra', name: 'Piedra Mojada', liq: '#A9CDBF', price: 170, cap: 'smoke', tags: ['sea', 'citrus', 'wood'], mix: [0.35, 0.05, 0.2, 0.4],
-    notes: { es: 'Sal, limón verde, vetiver', ru: 'Соль, зелёный лимон, ветивер', en: 'Salt, green lemon, vetiver' },
-    desc: { es: 'Las rocas de la orilla después de la ola.', ru: 'Камни у берега после волны.', en: 'Shore rocks after the wave.' } },
+    notes: { es: 'Sal, limón verde, vetiver', ru: 'Соль, зелёный лимон, ветивер', uk: 'Сіль, зелений лимон, ветивер', en: 'Salt, green lemon, vetiver' },
+    desc: { es: 'Las rocas de la orilla después de la ola.', ru: 'Камни у берега после волны.', uk: 'Каміння біля берега після хвилі.', en: 'Shore rocks after the wave.' } },
   { id: 'cedro', name: 'Cedro Negro', liq: '#6E3414', price: 185, cap: 'onyx', tags: ['icon', 'wood', 'smoke'], mix: [0.05, 0.05, 0.8, 0.1],
-    notes: { es: 'Cedro, jara, humo de abedul', ru: 'Кедр, ладанник, берёзовый дым', en: 'Cedar, rockrose, birch smoke' },
-    desc: { es: 'Una hoguera apagada en la sierra.', ru: 'Погасший костёр в горах.', en: 'A burnt-out fire in the hills.' } },
+    notes: { es: 'Cedro, jara, humo de abedul', ru: 'Кедр, ладанник, берёзовый дым', uk: 'Кедр, ладанник, березовий дим', en: 'Cedar, rockrose, birch smoke' },
+    desc: { es: 'Una hoguera apagada en la sierra.', ru: 'Погасший костёр в горах.', uk: 'Загасле вогнище в горах.', en: 'A burnt-out fire in the hills.' } },
   { id: 'jara', name: 'Jara', liq: '#A5481E', price: 175, cap: 'smoke', tags: ['wood', 'amber'], mix: [0.15, 0.25, 0.55, 0.05],
-    notes: { es: 'Láudano, ámbar, higuera', ru: 'Лабданум, амбра, инжир', en: 'Labdanum, amber, fig leaf' },
-    desc: { es: 'Resina caliente en el camino de Istán.', ru: 'Горячая смола на дороге в Истан.', en: 'Warm resin on the road to Istán.' } },
+    notes: { es: 'Láudano, ámbar, higuera', ru: 'Лабданум, амбра, инжир', uk: 'Лабданум, амбра, інжир', en: 'Labdanum, amber, fig leaf' },
+    desc: { es: 'Resina caliente en el camino de Istán.', ru: 'Горячая смола на дороге в Истан.', uk: 'Гаряча смола на дорозі до Істан.', en: 'Warm resin on the road to Istán.' } },
 ];
 PERFUMES.forEach(p => { p.label = ['ALBA', 'EXTRAIT DE PARFUM', p.id === 'alba' ? '06:42' : p.name.toUpperCase(), 'MARBELLA — 50 ML']; });
 const MIN_PRICE = Math.min(...PERFUMES.map(p => p.price));
@@ -148,7 +192,7 @@ const MIN_PRICE = Math.min(...PERFUMES.map(p => p.price));
 let lang = (() => {
   try { const s = localStorage.getItem('alba.lang'); if (s && T[s]) return s; } catch (e) {}
   const n = (navigator.language || 'es').slice(0, 2).toLowerCase();
-  return T[n] ? n : (n === 'uk' || n === 'be' || n === 'kk' ? 'ru' : 'en');
+  return T[n] ? n : (n === 'be' || n === 'kk' ? 'ru' : 'en');
 })();
 const t = (k) => (T[lang] && T[lang][k]) ?? T.es[k] ?? k;
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
@@ -163,6 +207,10 @@ function split(el) {
 const COARSE = matchMedia('(pointer: coarse)').matches;
 function applyLang() {
   doc.lang = lang;
+  document.title = t('doc.title');
+  const md = $('meta[name="description"]'); if (md) md.setAttribute('content', t('doc.desc'));
+  const nv = $('.nav'); if (nv) nv.setAttribute('aria-label', t('nav.aria'));
+  const lg = $('.lang'); if (lg) lg.setAttribute('aria-label', t('lang.aria'));
   $all('[data-i]').forEach(el => {
     let key = el.dataset.i;
     if (key === 'hero.drag' && COARSE) key = 'hero.dragT';

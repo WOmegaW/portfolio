@@ -66,15 +66,32 @@ en:{ n_route:'Route', n_fleet:'Fleet', n_book:'Book', n_terms:'Terms', n_rev:'Re
  ok_t:'That’s a wrap!', ok_p:'Take accepted. This is a demo: nothing was sent and nothing was charged.', ok_code:'Code', ok_car:'Car', ok_when:'Dates', ok_where:'Pickup', ok_sum:'Total',
  t_kick:'Scene IV · Terms', t_title:'Plain words', t_lead:'No asterisks, no small print. What you read here is what you sign.',
  v_kick:'Credits', v_title:'Starring — our guests', ft_big:'The end.<br>See you<br>on the road', ft_where:'Offices', ft_talk:'Contact', ft_back:'← Back to the works', ft_legal:'Concept, fictional company',
- end:'The end', endsub:'Thanks for watching', tm_marq:['No deposit','Delivery to your flight','Full-to-full','Unlimited km']}
+ end:'The end', endsub:'Thanks for watching', tm_marq:['No deposit','Delivery to your flight','Full-to-full','Unlimited km']},
+uk:{ n_route:'Маршрут', n_fleet:'Автопарк', n_book:'Бронь', n_terms:'Умови', n_rev:'Відгуки',
+ h1a:'Виїжджай', h1b:'в кадр', h_scene:'СЦЕНА 01 · УЗБЕРЕЖЖЯ', h_scroll:'гортайте', h_sub:'Оренда авто в Малазі та на Коста-дель-Соль. Без застави. Авто чекає біля виходу з аеропорту — як реквізит чекає на актора.', h_cta1:'Забронювати', h_cta2:'Дивитися автопарк', h_credit:'Режисер маршруту — ви<br>Оператор — сонце · У ролях — 8 авто',
+ r_kick:'Сцена I · Маршрут', r_title:'Одна дорога, п’ять сцен', r_lead:'Гортайте вниз — авто проїде все узбережжя від аеропорту до Естепони. Кожна зупинка — наш офіс або пункт видачі.', r_scene:'Сцена', km:'км',
+ f_kick:'Сцена II · Автопарк', f_title:'Вісім кадрів', f_hint:'Гортайте →', f_all:'Усі', f_type:'Тип', f_price:'Ціна', p_any:'Будь-яка', p_60:'до 60 €', p_100:'до 100 €', p_100p:'від 100 €',
+ ty_city:'Місто', ty_suv:'SUV', ty_sedan:'Седан', ty_coupe:'Купе', ty_sport:'Спорт', hp:'к.с.', s100:'0–100', seats:'місць', perday:'/добу', pick:'Обрати', empty:'Немає авто за такими фільтрами', of:'з', frame:'Кадр',
+ b_kick:'Сцена III · Бронювання', b_title:'Ваш дубль', b_lead:'Оберіть дати та спосіб отримання — ціна рахується одразу, до останнього євро. Форма демонстраційна, нічого не надсилається.',
+ b_car:'Авто', b_dates:'Дати', b_from:'Отримання', b_to:'Повернення', b_pickup:'Де отримати', b_extras:'Додатково', b_you:'Контакти', b_name:'Ім’я',
+ pk_airport:'Аеропорт AGP', pk_airport_s:'Зустрінемо біля виходу · безкоштовно', pk_hotel:'Ваш готель', pk_hotel_s:'Подамо до дверей', pk_office:'Наш офіс', pk_office_s:'Шість міст · безкоштовно',
+ pl_airport:'Номер рейсу', pl_hotel:'Назва готелю', pl_office:'Офіс', ph_airport:'наприклад, FR 8412', ph_hotel:'наприклад, Hotel Marbella Club',
+ ex_child:'Дитяче крісло', ex_driver:'Другий водій', ex_cover:'Повне страхування', exs_cover:'без франшизи',
+ b_ticket:'Квиток', b_total:'Разом', b_send:'Забронювати', b_demo:'Демо: дані нікуди не надсилаються, сервер не підключено.', d_day:['доба','доби','діб'], b_again:'Нова бронь',
+ l_base:'Оренда', l_disc:'Знижка за термін', l_deliv:'Доставка в готель', l_free:'безкоштовно', l_extra:'дод.', vat_in:'у т.ч. IVA 21 %:',
+ e_dates:'Вкажіть дати: повернення — пізніше за отримання.', e_name:'Введіть ім’я.', e_mail:'Перевірте email.',
+ ok_t:'Знято!', ok_p:'Дубль прийнято. Це демо: заявка нікуди не пішла і нічого не списано.', ok_code:'Код', ok_car:'Авто', ok_when:'Дати', ok_where:'Отримання', ok_sum:'Разом',
+ t_kick:'Сцена IV · Умови', t_title:'Все простими словами', t_lead:'Без зірочок і дрібного шрифту. Що написано тут — те й у договорі.',
+ v_kick:'Титри', v_title:'У ролях — наші гості', ft_big:'Кінець.<br>До зустрічі<br>на дорозі', ft_where:'Офіси', ft_talk:'Зв’язок', ft_back:'← До списку робіт', ft_legal:'Концепт, компанія вигадана',
+ end:'Кінець', endsub:'Дякуємо, що дивилися', tm_marq:['Без застави','Доставка до рейсу','Повний—повний','Безліміт км']}
 };
-var LOC = {ru:'ru-RU',es:'es-ES',en:'en-GB'};
+var LOC = {ru:'ru-RU',es:'es-ES',en:'en-GB',uk:'uk-UA'};
 var lang = 'ru';
-try{ lang = localStorage.getItem('mm.lang') || ((navigator.language||'').slice(0,2)==='es'?'es':'ru'); }catch(e){}
+try{ lang = localStorage.getItem('mm.lang') || (function(n){ n=(n||'').slice(0,2); return n==='es'?'es':n==='uk'?'uk':'ru'; })(navigator.language); }catch(e){}
 if(!T[lang]) lang='ru';
 var t = function(k){ return T[lang][k]; };
 var money = function(n){ return new Intl.NumberFormat(LOC[lang],{maximumFractionDigits:2}).format(Math.round(n*100)/100)+' €'; };
-var dayWord = function(n){ var w=t('d_day'); if(lang!=='ru') return n===1?w[0]:w[1]; var a=n%10,b=n%100; return (a===1&&b!==11)?w[0]:(a>=2&&a<=4&&(b<10||b>=20))?w[1]:w[2]; };
+var dayWord = function(n){ var w=t('d_day'); if(lang!=='ru'&&lang!=='uk') return n===1?w[0]:w[1]; var a=n%10,b=n%100; return (a===1&&b!==11)?w[0]:(a>=2&&a<=4&&(b<10||b>=20))?w[1]:w[2]; };
 var L = function(o){ return o[lang]; };
 
 /* ---------- state ---------- */
@@ -90,10 +107,14 @@ function applyStatic(){
   $$('[data-i]').forEach(function(e){ var v=t(e.getAttribute('data-i')); if(v!==undefined) e.innerHTML=v; });
   $('#h1a').textContent=t('h1a'); $('#h1b').textContent=t('h1b');
   $$('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.lang===lang); });
-  document.title = {ru:'Málaga Motor — аренда авто на Коста-дель-Соль',es:'Málaga Motor — alquiler de coches en la Costa del Sol',en:'Málaga Motor — car rental on the Costa del Sol'}[lang];
-  $('#lskip').textContent = {ru:'Пропустить ▸',es:'Saltar ▸',en:'Skip ▸'}[lang];
+  document.title = {ru:'Málaga Motor — аренда авто на Коста-дель-Соль',es:'Málaga Motor — alquiler de coches en la Costa del Sol',en:'Málaga Motor — car rental on the Costa del Sol',uk:'Málaga Motor — оренда авто на Коста-дель-Соль'}[lang];
+  var AR={ru:['Меню','Язык','Машина'],es:['Menú','Idioma','Coche'],en:['Menu','Language','Car'],uk:['Меню','Мова','Авто']}[lang];
+  $('#nav').setAttribute('aria-label',AR[0]); $('#burger').setAttribute('aria-label',AR[0]); $('.lang').setAttribute('aria-label',AR[1]); $('#bcar').setAttribute('aria-label',AR[2]);
+  var MD={ru:'Концепт: аренда авто в Малаге и на Коста-дель-Соль. Без депозита, доставка к рейсу. Компания вымышлена.',es:'Concepto: alquiler de coches en Málaga y la Costa del Sol. Sin depósito, entrega a tu vuelo. Empresa ficticia.',en:'Concept: car rental in Málaga and on the Costa del Sol. No deposit, delivery to your flight. Fictional company.',uk:'Концепт: оренда авто в Малазі та на Коста-дель-Соль. Без застави, доставка до рейсу. Компанія вигадана.'}[lang];
+  var md=document.querySelector('meta[name=description]'); if(md) md.setAttribute('content',MD);
+  $('#lskip').textContent = {ru:'Пропустить ▸',es:'Saltar ▸',en:'Skip ▸',uk:'Пропустити ▸'}[lang];
   var m=$('#ticker'); var items=D.route.map(function(r){return L(r.name).split('·').pop().trim().toUpperCase()}).concat(t('tm_marq').map(function(x){return x.toUpperCase()}));
-  items=items.map(function(x){return x==='AGP AIRPORT'||x==='AEROPUERTO AGP'||x==='АЭРОПОРТ AGP'?'AGP':x});
+  items=items.map(function(x){return x==='AGP AIRPORT'||x==='AEROPUERTO AGP'||x==='АЭРОПОРТ AGP'||x==='АЕРОПОРТ AGP'?'AGP':x});
   var h=items.map(function(x){return '<span>'+x+'</span>'}).join(''); m.innerHTML=h+h;
 }
 
@@ -188,7 +209,7 @@ function renderFleet(){
     var f=document.createElement('article'); f.className='frame'; f.dataset.id=c.id;
     f.innerHTML='<div class="ph"><img src="img/'+c.img+'.webp" srcset="img/'+c.img+'.webp 800w, img/'+c.img+'-l.webp 1600w" sizes="(max-width:899px) 82vw, 30vw" alt="'+c.name+' — '+L(c.cls)+'" loading="lazy" decoding="async"><span class="no">'+t('frame')+' '+String(D.fleet.indexOf(c)+1).padStart(2,'0')+'</span><span class="pr"><span data-n="'+c.price+'">'+(RM?c.price:0)+'</span> €<small>'+t('perday')+'</small></span></div>'+
     '<div class="cap"><h3 class="disp">'+c.name+'</h3><div class="cls">'+L(c.cls)+'</div><p class="note">'+L(c.note)+'</p>'+
-    '<div class="specs"><div><b data-n="'+c.hp+'">'+(RM?c.hp:0)+'</b><span>'+t('hp')+'</span></div><div><b data-n="'+c.s100+'" data-d="1">'+(RM?c.s100.toFixed(1):'0.0')+'</b><span>'+t('s100')+'</span></div><div><b>'+c.seats+'</b><span>'+t('seats')+'</span></div><div><b>'+c.gear+'</b><span>'+(lang==='ru'?'КПП':lang==='es'?'caja':'gear')+'</span></div></div></div>'+
+    '<div class="specs"><div><b data-n="'+c.hp+'">'+(RM?c.hp:0)+'</b><span>'+t('hp')+'</span></div><div><b data-n="'+c.s100+'" data-d="1">'+(RM?c.s100.toFixed(1):'0.0')+'</b><span>'+t('s100')+'</span></div><div><b>'+c.seats+'</b><span>'+t('seats')+'</span></div><div><b>'+c.gear+'</b><span>'+(lang==='ru'?'КПП':lang==='uk'?'КПП':lang==='es'?'caja':'gear')+'</span></div></div></div>'+
     '<button type="button" class="btn pick">'+t('pick')+' →</button>';
     $('.pick',f).addEventListener('click',function(){ S.car=c.id; syncCar(); navTo('book'); });
     tr.appendChild(f);

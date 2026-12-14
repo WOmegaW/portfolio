@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Генератор страниц вилл для Google: villas/<язык>/<id>/index.html (es, en, ru),
+/* Генератор страниц вилл для Google: villas/<язык>/<id>/index.html (es, en, ru, uk),
    карта сайта sitemap.xml, robots.txt и шаблон Google Таблицы plantilla-villas.csv.
    Запуск из папки villas:  node tools/build-pages.js
    Берёт данные из data.js — после любых изменений вилл запустите его снова. */
@@ -9,10 +9,10 @@ const ROOT = path.join(__dirname, '..');
 const ctx = { window: {} }; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8'), ctx);
 const { SITE, AREAS, VILLAS } = ctx.window;
-const LANGS = ['es', 'en', 'ru'];
+const LANGS = ['es', 'en', 'ru', 'uk'];
 const TODAY = new Date().toISOString().slice(0, 10);
 
-const TOUR = { es: ['Vídeo tour', 'Tour 3D 360°'], en: ['Video tour', '3D tour 360°'], ru: ['Видео-тур', '3D-тур 360°'] };
+const TOUR = { es: ['Vídeo tour', 'Tour 3D 360°'], en: ['Video tour', '3D tour 360°'], ru: ['Видео-тур', '3D-тур 360°'], uk: ['Відеотур', '3D-тур 360°'] };
 const T = {
   es: { locale: 'es-ES', title: 'villas en la Costa del Sol', all: 'Todas las villas', book: 'Reservar una visita', wa: 'Escribir por WhatsApp', map: 'Ver en el mapa y la calculadora',
     photos: 'Fotos', about: 'Sobre la casa', facts: 'Características', beds: 'Dormitorios', baths: 'Baños', built: 'Construidos', plot: 'Parcela', face: 'Terraza orientada al',
@@ -34,17 +34,26 @@ const T = {
     costs: 'Сколько стоит покупка', itp: 'Налог на вторичное жильё (ITP), 7%', iva: 'НДС 10% и гербовый сбор 1,2% (новостройка)', notary: 'Нотариус и реестр, около 0,5%', lawyer: 'Юрист, 1% + НДС', total: 'Всего с расходами',
     mortgage: 'Ипотека, примерно', monthly: 'в месяц', mnote: 'Взнос 40%, 20 лет, 3,4% годовых. Расчёт ориентировочный.', similar: 'Другие виллы: ', newBuild: 'Новостройка', sea: 'Вид на море',
     faces: { s: 'юг', sw: 'юго-запад', w: 'запад', se: 'юго-восток' }, raia: 'Номер RAIA', demo: 'Концепт-проект для портфолио: агентство, виллы, цены и контакты вымышлены. Фото: Unsplash.',
-    waText: n => `Здравствуйте! Интересует ${n}. Когда можно посмотреть?`, desc: (l, v, p) => `${l.name}, ${l.where}: ${v.beds} спален, ${v.built} м², ${p}. ${l.desc}` }
+    waText: n => `Здравствуйте! Интересует ${n}. Когда можно посмотреть?`, desc: (l, v, p) => `${l.name}, ${l.where}: ${v.beds} спален, ${v.built} м², ${p}. ${l.desc}` },
+  uk: { locale: 'uk-UA', title: 'вілли на Коста-дель-Соль', all: 'Усі вілли', book: 'Записатися на огляд', wa: 'Написати у WhatsApp', map: 'Подивитися на карті й у калькуляторі',
+    photos: 'Фото', about: 'Про будинок', facts: 'Характеристики', beds: 'Спальні', baths: 'Ванні', built: 'Площа будинку', plot: 'Ділянка', face: 'Тераса дивиться на',
+    sun: 'Сонце на терасі влітку', beach: 'До пляжу', year: 'Рік побудови', energy: 'Енергосертифікат', ref: 'Об’єкт', ppm: 'м²', min: 'хв', airport: 'хв від аеропорту Малаги',
+    costs: 'Скільки коштує купівля', itp: 'Податок на вторинне житло (ITP), 7%', iva: 'ПДВ 10% і гербовий збір 1,2% (новобудова)', notary: 'Нотаріус і реєстр, близько 0,5%', lawyer: 'Юрист, 1% + ПДВ', total: 'Разом з витратами',
+    mortgage: 'Іпотека, приблизно', monthly: 'на місяць', mnote: 'Внесок 40%, 20 років, 3,4% річних. Розрахунок орієнтовний.', similar: 'Інші вілли: ', newBuild: 'Новобудова', sea: 'Вид на море',
+    faces: { s: 'південь', sw: 'південний захід', w: 'захід', se: 'південний схід' }, raia: 'Номер RAIA', demo: 'Концепт-проєкт для портфоліо: агентство, вілли, ціни та контакти вигадані. Фото: Unsplash.',
+    waText: n => `Вітаю! Цікавить ${n}. Коли можна подивитися?`, desc: (l, v, p) => `${l.name}, ${l.where}: ${v.beds} спалень, ${v.built} м², ${p}. ${l.desc}` }
 };
 
 // метки статуса и доступность для Google
 const ST = { es: { new: 'Novedad', reduced: 'Precio rebajado', reserved: 'Reservada', sold: 'Vendida' },
   en: { new: 'New listing', reduced: 'Price reduced', reserved: 'Reserved', sold: 'Sold' },
-  ru: { new: 'Новое', reduced: 'Цена снижена', reserved: 'Зарезервирована', sold: 'Продана' } };
+  ru: { new: 'Новое', reduced: 'Цена снижена', reserved: 'Зарезервирована', sold: 'Продана' },
+  uk: { new: 'Новинка', reduced: 'Ціну знижено', reserved: 'Зарезервована', sold: 'Продана' } };
 // «Что рядом»
 const NEAR = { es: { t: 'Qué hay cerca', beach: 'Playa', golf: 'Golf', school: 'Colegio internacional', hospital: 'Hospital', shops: 'Tiendas', town: 'Centro', airport: 'Aeropuerto de Málaga' },
   en: { t: 'What’s nearby', beach: 'Beach', golf: 'Golf', school: 'International school', hospital: 'Hospital', shops: 'Shops', town: 'Town centre', airport: 'Málaga airport' },
-  ru: { t: 'Что рядом', beach: 'Пляж', golf: 'Гольф', school: 'Международная школа', hospital: 'Больница', shops: 'Магазины', town: 'Центр города', airport: 'Аэропорт Малаги' } };
+  ru: { t: 'Что рядом', beach: 'Пляж', golf: 'Гольф', school: 'Международная школа', hospital: 'Больница', shops: 'Магазины', town: 'Центр города', airport: 'Аэропорт Малаги' },
+  uk: { t: 'Що поруч', beach: 'Пляж', golf: 'Гольф', school: 'Міжнародна школа', hospital: 'Лікарня', shops: 'Магазини', town: 'Центр міста', airport: 'Аеропорт Малаги' } };
 const nearList = (v, l) => { const n = { beach: v.beach, ...(v.near || {}), airport: AREAS[v.area].airport };
   return ['beach', 'golf', 'school', 'hospital', 'shops', 'town', 'airport'].filter(k => n[k]).map(k => [NEAR[l][k], `${n[k]} ${T[l].min}`]); };
 const AVAIL = { sold: 'https://schema.org/SoldOut', reserved: 'https://schema.org/Reserved' };
@@ -180,7 +189,9 @@ const B = {
   en: { save: 'Save PDF / print', back: 'Back to the villa', hint: 'On a phone: “Share” → “Print” → pinch the preview → “Save to Files”.',
     online: 'Photos, map and calculator at', contact: 'Contact', desc: 'About the house', costs: 'What the purchase costs' },
   ru: { save: 'Сохранить PDF / печать', back: 'Вернуться к вилле', hint: 'На телефоне: «Поделиться» → «Напечатать» → разведите пальцами превью → «Сохранить в Файлы».',
-    online: 'Фото, карта и калькулятор:', contact: 'Контакты', desc: 'О доме', costs: 'Сколько стоит покупка' }
+    online: 'Фото, карта и калькулятор:', contact: 'Контакты', desc: 'О доме', costs: 'Сколько стоит покупка' },
+  uk: { save: 'Зберегти PDF / друк', back: 'Повернутися до вілли', hint: 'На телефоні: «Поділитися» → «Надрукувати» → розведіть пальці на попередньому перегляді → «Зберегти у Файли».',
+    online: 'Фото, карта й калькулятор:', contact: 'Контакти', desc: 'Про будинок', costs: 'Скільки коштує купівля' }
 };
 function brochure(v, l) {
   const t = T[l], b = B[l], d = L(v, l), c = calc(v), url = `${SITE.url}/${l}/${v.id}/`, short = url.replace(/^https?:\/\//, '');
@@ -272,10 +283,10 @@ ${urls.map(u => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod></url>`).join(
 fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.url}/sitemap.xml\n`);
 // шаблон Google Таблицы из текущих вилл
 const cols = ['id', 'ref', 'area', 'lat', 'lng', 'price', 'status', 'oldprice', 'beds', 'baths', 'built', 'plot', 'sun', 'face', 'sea', 'newbuild', 'beach', 'golf', 'school', 'hospital', 'shops', 'town', 'year', 'energy', 'photos', 'tour', 'video',
-  'name_es', 'where_es', 'desc_es', 'name_en', 'where_en', 'desc_en', 'name_ru', 'where_ru', 'desc_ru'];
+  'name_es', 'where_es', 'desc_es', 'name_en', 'where_en', 'desc_en', 'name_ru', 'where_ru', 'desc_ru', 'name_uk', 'where_uk', 'desc_uk'];
 const cell = x => /[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : String(x);
 const csv = [cols.join(','), ...VILLAS.map(v => [v.id, v.ref, v.area, v.lat, v.lng, v.price, v.status || '', v.oldPrice || '', v.beds, v.baths, v.built, v.plot,
   `${hm(v.sun[0], v.sun[1])}-${hm(v.sun[2], v.sun[3])}`, v.face, v.sea ? 'si' : 'no', v.newBuild ? 'si' : 'no', v.beach, ...['golf', 'school', 'hospital', 'shops', 'town'].map(k => (v.near || {})[k] || ''), v.year, v.energy, v.gallery.join(' | '), Array.isArray(v.tour) ? '' : v.tour || '', v.video || '',
-  v.es.name, v.es.where, v.es.desc, v.en.name, v.en.where, v.en.desc, v.ru.name, v.ru.where, v.ru.desc].map(cell).join(','))].join('\n');
+  v.es.name, v.es.where, v.es.desc, v.en.name, v.en.where, v.en.desc, v.ru.name, v.ru.where, v.ru.desc, v.uk.name, v.uk.where, v.uk.desc].map(cell).join(','))].join('\n');
 fs.writeFileSync(path.join(ROOT, 'plantilla-villas.csv'), '﻿' + csv + '\n');
 console.log(`Готово: ${pages} страниц вилл, sitemap.xml (${urls.length} адресов), robots.txt, plantilla-villas.csv`);

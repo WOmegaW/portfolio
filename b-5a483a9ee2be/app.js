@@ -1,4 +1,4 @@
-/* BEERLOG — логика, моушн, переводы RU/ES/EN. Без сборщиков. Контент — в data.js, графика WebGL — в gl.js (window.BeerGL, необязательна). */
+/* BEERLOG — логика, моушн, переводы RU/UK/ES/EN. Без сборщиков. Контент — в data.js, графика WebGL — в gl.js (window.BeerGL, необязательна). */
 (function () {
   'use strict';
   var D = window.BEERLOG;
@@ -20,6 +20,8 @@
   /* ---------- переводы ---------- */
   var T = {
     ru: {
+      'bar.unit': 'L',
+      'doc.desc': 'BEERLOG — спорт-бар в Малаге: матчи на 14 экранах, бокс, PlayStation, VIP-комната и кухня к матчу. Концепт, компания вымышлена.',
       'doc.title': 'BEERLOG — спорт-бар в Малаге', 'nav.back': 'Портфолио', 'nav.backal': 'Назад к портфолио', 'nav.al': 'Разделы', 'lang.al': 'Язык',
       'nav.match': 'Матчи', 'nav.bar': 'Бар', 'nav.vip': 'VIP', 'nav.kitchen': 'Кухня', 'nav.plan': 'План', 'nav.events': 'Афиша', 'nav.book': 'Бронь',
       'hero.kick': 'Спорт-бар · Малага', 'hero.lead': 'Матчи на 14 экранах, бокс и UFC в прямом эфире, свежее пиво с 24 кранов, PlayStation и своя VIP-комната. Приходите болеть как дома, только громче.',
@@ -48,7 +50,40 @@
       'ft.tag': 'Спорт-бар в Малаге. Матчи, бокс, PlayStation, VIP и кухня к матчу.', 'ft.addr.h': 'Адрес', 'ft.addr': 'Calle de la Cerveza, 7<br>29015 Малага, Испания<br>+34 600 000 000', 'ft.hours.h': 'Часы', 'ft.hours': 'Пн–Чт 12:00–01:00<br>Пт–Вс 12:00–03:00<br>В дни матчей — до конца матча',
       'ft.demo': 'Концепт, компания вымышлена.', 'ft.back': '← Портфолио'
     },
+    uk: {
+      'bar.unit': 'л',
+      'doc.desc': 'BEERLOG — спортбар у Малазі: матчі на 14 екранах, бокс, PlayStation, VIP-кімната і кухня до матчу. Концепт, компанія вигадана.',
+      'doc.title': 'BEERLOG — спортбар у Малазі', 'nav.back': 'Портфоліо', 'nav.backal': 'Назад до портфоліо', 'nav.al': 'Розділи', 'lang.al': 'Мова',
+      'nav.match': 'Матчі', 'nav.bar': 'Бар', 'nav.vip': 'VIP', 'nav.kitchen': 'Кухня', 'nav.plan': 'План', 'nav.events': 'Афіша', 'nav.book': 'Бронь',
+      'hero.kick': 'Спортбар · Малага', 'hero.lead': 'Матчі на 14 екранах, бокс і UFC в прямому ефірі, свіже пиво з 24 кранів, PlayStation і своя VIP-кімната. Приходьте вболівати як удома, тільки голосніше.',
+      'hero.cta1': 'Забронювати стіл', 'hero.cta2': 'Афіша', 'hero.st1': 'екранів', 'hero.st2': 'кранів', 'hero.st3': 'місць',
+      'mq.1': 'Матчі', 'mq.2': 'Бокс', 'mq.3': 'PlayStation', 'mq.4': 'VIP', 'mq.5': 'Кухня',
+      'md.tag': 'Matchday', 'md.title': 'Матч у прямому ефірі', 'md.lead': 'Табло в залі рахує так само, як на полі. Іде матч вечора: гол, і весь бар схоплюється.', 'md.live': 'В ефірі', 'md.ht': 'Перерва', 'md.comp': 'Матч вечора', 'md.goal': 'Гол!', 'md.goalw': 'Гол', 'md.ft': 'Кінець', 'md.next': 'Наступний матч',
+      'scr.football': 'Футбол', 'scr.football.d': 'Головний екран 4 м і ще 8 по залу', 'scr.boxing': 'Бокс', 'scr.boxing.d': 'Титульні бої, звук коментатора', 'scr.ufc': 'UFC', 'scr.ufc.d': 'Нічні карти, кухня до 2:00', 'scr.n': 'екранів', 'scr.live': 'В ефірі',
+      'bar.tag': 'Бар', 'bar.title': 'Свіже з 24 кранів', 'bar.lead': 'Крафт, лагер і сидр наливаємо по-справжньому: холодний келих, щільна піна. Гортайте вниз, і кухоль наповниться.', 'bar.mug': 'Кухоль пива наповнюється під час прокрутки',
+      'bar.s0': 'Відкрийте кран', 'bar.s1': 'Наливаємо…', 'bar.s2': 'Налито! Холодне, як треба',
+      'vip.tag': 'VIP-кімната', 'vip.title': 'Закрита кімната для своїх', 'vip.lead': 'Фіолетовий неон, глибокі дивани і свій екран. Грайте, дивіться матч або просто сидіть із кальяном, поки офіціант носить замовлення.',
+      'vip.l1': 'Кальян', 'vip.l1d': 'Мікс на вибір, заміна вугілля включена', 'vip.l2d': 'Два геймпади, FIFA, UFC, Mortal Kombat', 'vip.l3': 'Окремий екран', 'vip.l3d': 'Свій матч, свій звук, 85 дюймів', 'vip.l4': 'Мінімальне замовлення', 'vip.l4d': '80 € на вечір, депозит не потрібен',
+      'vip.cta': 'Забронювати VIP', 'vip.b': 'до', 'vip.bs': 'гостей',
+      'k.tag': 'Кухня', 'k.title': 'Їжа до матчу', 'k.lead': 'Бургери, крильця й тапас, які зручно їсти однією рукою. Кухня відкрита на весь матч і працює вночі.', 'k.min': 'хв', 'k.cta': 'Замовити разом зі столом',
+      'pl.tag': 'План залу', 'pl.title': 'Оберіть своє місце', 'pl.lead': 'Натисніть на зону, щоб побачити, як вона виглядає і скільки в ній місць. Наведіть курсор або торкніться пальцем.', 'pl.al': 'Інтерактивний план залу', 'pl.book': 'Забронювати зону', 'pl.book.k': 'Переглянути меню кухні',
+      'z.store': 'Склад · WC', 'z.change': 'Службова', 'z.door': 'Вхід',
+      'ev.tag': 'Афіша', 'ev.title': 'Найближчі матчі та бої', 'ev.lead': 'Тягніть стрічку або гортайте стрілками. Натисніть «Забронювати», і подія підставиться у форму.', 'ev.prev': 'Назад', 'ev.next': 'Вперед', 'ev.al': 'Стрічка подій', 'ev.book': 'Забронювати',
+      'ev.k.football': 'Футбол', 'ev.k.boxing': 'Бокс', 'ev.k.ufc': 'UFC', 'ev.k.ps': 'PS5',
+      'f.tag': 'Бронь', 'f.title': 'Займіть свій стіл', 'f.lead': 'Заповніть форму, і ми покажемо номер вашого столу. Це демо: нічого нікуди не надсилається.',
+      'f.i1': '<b>Відчинено</b> щодня 12:00–02:00', 'f.i2': '<b>Малага</b>, центр, поруч із набережною', 'f.i3': 'Бронь тримаємо <b>15 хвилин</b> після початку матчу',
+      'f.name': 'Ім’я', 'f.name.ph': 'Анна', 'f.contact': 'Телефон або пошта', 'f.contact.ph': '+34 600 000 000', 'f.date': 'Дата', 'f.time': 'Час', 'f.guests': 'Гостей', 'f.minus': 'Менше', 'f.plus': 'Більше',
+      'f.event': 'Подія', 'f.event.none': 'Без матчу, просто посидіти', 'f.zone': 'Зона', 'f.msg': 'Коментар', 'f.msg.ph': 'День народження, дитяче крісло, ближче до екрана…',
+      'f.send': 'Забронювати', 'f.note': 'Демо-сайт: дані залишаються у вашому браузері.',
+      'e.name': 'Введіть ім’я (від 2 літер)', 'e.contact': 'Введіть телефон або пошту', 'e.date': 'Оберіть дату не раніше сьогоднішньої', 'e.time': 'Оберіть час', 'e.timepast': 'Цей час уже минув, оберіть пізніший', 'e.guests': 'Максимум гостей у цій зоні: {n}',
+      'tk.small': 'Бронь прийнято · демо', 'tk.t.hall': 'Стіл', 'tk.t.bar': 'Місце біля стійки', 'tk.t.vip': 'VIP-диван', 'tk.t.cabinet': 'Кабінет',
+      'tk.name': 'Гість', 'tk.when': 'Коли', 'tk.guests': 'Гостей', 'tk.zone': 'Зона', 'tk.event': 'Подія', 'tk.note': 'Це демо: лист не надіслано, а столик не зайнято. У справжньому барі ви отримали б підтвердження в месенджер.', 'tk.stamp': 'Заброньовано', 'tk.code': 'Код броні', 'tk.again': 'Ще одна бронь',
+      'ft.tag': 'Спортбар у Малазі. Матчі, бокс, PlayStation, VIP і кухня до матчу.', 'ft.addr.h': 'Адреса', 'ft.addr': 'Calle de la Cerveza, 7<br>29015 Малага, Іспанія<br>+34 600 000 000', 'ft.hours.h': 'Години', 'ft.hours': 'Пн–Чт 12:00–01:00<br>Пт–Нд 12:00–03:00<br>У дні матчів — до кінця матчу',
+      'ft.demo': 'Концепт, компанія вигадана.', 'ft.back': '← Портфоліо'
+    },
     es: {
+      'bar.unit': 'L',
+      'doc.desc': 'BEERLOG — bar deportivo en Málaga: partidos en 14 pantallas, boxeo, PlayStation, sala VIP y cocina de partido. Concepto: la empresa es ficticia.',
       'doc.title': 'BEERLOG — bar deportivo en Málaga', 'nav.back': 'Portafolio', 'nav.backal': 'Volver al portafolio', 'nav.al': 'Secciones', 'lang.al': 'Idioma',
       'nav.match': 'Partidos', 'nav.bar': 'Bar', 'nav.vip': 'VIP', 'nav.kitchen': 'Cocina', 'nav.plan': 'Plano', 'nav.events': 'Agenda', 'nav.book': 'Reservar',
       'hero.kick': 'Bar deportivo · Málaga', 'hero.lead': 'Partidos en 14 pantallas, boxeo y UFC en directo, cerveza fresca de 24 grifos, PlayStation y sala VIP propia. Venga a animar como en casa, pero más fuerte.',
@@ -78,6 +113,8 @@
       'ft.demo': 'Concepto: la empresa es ficticia.', 'ft.back': '← Portafolio'
     },
     en: {
+      'bar.unit': 'L',
+      'doc.desc': 'BEERLOG — sports bar in Málaga: matches on 14 screens, boxing, PlayStation, a VIP room and matchday kitchen. Concept: the company is fictional.',
       'doc.title': 'BEERLOG — sports bar in Málaga', 'nav.back': 'Portfolio', 'nav.backal': 'Back to portfolio', 'nav.al': 'Sections', 'lang.al': 'Language',
       'nav.match': 'Matches', 'nav.bar': 'Bar', 'nav.vip': 'VIP', 'nav.kitchen': 'Kitchen', 'nav.plan': 'Floor plan', 'nav.events': 'Events', 'nav.book': 'Book',
       'hero.kick': 'Sports bar · Málaga', 'hero.lead': '14 screens of live matches, boxing and UFC, fresh beer from 24 taps, PlayStation and a VIP room of your own. Come and cheer like at home, only louder.',
@@ -107,7 +144,7 @@
       'ft.demo': 'Concept: the company is fictional.', 'ft.back': '← Portfolio'
     }
   };
-  var LOC = { ru: 'ru-RU', es: 'es-ES', en: 'en-GB' };
+  var LOC = { ru: 'ru-RU', es: 'es-ES', en: 'en-GB', uk: 'uk-UA' };
   var lang = 'ru';
   try {
     var saved = localStorage.getItem('beerlog-lang');
@@ -356,7 +393,7 @@
     mug.S.textContent = p < .02 ? t('bar.s0') : p < .985 ? t('bar.s1') : t('bar.s2');
   }
   var activeCat = 'all';
-  function fmtP(p) { return new Intl.NumberFormat(LOC[lang], { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(p); }
+  function fmtP(p) { if (lang === 'uk') return new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p) + '\u00A0€'; return new Intl.NumberFormat(LOC[lang], { style: 'currency', currency: 'EUR', minimumFractionDigits: 2 }).format(p); }
   function renderChips() {
     var h = '';
     D.cats.forEach(function (c) { h += '<button class="chip mag" type="button" data-c="' + c.id + '" aria-pressed="' + (c.id === activeCat) + '">' + esc(L(c)) + '</button>'; });
@@ -611,6 +648,7 @@
   /* ---------- язык ---------- */
   function applyLang(l, noSave) {
     lang = l; root.lang = l; doc.title = t('doc.title');
+    var md = $('meta[name=description]'); if (md) md.setAttribute('content', t('doc.desc'));
     if (!noSave) { try { localStorage.setItem('beerlog-lang', l); } catch (e) { } }
     $$('#lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === l ? 'true' : 'false'); });
     $$('[data-i18n]').forEach(function (el) {

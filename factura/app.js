@@ -130,22 +130,62 @@ ru: {
   'a.terms': 'Срок оплаты (дней)', 'a.color': 'Цвет счетов', 'a.logo': 'Логотип', 'a.logoDel': 'Убрать логотип', 'a.data': 'Данные', 'a.csv': 'Таблица для гестора (CSV)', 'a.json': 'Резервная копия',
   'a.import': 'Восстановить копию', 'a.reset': 'Вернуть пример', 'a.wipe': 'Начать с нуля', 'a.sure': 'Точно? Данные в этом браузере будут стёрты.', 'a.done': 'Готово', 'a.bad': 'Это не резервная копия',
   'a.more': 'Другие разделы', 'cancel': 'Отмена', 'save': 'Сохранить', 'del': 'Удалить', 'ok': 'Хорошо', 'wa.send': (n, num, tot) => `Hola ${n}, te envío la ${num} por un total de ${tot}. Te la adjunto en PDF. ¡Gracias!`
-}};
+},
+uk: {
+  'me.badge': 'Мої дані', 'me.start': 'Почніть зі своїх даних: імʼя, NIF, адреса та IBAN — вони друкуються в кожному рахунку.', 'me.go': 'Заповнити мої дані', 'me.backup': d => `Остання резервна копія: ${d}. Раз на тиждень зберігайте копію у «Файли» або iCloud.`, 'me.never': 'Резервної копії ще немає. Ваші дані живуть лише на цьому пристрої.', 'me.do': 'Зробити копію', 'me.demo': 'Ваші дані зберігаються лише на цьому пристрої й нікуди не надсилаються. Регулярно робіть резервну копію.',
+  tag: 'Для автономо · Іспанія', local: 'Дані — лише в цьому браузері',
+  demo: 'Концепт-проєкт для портфоліо: автономо, клієнти та суми вигадані. Дані зберігаються лише в цьому браузері. Це не сертифікована програма VeriFactu і не заміна гестору.',
+  'n.dash': 'Панель', 'n.inv': 'Рахунки', 'n.quo': 'Кошториси', 'n.cli': 'Клієнти', 'n.srv': 'Послуги', 'n.exp': 'Витрати', 'n.set': 'Налаштування', 'n.more': 'Ще',
+  'd.title': 'Вітаємо, ', 'd.sub': 'Підсумки кварталу', 'd.billed': 'Виставлено (без IVA)', 'd.paid': 'Сплачено', 'd.pending': 'Чекає оплати', 'd.overdue': 'Прострочено',
+  'd.inv': n => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'рахунок' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'рахунки' : 'рахунків'}`, 'd.chart': 'Виставлено за 12 місяців', 'd.lpaid': 'Сплачено', 'd.lpend': 'Чекає оплати',
+  'd.tax': 'Податки за квартал (оцінка)', 'd.ivaRep': 'IVA з продажів', 'd.ivaSop': 'IVA з витрат', 'd.m303': 'Форма 303 · до сплати', 'd.m303b': 'Форма 303 · до заліку',
+  'd.rend': 'Дохід з початку року', 'd.ret': 'Утримано клієнтами (рік)', 'd.m130': 'Форма 130 · платіж за квартал',
+  'd.taxNote': 'Орієнтовний розрахунок (загальний режим, пряма оцінка). Перед поданням звірте з гестором.',
+  'd.owe': 'Прострочені рахунки', 'd.oweNone': 'Прострочених рахунків немає. 👌', 'd.days': n => `прострочено на ${n} дн.`,
+  'd.remind': 'Нагадати у WhatsApp', 'd.markPaid': 'Позначити оплату',
+  'wa.remind': (n, num, tot, due) => `Hola ${n}, te escribo para recordarte que la factura ${num} de ${tot} venció el ${due}. ¿Podrías revisarlo, por favor? ¡Gracias!`,
+  'l.inv': 'Рахунки', 'l.quo': 'Кошториси', 'l.new': 'Новий рахунок', 'l.newq': 'Новий кошторис', 'l.search': 'Клієнт або номер…', 'l.all': 'Усі',
+  'l.num': 'Номер', 'l.cli': 'Клієнт', 'l.date': 'Дата', 'l.due': 'Термін', 'l.total': 'Разом', 'l.status': 'Статус', 'l.empty': 'Поки порожньо.',
+  's.draft': 'Чернетка', 's.issued': 'Виставлено', 's.paid': 'Сплачено', 's.overdue': 'Прострочено', 's.sent': 'Надіслано', 's.accepted': 'Прийнято', 's.rejected': 'Відхилено', 's.rect': 'Виправний',
+  'e.title': 'Чернетка рахунку', 'e.titleq': 'Кошторис', 'e.titler': 'Виправний рахунок', 'e.client': 'Клієнт', 'e.newcli': '+ Новий клієнт', 'e.date': 'Дата виставлення', 'e.due': 'Сплатити до',
+  'e.lines': 'Позиції', 'e.desc': 'Послуга / товар', 'e.qty': 'К-сть', 'e.price': 'Ціна €', 'e.disc': 'Знижка %', 'e.iva': 'IVA', 'e.add': '+ Додати рядок', 'e.irpf': 'Утримання IRPF',
+  'e.irpfHint': 'Лише якщо клієнт — фірма або автономо.', 'e.pay': 'Спосіб оплати', 'e.notes': 'Примітка (видно в документі)', 'e.reason': 'Причина виправлення',
+  'e.save': 'Зберегти', 'e.saved': 'Збережено', 'e.preview': 'Аркуш A4 · змінюється під час введення', 'e.ref': 'Виправляє рахунок',
+  'p.transfer': 'Переказ', 'p.bizum': 'Bizum', 'p.cash': 'Готівка', 'p.card': 'Картка',
+  'v.edit': 'Змінити', 'v.issue': 'Виставити рахунок', 'v.pdf': 'PDF / друк', 'v.mail': 'Надіслати на e-mail', 'v.wa': 'WhatsApp', 'v.paid': 'Позначити оплату', 'v.unpaid': 'Зняти «сплачено»',
+  'v.rect': 'Виправний рахунок', 'v.dup': 'Копія', 'v.del': 'Видалити чернетку', 'v.toInv': 'Зробити рахунок', 'v.acc': 'Прийнято', 'v.rej': 'Відхилено', 'v.sent': 'Надіслано', 'v.delq': 'Видалити',
+  'v.locked': 'Рахунок виставлено: змінювати його вже не можна. Щоб виправити — зробіть виправний рахунок (так вимагає іспанське законодавство).',
+  'v.issuedOk': n => `Рахунок ${n} виставлено`, 'v.paidOk': 'Позначено: сплачено', 'v.conv': 'З кошторису створено чернетку рахунку',
+  'x.nif': 'Перевірте NIF/CIF клієнта: не збігається контрольна літера або цифра.', 'x.mynif': 'Перевірте свій NIF у налаштуваннях.', 'x.lines': 'Додайте хоча б одну позицію із сумою.',
+  'x.order': last => `Дата не може бути ранішою за останній виставлений рахунок серії (${last}). Номери йдуть суворо по порядку.`, 'x.client': 'Оберіть клієнта.',
+  'c.title': 'Клієнти', 'c.new': 'Новий клієнт', 'c.edit': 'Клієнт', 'c.name': 'Імʼя або назва фірми', 'c.nif': 'NIF / NIE / CIF', 'c.type': 'Тип',
+  'c.company': 'Фірма', 'c.freelance': 'Автономо', 'c.person': 'Приватна особа', 'c.addr': 'Адреса', 'c.city': 'Індекс і місто', 'c.email': 'E-mail', 'c.phone': 'Телефон',
+  'c.nifOk': 'NIF/CIF вірний ✓', 'c.nifBad': 'Не збігається контрольна літера або цифра', 'c.used': 'Є документи — видалити не можна.', 'c.docs': n => `${n} док.`, 'c.billed': 'Виставлено',
+  'i.title': 'Послуги й товари', 'i.new': 'Нова послуга', 'i.desc': 'Назва', 'i.price': 'Ціна без IVA', 'i.unit': 'Одиниця',
+  'g.title': 'Витрати', 'g.new': 'Нова витрата', 'g.vendor': 'Постачальник', 'g.concept': 'За що', 'g.base': 'Сума без IVA', 'g.date': 'Дата', 'g.iva': 'IVA', 'g.total': 'Разом', 'g.q': 'Квартал',
+  'a.title': 'Налаштування', 'a.me': 'Ваші дані (друкуються в рахунках)', 'a.name': 'Імʼя та прізвище', 'a.trade': 'Діяльність', 'a.nif': 'NIF', 'a.addr': 'Адреса', 'a.city': 'Індекс і місто',
+  'a.email': 'E-mail', 'a.phone': 'Телефон', 'a.iban': 'IBAN для переказів', 'a.irpf': 'Утримання IRPF за замовчуванням', 'a.irpf15': '15 % (зазвичай)', 'a.irpf7': '7 % (перші 3 роки)', 'a.irpf0': '0 % (не застосовується)',
+  'a.terms': 'Строк оплати (днів)', 'a.color': 'Колір рахунків', 'a.logo': 'Логотип', 'a.logoDel': 'Прибрати логотип', 'a.data': 'Дані', 'a.csv': 'Таблиця для гестора (CSV)', 'a.json': 'Резервна копія',
+  'a.import': 'Відновити копію', 'a.reset': 'Повернути приклад', 'a.wipe': 'Почати з нуля', 'a.sure': 'Точно? Дані в цьому браузері буде стерто.', 'a.done': 'Готово', 'a.bad': 'Це не резервна копія',
+  'a.more': 'Інші розділи', 'cancel': 'Скасувати', 'save': 'Зберегти', 'del': 'Видалити', 'ok': 'Добре', 'wa.send': (n, num, tot) => `Hola ${n}, te envío la ${num} por un total de ${tot}. Te la adjunto en PDF. ¡Gracias!`
+}
+};
 const nav0 = (navigator.language || '').slice(0, 2);
-let lang = store.get('factura.lang', ['ru', 'es', 'en'].includes(nav0) ? nav0 : 'es');
+let lang = store.get('factura.lang', ['uk', 'ru', 'es', 'en'].includes(nav0) ? nav0 : 'es');
 const t = (k, ...a) => { const v = (T[lang] || T.es)[k]; return typeof v === 'function' ? v(...a) : v == null ? k : v; };
-const LOC = { es: 'es-ES', en: 'en-GB', ru: 'ru-RU' };
+const LOC = { es: 'es-ES', en: 'en-GB', ru: 'ru-RU', uk: 'uk-UA' };
 
 /* ===================== Деньги и даты ===================== */
 const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const eur = n => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0);
-const eurUI = n => new Intl.NumberFormat(LOC[lang], { style: 'currency', currency: 'EUR' }).format(n || 0);
+const eurUI = n => lang === 'uk' ? new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0) + '\u00a0€' : new Intl.NumberFormat(LOC[lang], { style: 'currency', currency: 'EUR' }).format(n || 0);   // uk: Intl может дать «EUR» — пишем «€» вручную
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const today = () => iso(new Date());
 const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
-const fdate = s => s ? pd(s).toLocaleDateString(LOC[lang], { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fdate = s => s ? pd(s).toLocaleDateString(LOC[lang], { day: 'numeric', month: 'short', year: 'numeric' }).replace(/\s?р\.$/, '') : '—';
 const fdateES = s => s ? pd(s).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+const QT = n => lang === 'uk' ? n + '\u00a0кв.' : n + 'T';   // «4T» = trimestre; в uk — «4 кв.»
 const qOf = s => Math.floor((pd(s).getMonth()) / 3) + 1;
 const daysBetween = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 
@@ -299,13 +339,13 @@ function pageDash() {
     return { rend, ret, acc: Math.max(0, r2(rend * .2 - ret)) }; };
   const cur = ytd(q), prev = q > 1 ? ytd(q - 1) : { acc: 0 };
   const m130 = Math.max(0, r2(cur.acc - prev.acc));
-  const qs = [1, 2, 3, 4].map(n => `<button type="button" data-q="${n}" aria-pressed="${n === q}"${n > cq ? ' disabled style="opacity:.35"' : ''}>${n}T</button>`).join('');
+  const qs = [1, 2, 3, 4].map(n => `<button type="button" data-q="${n}" aria-pressed="${n === q}"${n > cq ? ' disabled style="opacity:.35"' : ''}>${QT(n)}</button>`).join('');
   const meBox = !ME ? '' : !S.profile.name || !nifCheck(S.profile.nif) ? `<div class="lock" style="margin-bottom:16px;background:var(--acc-soft);color:var(--acc-2);align-items:center"><span>${t('me.start')}</span><a class="btn acc sm" href="#/a" style="margin-left:auto">${t('me.go')}</a></div>`
     : S.docs.length && (!S.backupAt || daysBetween(S.backupAt, now) > 7) ? `<div class="lock" style="margin-bottom:16px;background:var(--warn-soft);color:var(--warn);align-items:center"><span>${S.backupAt ? t('me.backup', fdate(S.backupAt)) : t('me.never')}</span><button class="btn sm" type="button" id="bk" style="margin-left:auto">${t('me.do')}</button></div>` : '';
-  V().innerHTML = meBox + head(esc(t('d.title') + (S.profile.name.split(' ')[0] || '')), `${t('d.sub')} · ${q}T ${y}`, `<a class="btn acc" href="#/new/F">${IC.plus}${t('l.new')}</a>`) +
+  V().innerHTML = meBox + head(esc(t('d.title') + (S.profile.name.split(' ')[0] || '')), `${t('d.sub')} · ${QT(q)} ${y}`, `<a class="btn acc" href="#/new/F">${IC.plus}${t('l.new')}</a>`) +
   `<div class="kpis">
     <div class="card kpi"><small>${t('d.billed')}</small><b class="num">${eurUI(billed)}</b><span>${t('d.inv', qInv.length)}</span></div>
-    <div class="card kpi"><small>${t('d.paid')}</small><b class="num" style="color:var(--ok)">${eurUI(paidQ)}</b><span>${q}T ${y}</span></div>
+    <div class="card kpi"><small>${t('d.paid')}</small><b class="num" style="color:var(--ok)">${eurUI(paidQ)}</b><span>${QT(q)} ${y}</span></div>
     <div class="card kpi"><small>${t('d.pending')}</small><b class="num">${eurUI(sum(pending, d => calc(d).total))}</b><span>${t('d.inv', pending.length)}</span></div>
     <div class="card kpi${overdue.length ? ' hot' : ''}"><small>${t('d.overdue')}</small><b class="num">${eurUI(sum(overdue, d => calc(d).total))}</b><span>${t('d.inv', overdue.length)}</span></div>
   </div>
@@ -469,7 +509,7 @@ function pageEdit(id, newKind) {
         <button class="btn ghost" type="button" id="eAdd" style="justify-self:start">${t('e.add')}</button></div>
       <div class="card pad" style="display:grid;gap:12px">
         <div class="grid2">
-          <label class="f">${t('e.irpf')}<select class="in" id="eIrpf"><option value="">Auto</option>${[15, 7, 0].map(r => `<option value="${r}"${d.irpf != null && +d.irpf === r ? ' selected' : ''}>${r} %</option>`).join('')}</select><span class="hintx">${t('e.irpfHint')}</span></label>
+          <label class="f">${t('e.irpf')}<select class="in" id="eIrpf"><option value="">${lang === 'uk' ? 'Авто' : 'Auto'}</option>${[15, 7, 0].map(r => `<option value="${r}"${d.irpf != null && +d.irpf === r ? ' selected' : ''}>${r} %</option>`).join('')}</select><span class="hintx">${t('e.irpfHint')}</span></label>
           <label class="f">${t('e.pay')}<select class="in" id="ePay">${['transfer', 'bizum', 'cash', 'card'].map(p => `<option value="${p}"${d.pay === p ? ' selected' : ''}>${t('p.' + p)}</option>`).join('')}</select></label>
         </div>
         <label class="f">${t('e.notes')}<textarea class="in" id="eNotes" rows="2">${esc(d.notes || '')}</textarea></label>
@@ -567,7 +607,7 @@ function pageExpenses() {
   const list = S.expenses.filter(e => gq === 'all' || (e.date.slice(0, 4) === y && qOf(e.date) === +gq)).sort((a, b) => b.date.localeCompare(a.date));
   const tot = list.reduce((a, e) => a + e.base, 0), ivaT = list.reduce((a, e) => a + e.base * e.iva / 100, 0);
   V().innerHTML = head(t('g.title'), `${t('g.base')}: ${eurUI(tot)} · IVA: ${eurUI(ivaT)}`, `<button class="btn acc" type="button" id="gNew">${IC.plus}${t('g.new')}</button>`) +
-    `<div class="toolbar"><div class="seg" id="gseg">${['all', 1, 2, 3, 4].map(q => `<button type="button" data-g="${q}" aria-pressed="${String(gq) === String(q)}">${q === 'all' ? t('l.all') : q + 'T ' + y}</button>`).join('')}</div></div>
+    `<div class="toolbar"><div class="seg" id="gseg">${['all', 1, 2, 3, 4].map(q => `<button type="button" data-g="${q}" aria-pressed="${String(gq) === String(q)}">${q === 'all' ? t('l.all') : QT(q) + ' ' + y}</button>`).join('')}</div></div>
     <div class="card">${list.length ? `<table class="tbl list"><thead><tr><th>${t('g.vendor')}</th><th>${t('g.date')}</th><th>IVA</th><th class="r">${t('g.total')}</th></tr></thead><tbody>
     ${list.map(e => `<tr data-e="${e.id}"><td><b>${esc(e.vendor)}</b><small>${esc(e.concept)}</small></td><td class="hide-m">${fdate(e.date)}</td><td class="hide-m num">${eurUI(e.base * e.iva / 100)}</td><td class="r num"><b>${eurUI(e.base * (1 + e.iva / 100))}</b><small class="mob">${fdate(e.date)}</small></td></tr>`).join('')}</tbody></table>` : `<p class="empty">${t('l.empty')}</p>`}</div>`;
   $('#gseg').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { gq = b.dataset.g; pageExpenses(); } });

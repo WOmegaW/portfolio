@@ -44,7 +44,9 @@
       'f.e.name': 'Укажите имя (от 2 букв)', 'f.e.con': 'Введите телефон или e-mail', 'f.e.int': 'Выберите вариант', 'f.e.date': 'Дата не может быть в прошлом',
       'ok.h': 'Мы ждём вас', 'ok.p': 'Заявка принята. Куратор свяжется с вами в течение суток.', 'ok.again': 'Новая заявка',
       'ft.h1': 'Дом', 'ft.p': 'Ювелирный дом NOCTIS. Каждое изделие создаётся ночью, по одному, в мастерской на Рингштрассе.', 'ft.h2': 'Разделы', 'ft.h3': 'Салоны', 'ft.fic': 'Концепт, компания вымышлена',
-      'snd': 'Звук', 'snd.on': 'Звук вкл', 'snd.off': 'Звук выкл'
+      'snd': 'Звук', 'snd.on': 'Звук вкл', 'snd.off': 'Звук выкл',
+      'a.lang': 'Язык', 'a.filter': 'Фильтр', 'a.hero': 'Браслет с бриллиантами NOCTIS',
+      'meta.title': 'NOCTIS — ювелирный дом (концепт)', 'meta.desc': 'NOCTIS — концепт ювелирного дома в формате короткометражного фильма: рубины, серебро и свет ночи. Компания вымышлена.'
     },
     en: {
       'pre.cap': 'A film in six scenes', 'pre.enter': 'Enter', 'pre.hint': 'With sound. As intended.',
@@ -72,11 +74,43 @@
       'f.e.name': 'Enter a name (2+ letters)', 'f.e.con': 'Enter a phone or e-mail', 'f.e.int': 'Choose an option', 'f.e.date': 'The date cannot be in the past',
       'ok.h': 'We await you', 'ok.p': 'Request received. A curator will contact you within a day.', 'ok.again': 'New request',
       'ft.h1': 'House', 'ft.p': 'NOCTIS jewellery house. Every piece is made at night, one at a time, in the atelier on the Ringstrasse.', 'ft.h2': 'Sections', 'ft.h3': 'Salons', 'ft.fic': 'Concept, the company is fictional',
-      'snd': 'Sound', 'snd.on': 'Sound on', 'snd.off': 'Sound off'
+      'snd': 'Sound', 'snd.on': 'Sound on', 'snd.off': 'Sound off',
+      'a.lang': 'Language', 'a.filter': 'Filter', 'a.hero': 'NOCTIS diamond bracelet',
+      'meta.title': 'NOCTIS — jewellery house (concept)', 'meta.desc': 'NOCTIS — a concept for a jewellery house in the form of a short film: rubies, silver and the light of night. The company is fictional.'
+    },
+    uk: {
+      'pre.cap': 'Фільм у шести кадрах', 'pre.enter': 'Увійти', 'pre.hint': 'Зі звуком. Так задумано.',
+      'nav.coll': 'Колекції', 'nav.craft': 'Майстерність', 'nav.jw': 'Прикраси', 'nav.book': 'Запис',
+      'hero.pre': 'Дім представляє', 'hero.sub': 'Високе ювелірне мистецтво', 'hero.tag': 'Haute Joaillerie · Засновано в 1897', 'hero.scroll': 'Гортайте',
+      'sc.night': 'Кадр I · Ніч', 'sc.light': 'Кадр II · Світло', 'sc.craft': 'Кадр III · Майстерність', 'sc.coll': 'Кадр IV · Колекції',
+      'man.s1': 'рік заснування дому', 'man.s2': 'ручного закріплення на один перстень', 'man.s3': 'камінь без двійника',
+      'man.text': 'Ми не створюємо прикраси. Ми *ловимо світло*, яке камінь зберігав мільйони років у темряві, і вчимо його *говорити*. Кожен NOCTIS — одна ніч роботи майстра, один камінь без двійника і *тиша*, у якій він спалахує.',
+      'light.h': 'Срібло живе там, де його бачать',
+      'light.hint.fine': 'Ведіть курсором: світло відкриває каміння', 'light.hint.touch': 'Проведіть пальцем: світло відкриває каміння',
+      'shots': [
+        ['Камінь', 'Сирий рубін при свічці: каламутний, шорсткий, нічого не обіцяє. Майстер прислухається, де в ньому живе світло.', '00:01:48:00'],
+        ['Огранювання', 'П’ятдесят сім граней, кожна під своїм кутом. Грань за гранню камінь віддає темряву й забирає вогонь.', '00:02:06:14'],
+        ['Оправа', 'Платинові крапани беруть камінь у руки. Тридцять вісім годин вручну, доки світло не перестане виходити з-під металу.', '00:02:31:08'],
+        ['Тиша', 'Останній погляд перед тим, як виріб піде до власниці. Далі камінь говорить сам.', '00:02:54:20']
+      ],
+      'jw.eye': 'Кадр V · Прикраси', 'jw.h': 'Обране', 'jw.all': 'Усі', 'jw.ring': 'Персні', 'jw.ear': 'Сережки', 'jw.neck': 'Кольє',
+      'jw.from': 'від', 'jw.req': 'Запитати', 'jw.ct': 'ct',
+      'cred': [['Дім NOCTIS представляє', 'Рубін', 'h'], ['Камінь', 'Рубін «голубина кров»'], ['Огранювання', '57 граней, одна ніч'], ['Оправа', 'Платина 950, 38 годин вручну'], ['Світло', 'Одна свічка'], ['Музика', 'Тиша'], ['Режисер', 'Майстер, який не спить']],
+      'cred.fic': 'Дім NOCTIS · концепт, компанія вигадана', 'cred.cta': 'Записатися на зустріч',
+      'book.eye': 'Консультація', 'book.h': 'Зустріч <em>при свічці</em>', 'book.lead': 'Приватний салон, один майстер і ваше каміння. Залиште контакт — ми підтвердимо час протягом доби.',
+      'book.l1': 'Тривалість', 'book.l1v': '60–90 хвилин', 'book.l2': 'Вартість', 'book.l2v': 'Безкоштовно', 'book.l3': 'Салони',
+      'f.name': 'Ім’я', 'f.con': 'Телефон або e-mail', 'f.int': 'Цікавить', 'f.o0': 'Оберіть…', 'f.o1': 'Перстень', 'f.o2': 'Сережки', 'f.o3': 'Кольє', 'f.o4': 'Індивідуальне замовлення',
+      'f.date': 'Бажана дата', 'f.msg': 'Побажання', 'f.chk': 'Погоджуюся на обробку даних (демо: дані нікуди не надсилаються)', 'f.send': 'Записатися', 'f.note': 'Концепт: форма не надсилає дані.',
+      'f.e.name': 'Вкажіть ім’я (від 2 літер)', 'f.e.con': 'Введіть телефон або e-mail', 'f.e.int': 'Оберіть варіант', 'f.e.date': 'Дата не може бути в минулому',
+      'ok.h': 'Ми на вас чекаємо', 'ok.p': 'Заявку прийнято. Куратор зв’яжеться з вами протягом доби.', 'ok.again': 'Нова заявка',
+      'ft.h1': 'Дім', 'ft.p': 'Ювелірний дім NOCTIS. Кожен виріб створюється вночі, по одному, в майстерні на Рінгштрасе.', 'ft.h2': 'Розділи', 'ft.h3': 'Салони', 'ft.fic': 'Концепт, компанія вигадана',
+      'snd': 'Звук', 'snd.on': 'Звук увімк.', 'snd.off': 'Звук вимк.',
+      'a.lang': 'Мова', 'a.filter': 'Фільтр', 'a.hero': 'Браслет із діамантами NOCTIS',
+      'meta.title': 'NOCTIS — ювелірний дім (концепт)', 'meta.desc': 'NOCTIS — концепт ювелірного дому у форматі короткометражного фільму: рубіни, срібло і світло ночі. Компанію вигадано.'
     }
   };
   var lang = 'ru';
-  try { lang = localStorage.getItem('noctis-lang') || 'ru'; } catch (e) {}
+  try { lang = localStorage.getItem('noctis-lang') || ((navigator.language || '').toLowerCase().indexOf('uk') === 0 ? 'uk' : 'ru'); } catch (e) {}
   if (!T[lang]) lang = 'ru';
   var tr = function (k) { return T[lang][k]; };
 
@@ -158,6 +192,11 @@
       $('small', a).textContent = pr.carat + ' ' + tr('jw.ct'); $('.det p', a).textContent = t.mat + '. ' + t.note;
       $('.btn', a).textContent = tr('jw.req'); $('.md img', a).alt = t.name + ' — ' + t.kind;
     });
+    document.title = tr('meta.title');
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', tr('meta.desc'));
+    $$('.lang').forEach(function (g) { g.setAttribute('aria-label', tr('a.lang')); });
+    var ch = $('#chips'); if (ch) ch.setAttribute('aria-label', tr('a.filter'));
+    var hb = $('#hero .bgimg'); if (hb) hb.alt = tr('a.hero');
     buildWords(); buildCredits(); updateSndLabel();
     if (!silent && HAS_GSAP) setTimeout(function () { ScrollTrigger.refresh(); }, 60);
   }
@@ -173,7 +212,7 @@
   $('#fDate').min = new Date().toISOString().slice(0, 10);
   function validate() {
     var name = $('#fName').value.trim(), con = $('#fCon').value.trim(), it = $('#fInt').value, dt = $('#fDate').value;
-    var okName = name.replace(/[^A-Za-zА-Яа-яЁё]/g, '').length >= 2;
+    var okName = name.replace(/[^A-Za-zА-Яа-яЁёІіЇїЄєҐґ]/g, '').length >= 2;
     var okCon = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(con) || con.replace(/\D/g, '').length >= 7 && /^[+\d][\d\s()\-]+$/.test(con);
     var okInt = !!it, okDate = !dt || dt >= $('#fDate').min;
     var okChk = $('#fChk').checked;

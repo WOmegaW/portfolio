@@ -53,7 +53,7 @@
     window.addEventListener('keydown', onKey, true);
     el.addEventListener('click', function () { finish(true); });
   }
-  var LBL = { ru: ['Пропустить', 'Наливаем…'], es: ['Saltar', 'Sirviendo…'], en: ['Skip', 'Pouring…'] }, lg = 'ru';
+  var LBL = { ru: ['Пропустить', 'Наливаем…'], es: ['Saltar', 'Sirviendo…'], en: ['Skip', 'Pouring…'], uk: ['Пропустити', 'Наливаємо…'] }, lg = 'ru';
   try { var sl = localStorage.getItem('beerlog-lang') || (navigator.language || 'ru').slice(0, 2); if (LBL[sl]) lg = sl; } catch (e) { }
   skipBtn.textContent = LBL[lg][0]; skipBtn.setAttribute('lang', lg);
 
